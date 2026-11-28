@@ -419,6 +419,38 @@ for _, st in ipairs(ns.Compose.STATS) do TRP.LABELS["stat_" .. st.key] = "Stats:
 
 -- The order fields are written in, so new entries land in Total RP 3 the same way every time
 -- (nickname and motto before the statistics, the statistics in their own order).
+-- A list of fields, said the way a person would: in profile order, with the glances and the
+-- statistics each gathered into one ("Currently, About: History, the mood and lately glances
+-- and two statistics (deaths and wealth)"). Past four statistics, only how many.
+function TRP.Describe(keys)
+  local set = {}
+  for _, k in ipairs(keys or {}) do set[k] = true end
+  local out, glances, stats = {}, {}, {}
+  local function take(k)
+    if not set[k] then return end
+    set[k] = nil
+    local g, st = k:match("^glance_(.+)$"), k:match("^stat_(.+)$")
+    if g then glances[#glances + 1] = g
+    elseif st then stats[#stats + 1] = ((TRP.LABELS[k] or st):gsub("^Stats: ", ""))
+    else out[#out + 1] = TRP.LABELS[k] or k end
+  end
+  for _, k in ipairs(TRP.ORDER or {}) do take(k) end
+  local rest = {}
+  for k in pairs(set) do rest[#rest + 1] = k end
+  table.sort(rest)
+  for _, k in ipairs(rest) do take(k) end
+  if #glances > 0 then
+    out[#out + 1] = #glances == 1 and ("the " .. glances[1] .. " glance")
+      or #glances == 5 and "all five glances" or ("the " .. ns.U.Join(glances) .. " glances")
+  end
+  if #stats > 0 then
+    out[#out + 1] = #stats == 1 and ("the " .. stats[1] .. " statistic")
+      or #stats > 4 and (ns.U.Number(#stats) .. " statistics")
+      or (ns.U.Number(#stats) .. " statistics (" .. ns.U.Join(stats) .. ")")
+  end
+  return ns.U.Join(out)
+end
+
 TRP.ORDER = { "currently", "title", "fulltitle", "nickname", "motto", "icon", "residence", "birthplace", "relationship",
   "traits", "bearing", "history", "physical", "ooc", "walkup",
   "glance_mood", "glance_lately", "glance_company", "glance_ambition", "glance_marks" }
@@ -647,10 +679,7 @@ function TRP.Apply(values, only)
   end
   if next(dirty) then fire(id, dirty) end
   if #left > 0 and not ns.db.quiet then
-    local names = {}
-    for i, key in ipairs(left) do names[i] = TRP.LABELS[key] or key end
-    table.sort(names)
-    ns.Print("Leaving your own words alone in: " .. table.concat(names, ", ")
+    ns.Print("Leaving your own words alone in " .. TRP.Describe(left)
       .. ". |cffffd100/atrp claim <field>|r (or |cffffd100/atrp claim all|r) hands them to Auto TRP.")
   end
   return changed, nil, diff

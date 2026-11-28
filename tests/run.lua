@@ -5810,7 +5810,7 @@ do
   local any = false
   for _, l in ipairs(W.DELVES["The Deadmines"].lines) do if hist:find(l, 1, true) then any = true end end
   check(any, "with a line on what the place is like")
-  check(not hist:gsub("{col:%x+}", ""):gsub("{/col}", ""):find("[{}]") and not hist:find("  ", 1, true), "the story fills every tag")
+  check(not hist:gsub("{h3}[^{]*{/h3}\n?", ""):gsub("{col:%x+}", ""):gsub("{/col}", ""):find("[{}]") and not hist:find("  ", 1, true), "the story fills every tag")
   local st = C.Stats()
   check(st.deepest == "The Deadmines, all 6 masters" and st.wipes:find("^5, 3 of them to Magmadar"), "Deepest run and Wipes statistics: " .. tostring(st.deepest) .. " / " .. tostring(st.wipes))
   check(ns.TRP.FIELDS.stat_deepest and ns.TRP.FIELDS.stat_wipes and ns.db.fields.stat_deepest and ns.db.fields.stat_wipes, "the new statistics have fields and switches")
@@ -5838,7 +5838,7 @@ do
     for i = 1, 25 do
       ns.char.seedName = "runs" .. i
       local h = C.History()
-      if h:gsub("{col:%x+}", ""):gsub("{/col}", ""):find("[{}]") or h:find(" ,", 1, true) or h:find("%.%.") or h:find("she were") or h:find("he were") then leftovers[#leftovers + 1] = h end
+      if h:gsub("{h3}[^{]*{/h3}\n?", ""):gsub("{col:%x+}", ""):gsub("{/col}", ""):find("[{}]") or h:find(" ,", 1, true) or h:find("%.%.") or h:find("she were") or h:find("he were") then leftovers[#leftovers + 1] = h end
       if os.getenv("SAMPLES") and i <= 3 and pron == "she/her" then
         local paras = {}
         for p in (h .. "\n\n"):gmatch("(.-)\n\n") do paras[#paras + 1] = p end
@@ -6911,7 +6911,7 @@ do
     stands = 1, moves = 1, was = 1, ["doesn't"] = 1, ["isn't"] = 1 }
   local function lint(text)
     local out = {}
-    local t = text:gsub("{col:%x+}", ""):gsub("{/col}", "")
+    local t = text:gsub("{h3}[^{]*{/h3}\n?", ""):gsub("{col:%x+}", ""):gsub("{/col}", "")
     -- A quotation is the character's (or a book's) own words: one token, keeping its full stop.
     t = t:gsub('"([^"]*)"', function(q) return q:find("[%.!%?]$") and "Q." or "Q" end)
     if t:find("{", 1, true) then out[#out + 1] = "a tag left: " .. t:match("{[^}]*}") end
@@ -7076,7 +7076,7 @@ do
   local _, twice = h:gsub("Arathi Highlands", "")
   check(twice == 1 and not h:find("This month, Aldric was made", 1, true), "a rank in the news isn't told by its month as well: " .. twice)
   -- The month-by-month lines count toward History's budget, and go early when it runs long.
-  local function visible(x) return #(x:gsub("{col:%x+}", ""):gsub("{/col}", "")) end
+  local function visible(x) return #(x:gsub("{h3}[^{]*{/h3}\n?", ""):gsub("{col:%x+}", ""):gsub("{/col}", "")) end
   for k = 1, 4 do ns.char.annals[#ns.char.annals + 1] = { k = "inside:Old" .. k, t = old + k * 40 * 86400, kind = "inside", name = "Old Place " .. k } end
   local keep = C.HISTORY_BUDGET
   C.HISTORY_BUDGET = 100000
@@ -7173,6 +7173,29 @@ do
   check(a:find("nodding off") or a:find("half asleep") or a:find("dozing"), "away at an inn, they doze: " .. a)
   ns.char.instances, ns.char.battles, ns.char.crafts, ns.char.annals = nil, nil, nil, nil
   C.Refresh()
+end
+
+-- 0.24.0: easier to read. History under small headings; the preview shows them; Lately says a
+-- character is back on their feet; chat lines read plainly; Personality says a thing once.
+do
+  local C = ns.Compose
+  C.SourcesChanged(); C.Refresh()
+  local h = C.History() or ""
+  check(h:find("{h3}Beginnings{/h3}", 1, true) and h:find("{h3}These Days{/h3}", 1, true), "History has headings")
+  local _, heads = h:gsub("{h3}", "")
+  local _, paras = (h .. "\n\n"):gsub("\n\n", "")
+  check(heads <= paras, "no more headings than paragraphs")
+  ns.db.richText = false
+  check(not (C.History() or ""):find("{h3}", 1, true), "plain text: no headings")
+  ns.db.richText = true
+  local D = ns.TRP.Describe
+  check(D({ "glance_mood", "currently" }) == "Currently and the mood glance", D({ "glance_mood", "currently" }))
+  check(D({ "stat_wealth", "history", "stat_deaths" }) == "About: History and two statistics (deaths and wealth)",
+    D({ "stat_wealth", "history", "stat_deaths" }))
+  check(D({ "glance_mood", "glance_lately", "glance_company", "glance_ambition", "glance_marks" }) == "all five glances", "all five glances")
+  local b = C.Bearing() or ""
+  local _, lights = b:gsub("%f[%a]Light%f[%A]", "")
+  check(lights <= 1, "Personality names the Light once: " .. b)
 end
 
 -- SAMPLES=1 lua5.1 tests/run.lua prints a few race/class combinations.

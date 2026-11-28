@@ -539,7 +539,7 @@ function Compose.LatelyGlance()
   if death and within(death.t, 2 * 86400) then
     local killer = death.killer and (death.common and article(death.killer) or death.killer)
     local tx = "Was badly hurt" .. (killer and (" by " .. killer) or "") .. (death.zone and (" in " .. U.Mid(death.zone)) or "")
-      .. (within(death.t, 3 * 3600) and ", within the last few hours" or ", a day or two ago")
+      .. (within(death.t, 3 * 3600) and ", within the last few hours" or U.Pron(" a day or two ago, but is back on {their} feet now"))
     add(death.t, 3, { TI = "Hurt", TX = tx .. ".", IC = "Spell_Holy_Resurrection" })
   end
   local boss = Compose.Bosses(c)[1]
@@ -1338,6 +1338,15 @@ local function folded(lists, most)
   return out
 end
 
+-- A small heading over a paragraph ("{h3}Deeds{/h3}"). Total RP 3 renders the tags; with
+-- the "richText" setting off they're left out.
+local function headed(title, para)
+  if not para then return nil end
+  if ns.db and ns.db.richText == false then return para end
+  return "{h3}" .. title .. "{/h3}\n" .. para
+end
+Compose.Headed = headed
+
 local function pages(paras)
   local out = {}
   for i = 1, table.maxn(paras) do if paras[i] then out[#out + 1] = paras[i] end end
@@ -1616,7 +1625,18 @@ function Compose.Bearing()
 
   -- Beliefs, and where they have shifted
   local views = {}
-  local ops = opinions(rpgd, 3)
+  -- A belief the paragraph before has already touched on ("Speaks of the Light...", then
+  -- "keeps faith in the Light") is left out rather than read twice.
+  local said = table.concat(first, " "):lower()
+  local ops, topics = {}, {}
+  for _, op in ipairs(opinions(rpgd, 4)) do
+    local topic = op:match("(the %u[%w']+)$") or op:match("(%u[%w']+)$")
+    if #ops < 3 and not (topic and said:find(topic:lower(), 1, true)) then
+      ops[#ops + 1] = op
+      local word = topic and topic:match("(%a+)$")
+      if word and #word >= 4 then topics[#topics + 1] = "%f[%a]" .. word:lower() .. "%f[%A]" end
+    end
+  end
   if #ops > 0 then
     -- After a paragraph that opened on the name, the views open on the pronoun, the verbs
     -- agreeing with it ("He keeps faith in the Light", "They keep faith...").
@@ -1659,8 +1679,20 @@ function Compose.Bearing()
   if said < 5 then
     local used = {}
     for _, l in ipairs(first) do used[opener(l)] = true end
-    first[#first + 1] = freshLine(pairPool or classPool, seed("rctemper"), used)
-    if said < 3 then first[#first + 1] = freshLine(racePool, seed("racetemper"), used) end
+    -- Not a line on something the beliefs already name ("Speaks of the Light...", when
+    -- they keep faith in the Light).
+    local function apart(pool)
+      if type(pool) ~= "table" then return pool end
+      local out = {}
+      for _, l in ipairs(pool) do
+        local lower, clash = l:lower(), false
+        for _, t in ipairs(topics) do if lower:find(t) then clash = true end end
+        if not clash then out[#out + 1] = l end
+      end
+      return #out > 0 and out or nil
+    end
+    first[#first + 1] = freshLine(apart(pairPool or classPool), seed("rctemper"), used)
+    if said < 3 then first[#first + 1] = freshLine(apart(racePool), seed("racetemper"), used) end
   end
   local hooks = Compose.Hooks()
   local stories = #hooks > 0 and paragraph({ say("stories", { list = U.Join(hooks) }) }) or nil
@@ -3156,24 +3188,47 @@ function Compose.History()
   end
   local paras = {}
   local function put(list) for _, l in ipairs(list) do paras[#paras + 1] = l end end
+  -- Each part of the life under a small heading, so a reader can find the part they want.
+  -- A part with nothing in it has no heading.
+  local function part(title, fill)
+    local from = table.maxn(paras) + 1
+    fill()
+    for i = from, table.maxn(paras) do
+      if paras[i] then paras[i] = headed(title, paras[i]); break end
+    end
+  end
   if roadStory then
-    put(folded({ roots }, 6)); paras[#paras + 1] = roadStory; put(folded({ record }, 6))
+    part("Beginnings", function() put(folded({ roots }, 6)) end)
+    part("The Road So Far", function() paras[#paras + 1] = roadStory end)
+    part("Deeds", function()
+      put(folded({ record }, 6))
+      paras[#paras + 1] = count(annals) > 0 and paragraph(annals) or nil
+    end)
   else
-    put(folded({ roots, record }, 6))
+    -- Where it began and the record as one run of paragraphs (a lone line joins the one
+    -- before); the record's first paragraph, when it has its own, heads the deeds.
+    local run = folded({ roots, record }, 6)
+    local own = count(roots) > 0 and #run > 1
+    part("Beginnings", function() put(own and { run[1] } or run) end)
+    part("Deeds", function()
+      if own then for i = 2, #run do paras[#paras + 1] = run[i] end end
+      -- The older moments, month by month, in a paragraph of their own between the record and the news.
+      paras[#paras + 1] = count(annals) > 0 and paragraph(annals) or nil
+    end)
   end
-  -- The older moments, month by month, in a paragraph of their own between the record and the news.
-  paras[#paras + 1] = count(annals) > 0 and paragraph(annals) or nil
   -- A lone line from the runs (one place left unfinished) joins the news.
-  put(folded({ lately, tales or {} }, 6))
-  put(folded({ people, standing }, 6))
+  part("Lately", function() put(folded({ lately, tales or {} }, 6)) end)
+  part("Friends and Foes", function() put(folded({ people, standing }, 6)) end)
   -- What drives them closes it, after how things stand, in one paragraph when that is short.
-  local nowPara = paragraph(nowLines)
-  if nowPara and drives and count(nowLines) <= 2 then
-    paras[#paras + 1] = nowPara .. " " .. drives
-  else
-    paras[#paras + 1] = nowPara
-    paras[#paras + 1] = drives
-  end
+  part("These Days", function()
+    local nowPara = paragraph(nowLines)
+    if nowPara and drives and count(nowLines) <= 2 then
+      paras[#paras + 1] = nowPara .. " " .. drives
+    else
+      paras[#paras + 1] = nowPara
+      paras[#paras + 1] = drives
+    end
+  end)
   return pages(paras)
 end
 

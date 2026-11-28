@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0 (2026-11-28): Easy Reading
+
+- **History under headings.** Each part of History sits under a small heading (*Beginnings*, *The Road So Far*, *Deeds*, *Lately*, *Friends and Foes*, *These Days*), so a reader can find the part they want on a long page. A part with nothing to say has no heading. Switching off coloured text in the settings leaves them out as well. The preview shows them in gold.
+- **Said once.** Personality no longer picks a line about your race or class that names what your beliefs already name (*"Speaks of the Light in the plain words of a village chapel"* and then *"keep faith in the Light"*).
+- **Back on their feet.** A day or two after a death, *Lately* says the character is back on their feet (*"Was badly hurt by Hogger in Elwynn Forest a day or two ago, but is back on his feet now."*), which matches what Currently and the mood show.
+- **Plainer chat lines.** *"Updated Currently, About: History, all five glances and forty-four statistics."* instead of sixty fields in alphabetical order; a few statistics are named (*"two statistics (deaths and wealth)"*). The fields left alone because they're yours read the same way.
+- Fixed: *"They believe in second chances, and offers them freely."*
+
 ## 0.23.0 (2026-11-27): Second Wind
 
 ### Your calling
