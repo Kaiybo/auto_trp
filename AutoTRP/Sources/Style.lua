@@ -282,7 +282,7 @@ function Style.Talents()
       name = b
       pts = U.Call(function(tab) return (select(5, _G.GetTalentTabInfo(tab))) end, i)
     end
-    out[#out + 1] = { name = U.Plain(name), points = type(pts) == "number" and pts or 0 }
+    out[#out + 1] = { name = U.Plain(name), points = type(pts) == "number" and pts or 0, index = i }
   end
   return out
 end
@@ -301,7 +301,7 @@ function Style.Spec()
     end
   end
   if not best then return nil end
-  return { name = best.name, points = best.points, second = second and second.name, secondPoints = second and second.points or 0,
+  return { name = best.name, points = best.points, index = best.index, second = second and second.name, secondPoints = second and second.points or 0,
     total = total, split = table.concat(split, "/") }
 end
 

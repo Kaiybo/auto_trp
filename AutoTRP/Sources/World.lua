@@ -345,6 +345,7 @@ function World.Snapshot()
   s.groupSize = call("GetNumGroupMembers") or 0
   s.level = call("UnitLevel", "player")
   s.race = select(2, call("UnitRace", "player"))
+  s.sex = call("UnitSex", "player")   -- 2 male, 3 female
   s.class = select(2, call("UnitClass", "player"))
   s.faction = call("UnitFactionGroup", "player")
   s.name = call("UnitName", "player")

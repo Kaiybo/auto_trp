@@ -856,7 +856,27 @@ W.CAST_IGNORE_ID = { [6603] = true, [75] = true, [5019] = true, [2764] = true, [
 -- What the most cast one is called, by class (a warrior or rogue has abilities, not spells).
 W.CAST_NOUN = { WARRIOR = "ability", ROGUE = "ability" }
 
--- The profile icon before any nickname is earned: the class crest.
+-- The profile icon, by who the character is: the icon of their main talent tree (by class and
+-- the tree's place in the game's order), else their race and sex, else the class crest.
+W.SPEC_ICON = {
+  WARRIOR = { "Ability_Rogue_Eviscerate", "Ability_Warrior_InnerRage", "INV_Shield_06" },
+  PALADIN = { "Spell_Holy_HolyBolt", "Spell_Holy_DevotionAura", "Spell_Holy_AuraOfLight" },
+  HUNTER = { "Ability_Hunter_BeastTaming", "Ability_Marksmanship", "Ability_Hunter_SwiftStrike" },
+  ROGUE = { "Ability_Rogue_Eviscerate", "Ability_BackStab", "Ability_Stealth" },
+  PRIEST = { "Spell_Holy_WordFortitude", "Spell_Holy_HolyBolt", "Spell_Shadow_ShadowWordPain" },
+  SHAMAN = { "Spell_Nature_Lightning", "Spell_Nature_LightningShield", "Spell_Nature_MagicImmunity" },
+  MAGE = { "Spell_Holy_MagicalSentry", "Spell_Fire_FireBolt02", "Spell_Frost_FrostBolt02" },
+  WARLOCK = { "Spell_Shadow_DeathCoil", "Spell_Shadow_Metamorphosis", "Spell_Shadow_RainOfFire" },
+  DRUID = { "Spell_Nature_StarFall", "Ability_Racial_BearForm", "Spell_Nature_HealingTouch" },
+  DEATHKNIGHT = { "Spell_Deathknight_BloodPresence", "Spell_Deathknight_FrostPresence", "Spell_Deathknight_UnholyPresence" },
+}
+-- Points in a tree before it counts as their speciality.
+W.SPEC_ICON_POINTS = 10
+-- The game's race portraits: Achievement_Character_<name>_Male / _Female.
+W.RACE_ICON = {
+  Human = "Human", Dwarf = "Dwarf", NightElf = "Nightelf", Gnome = "Gnome", Orc = "Orc", Scourge = "Undead",
+  Tauren = "Tauren", Troll = "Troll", BloodElf = "Bloodelf", Draenei = "Draenei",
+}
 W.CLASS_ICON = {
   WARRIOR = "ClassIcon_Warrior", PALADIN = "ClassIcon_Paladin", HUNTER = "ClassIcon_Hunter", ROGUE = "ClassIcon_Rogue",
   PRIEST = "ClassIcon_Priest", SHAMAN = "ClassIcon_Shaman", MAGE = "ClassIcon_Mage", WARLOCK = "ClassIcon_Warlock",

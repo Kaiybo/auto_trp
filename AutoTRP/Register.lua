@@ -28,13 +28,13 @@ end
 -- Additional information entries
 ---------------------------------------------------------------------------
 More.INFO = {
-  { key = "faction", label = "Faction", icon = "Ability_Warrior_BattleShout" },
-  { key = "guild", label = "Guild", icon = "INV_Shirt_GuildTabard_01" },
-  { key = "level", label = "Level", icon = "Spell_Holy_InnerFire" },
-  { key = "role", label = "Role", icon = "Ability_Warrior_DefensiveStance" },
-  { key = "speciality", label = "Speciality", icon = "INV_Misc_Book_11" },
+  { key = "faction", label = "Faction", icon = "Ability_Warrior_BattleShout", info = true },
+  { key = "guild", label = "Guild", icon = "INV_Shirt_GuildTabard_01", info = true },
+  { key = "level", label = "Level", icon = "Spell_Holy_InnerFire", info = true },
+  { key = "role", label = "Role", icon = "Ability_Warrior_DefensiveStance", info = true },
+  { key = "speciality", label = "Speciality", icon = "INV_Misc_Book_11", info = true },
   -- Retired for Speciality (it never has a value now, so what it wrote comes down).
-  { key = "talents", label = "Talents", icon = "INV_Misc_Book_11", retired = true },
+  { key = "talents", label = "Talents", icon = "INV_Misc_Book_11", info = true, retired = true },
 }
 for _, e in ipairs(More.INFO) do Compose.STATS[#Compose.STATS + 1] = e end
 
