@@ -383,6 +383,29 @@ TRP.FIELDS = {
 }
 for _, st in ipairs(ns.Compose.STATS) do TRP.FIELDS["stat_" .. st.key] = statField(st.label, st.icon) end
 
+-- 0.23.0, more of Total RP 3 (values from Register.lua) ------------------------------------
+-- Name colour: Total RP 3 keeps six hex digits ("c79c6e"); compared without case.
+TRP.FIELDS.namecolour = {
+  section = "characteristics", clearWhenOff = true,
+  read = function(p) local v = sub(p, "characteristics").CH; return type(v) == "string" and v:lower() or "" end,
+  write = function(p, v) sub(p, "characteristics").CH = type(v) == "string" and v:lower() or nil end,
+  sig = function(v) return type(v) == "string" and v:lower() or "" end,
+  raw = function(p) return sub(p, "characteristics").CH end,
+  setRaw = function(p, v) sub(p, "characteristics").CH = v end,
+}
+-- Profile music: a file ID, as Total RP 3 keeps it. No music to suggest leaves it as it is.
+TRP.FIELDS.music = {
+  section = "about", clearWhenOff = true, keepOnNil = true,
+  read = function(p) local v = sub(p, "about").MU; return v ~= nil and tostring(v) or "" end,
+  write = function(p, v) sub(p, "about").MU = v end,
+  sig = function(v) return v ~= nil and tostring(v) or "" end,
+  raw = function(p) return sub(p, "about").MU end,
+  setRaw = function(p, v) sub(p, "about").MU = v end,
+}
+-- The OOC line can say what you're doing right now, so switched off it's taken down.
+TRP.FIELDS.ooc.clearWhenOff = true
+-- -------------------------------------------------------------------------------------------
+
 TRP.LABELS = {
   currently = "Currently", title = "Title", fulltitle = "Full title", residence = "Residence",
   birthplace = "Birthplace", motto = "Motto", nickname = "Nickname", icon = "Icon", bearing = "About: Personality",
@@ -391,37 +414,8 @@ TRP.LABELS = {
   glance_ambition = "Glance: ambition", glance_marks = "Glance: marks",
   ooc = "OOC note", relationship = "Relationship status", walkup = "Open to walk-ups",
 }
+TRP.LABELS.namecolour, TRP.LABELS.music = "Name colour", "Profile music"   -- 0.23.0
 for _, st in ipairs(ns.Compose.STATS) do TRP.LABELS["stat_" .. st.key] = "Stats: " .. st.label:lower() end
-
--- A list of fields, said the way a person would: in profile order, with the glances and the
--- statistics each gathered into one ("Currently, About: History, the mood and lately glances
--- and three statistics (deaths, crafts and wealth)").
-function TRP.Describe(keys)
-  local set = {}
-  for _, k in ipairs(keys or {}) do set[k] = true end
-  local out, glances, stats = {}, {}, {}
-  for _, k in ipairs(TRP.ORDER) do
-    if set[k] then
-      set[k] = nil
-      local g = k:match("^glance_(.+)$")
-      local st = k:match("^stat_(.+)$")
-      if g then glances[#glances + 1] = g
-      elseif st then stats[#stats + 1] = (TRP.LABELS[k] or st):gsub("^Stats: ", "")
-      else out[#out + 1] = TRP.LABELS[k] or k end
-    end
-  end
-  for k in pairs(set) do out[#out + 1] = TRP.LABELS[k] or k end   -- anything not in the order
-  if #glances > 0 then
-    out[#out + 1] = (#glances == 1 and ("the " .. glances[1] .. " glance")
-      or (#glances == 5 and "all five glances") or ("the " .. ns.U.Join(glances) .. " glances"))
-  end
-  if #stats > 0 then
-    out[#out + 1] = #stats == 1 and ("the " .. stats[1] .. " statistic")
-      or (#stats > 4 and (ns.U.Number(#stats) .. " statistics"))
-      or (ns.U.Number(#stats) .. " statistics (" .. ns.U.Join(stats) .. ")")
-  end
-  return ns.U.Join(out)
-end
 
 -- The order fields are written in, so new entries land in Total RP 3 the same way every time
 -- (nickname and motto before the statistics, the statistics in their own order).
@@ -443,6 +437,7 @@ local function enabled(key)
   local f = ns.db.fields
   if key:find("^glance_") then return f.glances and f[key] ~= false and TRP.GlanceSlot(key:sub(8)) > 0 end
   if key:find("^stat_") then return f.stats and f[key] ~= false end
+  if key == "ooc" then return (f.ooc or f.ooc_doing) and true or false end   -- the note, or what you're doing OOC
   return f[key] and true or false
 end
 TRP.Enabled = enabled
@@ -579,7 +574,7 @@ function TRP.Apply(values, only)
   if not profile then return nil, id end
   if U.Call(InCombatLockdown) or U.Call(UnitAffectingCombat, "player") then return nil, "in combat" end
   local mine, theirs, prev = owned(id), released(id), previous(id)
-  local dirty, changed, left = {}, {}, {}
+  local dirty, changed, left, diff = {}, {}, {}, {}
   local editing = TRP.Editing()
   local bk = TRP.BackupFor(id)
 
@@ -602,6 +597,7 @@ function TRP.Apply(values, only)
           prev[key] = have
           def.write(profile, nil)
           mine[key] = def.read(profile)
+          diff[key] = { from = have, to = mine[key] }
           bump(sub(profile, def.section))
           dirty[def.section] = true
           changed[#changed + 1] = key
@@ -635,6 +631,7 @@ function TRP.Apply(values, only)
           prev[key] = have
           def.write(profile, value)
           mine[key] = def.read(profile)
+          diff[key] = { from = have, to = mine[key] }
           bump(sub(profile, def.section))
           dirty[def.section] = true
           changed[#changed + 1] = key
@@ -650,10 +647,13 @@ function TRP.Apply(values, only)
   end
   if next(dirty) then fire(id, dirty) end
   if #left > 0 and not ns.db.quiet then
-    ns.Print("Leaving your own words alone in " .. TRP.Describe(left)
+    local names = {}
+    for i, key in ipairs(left) do names[i] = TRP.LABELS[key] or key end
+    table.sort(names)
+    ns.Print("Leaving your own words alone in: " .. table.concat(names, ", ")
       .. ". |cffffd100/atrp claim <field>|r (or |cffffd100/atrp claim all|r) hands them to Auto TRP.")
   end
-  return changed
+  return changed, nil, diff
 end
 
 ---------------------------------------------------------------------------
