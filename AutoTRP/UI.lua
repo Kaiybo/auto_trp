@@ -670,6 +670,7 @@ local HELP = {
   "|cffffd100/atrp days|r: the mood journal, the last week of feelings and places",
   "|cffffd100/atrp names|r: every name you've earned, and what for",
   "|cffffd100/atrp spells|r: the spells and abilities you cast most",
+  "|cffffd100/atrp record|r: what Auto TRP has seen for itself, without the other addons",
   "|cffffd100/atrp name <number|auto>|r: wear one of your earned names (|cffffd100auto|r: the greatest deed's)",
   "Fields: currently, title, fulltitle, nickname, motto, icon, residence, birthplace, relationship, ooc, traits, bearing, history, physical, glance_mood, glance_lately, glance_company, glance_ambition, glance_marks, stat_<name> (deaths, lands, road, dungeons, foes, rares, slain, honour, duels, jobs, wealth, crafts, fish, flights, standing, names, spell, books)",
 }
@@ -729,6 +730,51 @@ function UI.ListDays()
     local m = d.mood and ns.Words.MOODS[d.mood] and ns.Words.MOODS[d.mood].title or "Steady"
     ns.Print("  " .. U.Cap(d.label) .. ": " .. m .. (d.zone and (", mostly in " .. d.zone) or ""))
   end
+end
+
+-- What Auto TRP has seen for itself, from the game alone (Sources/Deeds.lua and Life.lua):
+-- the same facts the profile is written from when the other addons aren't there.
+function UI.ListRecord()
+  local S = ns.Sources
+  local deeds, life = S.Deeds.Read(), S.Life and S.Life.Read()
+  if not deeds or not life then ns.Print("Nothing recorded yet.") return end
+  local function n(x)   -- figures, with thousands marked ("1,240")
+    local s = tostring(math.floor(x or 0))
+    while true do local k; s, k = s:gsub("^(%d+)(%d%d%d)", "%1,%2"); if k == 0 then return s end end
+  end
+  local function day(t) return (date and t and t > 1) and date("%d %b %Y", t):gsub("^0", "") or nil end
+  local began = day(deeds.created)
+  ns.Print("What Auto TRP has seen for itself" .. (began and (" since " .. began) or "")
+    .. (deeds.fromStart and ", from the first day:" or ", partway through the road (counts are since then):"))
+  local mapped, latest = 0, nil
+  for _, z in ipairs(deeds.zones) do
+    if z.t <= 1 then mapped = mapped + 1 elseif not latest or z.t > latest.t then latest = z end
+  end
+  ns.Print("  Lands: " .. n(#deeds.zones) .. (mapped > 0 and (" (" .. n(mapped) .. " from the world map)") or "")
+    .. (latest and (", the latest " .. latest.name) or ""))
+  ns.Print("  Dungeons and raids entered: " .. n(deeds.dungeons)
+    .. (deeds.latestDungeon and (", the latest " .. U.Mid(deeds.latestDungeon.name)) or ""))
+  local d = deeds.deaths[1]
+  ns.Print("  Deaths: " .. n(deeds.deathCount) .. (d and (", the last" .. (d.killer and (" to " .. d.killer) or "")
+    .. (d.zone and (" in " .. d.zone) or "")) or ""))
+  ns.Print("  Rare beasts brought down: " .. n(deeds.rares))
+  ns.Print("  Creatures slain: " .. n(life.kills)
+    .. (life.grudge and (", most often " .. life.grudge.name .. " (" .. n(life.grudge.n) .. ")") or ""))
+  if #life.books > 0 then
+    local titles = {}
+    for i = 1, math.min(3, #life.books) do titles[i] = "\"" .. life.books[i].title .. "\"" end
+    ns.Print("  Books read: " .. n(#life.books) .. ", among them " .. table.concat(titles, ", "))
+  end
+  if life.home then ns.Print("  Home (your hearthstone): " .. life.home .. (life.homePrev and (", before that " .. life.homePrev) or "")) end
+  local comp = {}
+  for i = 1, math.min(3, #life.companions) do
+    local p = life.companions[i]
+    comp[i] = p.name .. " (" .. n(p.days) .. (p.days == 1 and " day" or " days") .. ")"
+  end
+  if #comp > 0 then ns.Print("  Travelled with most: " .. table.concat(comp, ", ")) end
+  if life.duelsWon + life.duelsLost > 0 then ns.Print("  Duels: " .. n(life.duelsWon) .. " won, " .. n(life.duelsLost) .. " lost") end
+  if life.fish > 0 then ns.Print("  Fish caught: " .. n(life.fish)) end
+  if life.flights > 0 then ns.Print("  Flights taken: " .. n(life.flights)) end
 end
 
 local function eachField(arg, fn)
@@ -850,6 +896,8 @@ SlashCmdList.AUTOTRP = function(msg)
     ns.Print(UI.StatusLine())
   elseif cmd == "names" then
     UI.ListNames()
+  elseif cmd == "record" then
+    UI.ListRecord()
   elseif cmd == "spells" then
     local top = ns.Compose.TopSpells(5)
     if #top == 0 then

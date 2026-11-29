@@ -104,6 +104,7 @@ Copy the `AutoTRP` folder into `World of Warcraft/<your Forever folder>/Interfac
 | `/atrp intent <text>` | add what you're up to to Currently for two hours (*"Looking for passage to Theramore."*) |
 | `/atrp days` | the mood journal: the last week of feelings and places |
 | `/atrp spells` | the spells and abilities you cast most |
+| `/atrp record` | what Auto TRP has seen for itself (lands, dungeons, deaths, rares, kills, books, home, companions, duels, fish, flights) and since when |
 | `/atrp names` | every name you've earned, what for, and which one you wear |
 | `/atrp name <number\|auto>` | wear one of your earned names (`auto`: the greatest deed's) |
 | `/atrp slot <glance> <1-5\|0>` | move a glance (mood, lately, company, ambition, marks) to another slot, or drop it |

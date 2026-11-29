@@ -1565,5 +1565,17 @@ do
   ns.Compose.SourcesChanged()
 end
 
+print("\n--- /atrp record ---")
+do
+  local lines = {}
+  local oldPrint = ns.Print
+  ns.Print = function(m) lines[#lines + 1] = m end
+  SlashCmdList.AUTOTRP("record")
+  ns.Print = oldPrint
+  local all = table.concat(lines, "\n")
+  print("     " .. all:gsub("\n", "\n     "))
+  check(all:find("Lands: ") and all:find("Creatures slain: ") and all:find("Travelled with most: "), "/atrp record lists the own record")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
