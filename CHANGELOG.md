@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The statistics move to About.** The counts (deaths, lands, days on the road, kills, names earned, standing, wealth, crafts and the rest) are now set out as **On the Record** at the foot of History: a heading, four groups (*The Road*, *Blood and Battle*, *Name and Fortune*, *Craft and Habit*), one line each with its icon and its value in white. A statistic with nothing to show yet ("None yet") is left out instead of listed. What an earlier version wrote into Additional information is taken down; your own entries there stay.
+- **What stays in Additional information** is what says who the character is at a glance: Nickname, Motto, Faction, Guild, Level, Role and Speciality.
+- **The profile icon is who the character is**, not the deed behind the nickname: the main talent tree's icon once it has ten points, else the race-and-sex portrait, else the class crest.
+
 ## 0.23.0 (2026-11-27): Second Wind
 
 ### Your calling

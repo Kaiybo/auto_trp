@@ -3564,9 +3564,10 @@ function Compose.Physical()
 end
 
 ---------------------------------------------------------------------------
--- Statistics: plain counts for Total RP 3's Additional information, kept out of the prose.
+-- Statistics: plain counts, kept out of the prose. Each has its own switch (fields.stat_<key>);
+-- they're written as "On the Record" at the foot of History (Compose.Record), except the
+-- ones marked info, which are Additional information entries.
 ---------------------------------------------------------------------------
--- Each one is a custom Additional information entry with its own switch (fields.stat_<key>).
 Compose.STATS = {
   { key = "deaths", label = "Deaths", icon = "Ability_Rogue_FeignDeath" },
   { key = "lands", label = "Lands explored", icon = "INV_Misc_Map_01" },
@@ -3625,6 +3626,62 @@ Compose.STATS = {
 }
 -- The class's own work (Sources/Calling.lua): what a class has none of is left off.
 for _, st in ipairs(ns.Sources.Calling and ns.Sources.Calling.STATS or {}) do Compose.STATS[#Compose.STATS + 1] = st end
+
+-- The record on the About page. Most statistics are counts: they read better together at
+-- the foot of History, grouped and with their icons, than as a long run of entries in
+-- Additional information (where a long value is cut off). What says who the character is
+-- at a glance (faction, guild, level, role, speciality: info = true, Register.lua) stays in
+-- Additional information. A statistic that has nothing to show yet is left out.
+Compose.RECORD = {
+  { title = "The Road", keys = { "since", "road", "lands", "longest", "inns", "kinhome", "festivals" } },
+  { title = "Blood and Battle", keys = { "deaths", "slain", "kinds", "foes", "rares", "greatest", "kinfoes",
+    "dungeons", "deepest", "wipes", "hit", "escapes", "duels", "battles", "grounds", "honour" } },
+  { title = "Name and Fortune", keys = { "names", "standing", "renown", "jobs", "work", "wealth", "gold", "keepsake" } },
+  { title = "Craft and Habit", keys = { "calling", "spell", "racial", "forms", "given", "crafts", "recipes",
+    "finest", "made", "gathered", "fish", "books" } },
+}
+local RECORD_VALUE = "ffffff"
+
+-- stats: key -> value (Compose.Stats). on(key): whether that statistic is switched on.
+-- Returns Total RP 3 markup ({h2}, {h3}, {icon:...}, {col:...}), or nil when nothing shows.
+function Compose.Record(stats, on)
+  if type(stats) ~= "table" then return nil end
+  local byKey, placed = {}, {}
+  for _, st in ipairs(Compose.STATS) do byKey[st.key] = st end
+  local function shows(key)
+    local st, v = byKey[key], stats[key]
+    if not st or st.info or st.retired or (on and not on(key)) then return nil end
+    v = type(v) == "string" and U.Plain(v) or nil
+    if not v or v == "None yet" then return nil end
+    return st, v
+  end
+  local function line(st, v)
+    return "{icon:" .. st.icon .. ":18} " .. st.label .. ": " .. colour(v, RECORD_VALUE)
+  end
+  local groups = {}
+  for _, g in ipairs(Compose.RECORD) do
+    local lines = {}
+    for _, key in ipairs(g.keys) do
+      placed[key] = true
+      local st, v = shows(key)
+      if st then lines[#lines + 1] = line(st, v) end
+    end
+    groups[#groups + 1] = { title = g.title, lines = lines }
+  end
+  -- Anything a later version adds without a place yet goes with the last group.
+  for _, st in ipairs(Compose.STATS) do
+    if not placed[st.key] then
+      local _, v = shows(st.key)
+      if v then local last = groups[#groups].lines; last[#last + 1] = line(st, v) end
+    end
+  end
+  local out = {}
+  for _, g in ipairs(groups) do
+    if #g.lines > 0 then out[#out + 1] = "{h3}" .. g.title .. "{/h3}\n" .. table.concat(g.lines, "\n") end
+  end
+  if #out == 0 then return nil end
+  return "{h2:c}On the Record{/h2}\n" .. table.concat(out, "\n\n")
+end
 
 -- How well off, against what's usual at their level.
 function Compose.WealthBand(world)
@@ -4034,9 +4091,21 @@ function Compose.Nickname()
 end
 
 -- The profile icon: the earned nickname's, else the class crest.
+-- The profile icon says who the character is, not what they did: their speciality (the icon
+-- of their main talent tree, once it has W.SPEC_ICON_POINTS), else their race and sex, else
+-- their class crest.
 function Compose.Icon()
-  local e = Compose.Earned()
-  return (e and e.icon) or W.CLASS_ICON[ns.cache.world.class or ""]
+  local world = ns.cache.world or {}
+  local class = world.class or ""
+  local spec = ns.cache.style and ns.cache.style.spec
+  local byTree = W.SPEC_ICON[class]
+  if spec and byTree and spec.index and byTree[spec.index] and (spec.points or 0) >= W.SPEC_ICON_POINTS then
+    return byTree[spec.index]
+  end
+  local race = W.RACE_ICON[world.race or ""]
+  local sex = world.sex == 2 and "Male" or world.sex == 3 and "Female" or nil
+  if race and sex then return "Achievement_Character_" .. race .. "_" .. sex end
+  return W.CLASS_ICON[class]
 end
 
 -- The History sentences for the deed behind the name: the deed and where the name came

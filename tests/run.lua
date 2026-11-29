@@ -59,6 +59,7 @@ IsInRaid = function() return false end
 GetNumGroupMembers = function() return state.grouped and 3 or 0 end
 UnitLevel = function() return 22 end
 UnitRace = function() return "Human", "Human" end
+UnitSex = function() return 2 end
 UnitClass = function() return "Priest", "PRIEST" end
 UnitFactionGroup = function() return "Alliance" end
 UnitName = function() return "Aldric" end
@@ -204,12 +205,13 @@ check(p.characteristics.FT == "Lightsworn, Friend of Goldshire", "full title: " 
 check(p.characteristics.PS[1].LT == "Good" and p.characteristics.PS[1].RT == "Evil", "plain good/evil bar")
 for i = 1, 5 do check(p.misc.PE[tostring(i)] and p.misc.PE[tostring(i)].AC and p.misc.PE[tostring(i)].TX ~= nil, "glance " .. i .. " filled") end
 check(p.about.T3.PH.TX and p.about.T3.PH.TX:find("Crown of the Lost"), "physical mentions the finest gear")
-check(p.characteristics.IC == "INV_Misc_Coin_02", "the profile icon follows the earned nickname: " .. tostring(p.characteristics.IC))
+check(p.characteristics.IC == "Achievement_Character_Human_Male", "the profile icon is the race and sex before a speciality: " .. tostring(p.characteristics.IC))
 check(p.about.TE == 3 and p.about.T3.HI.TX and p.about.T3.HI.TX:find("Lion's Pride"), "history written in template 3")
 check(not p.about.T3.HI.TX:find("died"), "deaths stay out of the History prose")
+check(p.about.T3.HI.TX:find("Deaths: {col:ffffff}3, the first to Hogger{/col}", 1, true), "deaths are on the record in History")
 local statDeaths
 for _, e in ipairs(p.characteristics.MI) do if e.ID == 1 and e.NA == "Deaths" then statDeaths = e.VA end end
-check(statDeaths == "3, the first to Hogger", "deaths are a statistic: " .. tostring(statDeaths))
+check(statDeaths == nil, "and not in Additional information")
 check(not p.about.T3.HI.TX:find("PRIVATE"), "Chronicle notes are never read")
 check(p.misc.PE["1"] and p.misc.PE["1"].AC, "mood glance written")
 check(#p.characteristics.PS >= 3, "personality bars written")
@@ -1224,7 +1226,7 @@ end
 do
   local sh = ns.Compose.Sheet()
   check(sh.nickname == "Mine-Warden" and sh.motto == "Gold isn't worth a life.", "a finished story earns a nickname and motto: " .. tostring(sh.nickname))
-  check(sh.icon == "INV_Misc_Coin_02", "the icon follows the nickname: " .. tostring(sh.icon))
+  check(sh.icon == "Achievement_Character_Human_Male", "the icon is who they are, not the nickname's deed: " .. tostring(sh.icon))
   check(sh.history:find("Saw the gold of Elwynn's mines through to the end", 1, true) and sh.history:find("\"Mine-Warden\"", 1, true)
     and sh.history:find("Gold isn't worth a life", 1, true), "History explains the nickname and motto")
   check(sh.history:find("\"VanCleef's Bane\"", 1, true), "and names the other name that stuck")
@@ -1234,7 +1236,6 @@ do
   ns.Compose.SourcesChanged(); ns.Compose.Refresh()
   sh = ns.Compose.Sheet(true)
   check(sh.nickname == "VanCleef's Bane" and sh.motto == "Every mask comes off.", "no story: the dungeon master felled names them: " .. tostring(sh.nickname))
-  check(sh.icon == "INV_Misc_Mask_01", "with the master's own icon: " .. tostring(sh.icon))
   check(sh.history:find("Was there when Edwin VanCleef fell in the Deadmines", 1, true), "and History says so")
   ChronicleCharDB.bosses["2"] = { name = "Archmage Arugal", kills = 1, lastSuccess = NOW - 90000, instanceName = "Shadowfang Keep" }
   ChronicleCharDB.bosses["3"] = { name = "Some Random Ogre", kills = 1, lastSuccess = NOW - 100 }
@@ -1255,8 +1256,8 @@ do
   ChronicleCharDB.quests = {}
   ns.Compose.SourcesChanged(); ns.Compose.Refresh()
   sh = ns.Compose.Sheet(true)
-  check(ns.Compose.Earned() == nil and sh.nickname == "of Elwynn" and sh.motto and sh.icon == "ClassIcon_Priest",
-    "nothing earned: a homeland nickname, a class motto, the class crest: " .. tostring(sh.nickname) .. " / " .. tostring(sh.motto))
+  check(ns.Compose.Earned() == nil and sh.nickname == "of Elwynn" and sh.motto and sh.icon == "Achievement_Character_Human_Male",
+    "nothing earned: a homeland nickname, a class motto, the same icon: " .. tostring(sh.nickname) .. " / " .. tostring(sh.motto))
   ChronicleCharDB.bosses = { ["1"] = { name = "Edwin VanCleef", kills = 1, lastSuccess = NOW - 7000, instanceName = "The Deadmines" } }
   RPGDialogueCharDB.threads = threads
   ns.Compose.SourcesChanged(); ns.Compose.Refresh()
@@ -1304,7 +1305,7 @@ do
   SlashCmdList.AUTOTRP("names")
   ns.TRP.Claim("nickname")
   SlashCmdList.AUTOTRP("name 3")
-  check(C.Nickname() == "Hogger's Bane" and C.Icon() == "INV_Misc_Note_06", "/atrp name wears a lesser one: " .. tostring(C.Nickname()))
+  check(C.Nickname() == "Hogger's Bane", "/atrp name wears a lesser one: " .. tostring(C.Nickname()))
   check(ns.TRP.FIELDS.nickname.read(profiles[ns.char.profileID]) == "Hogger's Bane", "and writes it: " .. tostring(ns.TRP.FIELDS.nickname.read(profiles[ns.char.profileID])))
   SlashCmdList.AUTOTRP("name vancleef's bane")
   check(C.Nickname() == "VanCleef's Bane", "/atrp name takes the name itself")
@@ -1464,66 +1465,50 @@ do
     for i, e in ipairs(p.characteristics.MI) do if e.ID == 1 and e.NA == label then return i end end
   end
 
-  -- Statistics are written in their own order, after everything else, and stay that way.
+  -- The counts are "On the Record" at the foot of History, grouped and with icons; who the
+  -- character is at a glance (faction, guild, level...) stays in Additional information.
   listen(); SlashCmdList.AUTOTRP("claim all"); stop()
-  local order, last, inOrder = {}, 0, true
-  for i, st in ipairs(C.STATS) do order[st.label] = i end
-  for _, e in ipairs(p.characteristics.MI) do
-    if e.ID == 1 and order[e.NA] then
-      if order[e.NA] < last then inOrder = false end
-      last = order[e.NA]
-    end
-  end
-  check(inOrder, "statistics are written in their own order: " .. labels())
-  local nickAt
-  for i, e in ipairs(p.characteristics.MI) do if e.ID == 3 then nickAt = i end end
-  check(nickAt and statIndex("Deaths") > nickAt, "and after the nickname")
-  -- A profile from an earlier version, with its statistics in no order and one of the player's
-  -- own entries among them: gathered into one ordered run, the player's entry left where it was.
+  ns.UI.Update(true)
+  local function hist() return p.about.T3.HI.TX or "" end
+  check(hist():find("{h2:c}On the Record{/h2}", 1, true), "History ends with the record")
+  check(hist():find("{h3}The Road{/h3}", 1, true) and hist():find("{h3}The Road{/h3}", 1, true) < hist():find("{h3}Blood and Battle{/h3}", 1, true),
+    "the record is grouped, in order")
+  check(hist():find("{icon:Ability_Rogue_FeignDeath:18} Deaths: ", 1, true), "each line has its icon")
+  check(not hist():find("None yet", 1, true), "nothing that has nothing to show")
+  check(not hist():find("Faction:", 1, true) and statIndex("Faction") ~= nil and statIndex("Level") ~= nil,
+    "faction and level stay in Additional information")
+  check(statIndex("Deaths") == nil and statIndex("Wealth") == nil, "the counts aren't there")
+  -- A count an earlier version wrote into Additional information is taken down; the player's own stay.
   local MI = p.characteristics.MI
-  local mine = {}
-  for i = #MI, 1, -1 do if MI[i].ID == 1 then table.insert(mine, 1, table.remove(MI, i)) end end
-  local scrambled = {}
-  for i = #mine, 1, -1 do scrambled[#scrambled + 1] = mine[i] end
-  table.insert(scrambled, 2, { ID = 1, NA = "Favourite ale", VA = "Thunderbrew" })
-  for _, e in ipairs(scrambled) do MI[#MI + 1] = e end
-  local aleAt = statIndex("Favourite ale")
-  local v0 = p.characteristics.v
+  MI[#MI + 1] = { ID = 1, NA = "Favourite ale", VA = "Thunderbrew" }
+  MI[#MI + 1] = { ID = 1, NA = "Lands explored", VA = "4" }
+  ns.db.owned[ns.char.profileID].stat_lands = "4"
   ns.UI.Update(true)
-  check(statIndex("Favourite ale") < statIndex("Deaths") and statIndex("Deaths") < statIndex("Lands explored")
-    and statIndex("Lands explored") < statIndex("Names earned"), "scattered statistics are tidied into order: " .. labels())
-  check(p.characteristics.v ~= v0, "and the change is sent out")
-  local tidy = labels()
-  ns.UI.Update(true)
-  check(labels() == tidy, "a tidy profile isn't shuffled again")
-  -- A statistic that appears later goes into its place, not at the end.
-  ChronicleCharDB.rares = { a = {}, b = {} }
-  C.SourcesChanged(); ns.UI.Update(true)
-  check(statIndex("Rare beasts") == statIndex("Named foes felled") + 1, "a new statistic takes its place in the order: " .. labels())
+  check(statIndex("Lands explored") == nil and statIndex("Favourite ale") ~= nil, "old entries come down, the player's stay: " .. labels())
 
-  -- Switched off, a statistic is taken off the profile; switched on, it comes back.
+  -- Switched off, a statistic is taken off the record; switched on, it comes back.
   ns.db.fields.stat_deaths = false
   ns.UI.Update(true)
-  check(statIndex("Deaths") == nil and ns.TRP.Status("stat_deaths") == "off", "a statistic switched off is taken down")
+  check(not hist():find(" Deaths: ", 1, true) and ns.TRP.Status("stat_deaths") == "off", "a statistic switched off is taken down")
   ns.db.fields.stat_deaths = true
   ns.UI.Update(true)
-  check(statIndex("Deaths") ~= nil, "and comes back when switched on")
+  check(hist():find(" Deaths: ", 1, true), "and comes back when switched on")
   -- The whole set at once.
   ns.db.fields.stats = false
   ns.UI.Update(true)
-  check(statIndex("Wealth") == nil and statIndex("Lands explored") == nil and statIndex("Favourite ale") ~= nil,
+  check(not hist():find("On the Record", 1, true) and statIndex("Level") == nil and statIndex("Favourite ale") ~= nil,
     "the master switch takes them all down, and not the player's own")
   ns.db.fields.stats = true
   ns.UI.Update(true)
-  check(statIndex("Wealth") ~= nil, "and puts them back")
+  check(hist():find("On the Record", 1, true) and statIndex("Level") ~= nil, "and puts them back")
   -- One the player edited is theirs: switching it off leaves their words.
-  p.characteristics.MI[statIndex("Crafts")].VA = "Herbalism, and a bit of everything"
-  ns.db.fields.stat_crafts = false
+  p.characteristics.MI[statIndex("Level")].VA = "Old enough"
+  ns.db.fields.stat_level = false
   ns.UI.Update(true)
-  check(statIndex("Crafts") and p.characteristics.MI[statIndex("Crafts")].VA == "Herbalism, and a bit of everything"
-    and ns.TRP.Status("stat_crafts") == "off", "an edited statistic isn't taken down")
-  ns.db.fields.stat_crafts = true
-  check(ns.TRP.Status("stat_crafts") == "yours", "it's the player's now")
+  check(statIndex("Level") and p.characteristics.MI[statIndex("Level")].VA == "Old enough"
+    and ns.TRP.Status("stat_level") == "off", "an edited entry isn't taken down")
+  ns.db.fields.stat_level = true
+  check(ns.TRP.Status("stat_level") == "yours", "it's the player's now")
   -- A glance switched off is hidden, its text kept; back on, it shows again.
   local slot = tostring(ns.char.glanceSlots.marks)
   ns.db.fields.glance_marks = false
@@ -2941,9 +2926,14 @@ do
   check(info("Level") == "22, Cleric of the Light", "Level entry, with the rank title: " .. tostring(info("Level")))
   check(info("Speciality") == "Holy, 21 points", "Speciality entry from the talent trees: " .. tostring(info("Speciality")))
   check(info("Talents") == nil, "the retired Talents entry isn't written")
-  local _, iDeaths = info("Deaths")
+  check(ch.IC == "Spell_Holy_HolyBolt", "the profile icon follows the speciality (Holy): " .. tostring(ch.IC))
+  UnitSex = function() return 3 end
+  check(C.Icon() == "Spell_Holy_HolyBolt", "a speciality comes before race and sex")
+  TALENTS[2][2] = 4; C.SourcesChanged(); C.Refresh()
+  check(C.Icon() == "Achievement_Character_Human_Female", "too few points: race and sex: " .. tostring(C.Icon()))
+  TALENTS[2][2] = 21; UnitSex = function() return 2 end; C.SourcesChanged(); C.Refresh()
   local _, iF = info("Faction"); local _, iG = info("Guild"); local _, iL = info("Level"); local _, iT = info("Speciality")
-  check(iDeaths and iDeaths < iF and iF < iG and iG < iL and iL < iT, "and they follow the statistics, in order")
+  check(info("Deaths") == nil and iF < iG and iG < iL and iL < iT, "and they're in order, with the counts in History instead")
   check(char.CO == nil or char.CO == "", "the OOC line stays off by default: " .. tostring(char.CO))
   -- Without a fitting piece for home, the music of where you are; with none at all, as it was.
   GetBindLocation = function() return "Lakeshire" end
