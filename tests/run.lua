@@ -966,7 +966,7 @@ do
   end
   local source = {}
   for _, f in ipairs({ "AutoTRP/Data/Words.lua", "AutoTRP/Data/JournalWords.lua", "AutoTRP/Data/Places.lua", "AutoTRP/Data/Calling.lua", "AutoTRP/Data/Delves.lua", "AutoTRP/Compose.lua", "AutoTRP/Runs.lua", "AutoTRP/Mood.lua", "AutoTRP/Sources/World.lua",
-    "AutoTRP/Data/Kin.lua", "AutoTRP/Sources/Kin.lua" }) do
+    "AutoTRP/Data/Kin.lua", "AutoTRP/Sources/Kin.lua", "AutoTRP/Sources/Triggers.lua" }) do
     for line in io.lines(f) do
       if not line:match("^%s*%-%-") then source[#source + 1] = (line:gsub("%-%-[^\"]*$", "")):lower() end
     end
@@ -7461,6 +7461,97 @@ do
   SlashCmdList.AUTOTRP("release history")
   ns.Print, ns.char.profileID = oldPrint, id
   check(printed[1] and printed[1]:find("Choose a profile first"), "release without a profile says so: " .. tostring(printed[1]))
+end
+
+-- Smaller triggers (Sources/Triggers.lua): each one is something the game reports.
+do
+  local T, W = ns.Triggers, ns.Words
+  local st = ns.char.mood
+  local function emo(name) return st.emo[name] or 0 end
+  local function reason(name) return tostring(st.why[name]) end
+  T.Reset()
+
+  local before = emo("sociable")
+  event("CHAT_MSG_WHISPER", "hello", "Mirelle")
+  check(emo("sociable") > before and reason("sociable") == "a word in private", "a whisper")
+  local after = emo("sociable")
+  event("CHAT_MSG_WHISPER", "hello again", "Mirelle")
+  check(emo("sociable") == after, "but not every whisper")
+  event("PARTY_INVITE_REQUEST", "Mirelle")
+  check(reason("sociable") == "asked along by Mirelle", "an invitation: " .. reason("sociable"))
+
+  local oldGroup = IsInGroup
+  IsInGroup = function() return true end
+  event("GROUP_ROSTER_UPDATE")
+  IsInGroup = function() return false end
+  event("GROUP_ROSTER_UPDATE")
+  check(reason("lonely") == "the group went separate ways", "the group parts")
+  IsInGroup = oldGroup
+
+  event("BATTLEFIELDS_SHOW")
+  check(ns.World.Context().kind == "battlemaster", "a battlemaster")
+  event("PETITION_SHOW")
+  check(ns.World.Context().kind == "charter", "a charter to sign")
+  event("CONFIRM_SUMMON")
+  check(ns.World.Context().kind == "summoned", "a summons")
+
+  local oldMail = HasNewMail
+  HasNewMail = function() return true end
+  event("UPDATE_PENDING_MAIL")
+  check(reason("newsy") == "post waiting", "post waiting")
+  HasNewMail = oldMail
+  event("UI_ERROR_MESSAGE", 3, "Inventory is full.")
+  check(reason("burdened") == "no room left to carry anything", "a full pack")
+  event("CHARACTER_POINTS_CHANGED", -1)
+  check(reason("satisfied"):find("honed"), "talent points spent")
+
+  -- The weather of a land, going back to where you started, a campfire.
+  local world = {}
+  for k, v in pairs(ns.cache.world) do world[k] = v end
+  world.zone, world.zoneKey, world.subzone = "Winterspring", "Winterspring", nil
+  world.indoors, world.resting, world.instance, world.night = false, false, nil, true
+  local scores = ns.Mood.Scores(world)
+  check((scores.chilled or 0) >= 20, "the cold of Winterspring at night: " .. tostring(scores.chilled))
+  world.indoors = true
+  check(not ns.Mood.Scores(world).chilled, "not indoors")
+  world.indoors = false
+  world.zone, world.zoneKey, world.night, world.hour = "Tanaris", "Tanaris", false, 13
+  scores = ns.Mood.Scores(world)
+  check((scores.sweltering or 0) >= 20 and not scores.chilled, "the midday heat of Tanaris: " .. tostring(scores.sweltering))
+  world.night = true
+  check(not ns.Mood.Scores(world).sweltering, "no heat at night")
+  world.zone, world.zoneKey, world.level, world.race = "Elwynn Forest", "Elwynn Forest", 40, "Human"
+  check((ns.Mood.Scores(world).nostalgic or 0) >= 16, "a veteran back where they started")
+  world.level = 12
+  check(not ns.Mood.Scores(world).nostalgic, "a beginner isn't wistful for home")
+  world.auras = { names = { ["Cozy Fire"] = true } }
+  local _, why = ns.Mood.Scores(world)
+  local warm = false
+  for _, r in ipairs(why.ease or {}) do if r == "by a campfire" then warm = true end end
+  check(warm, "a campfire's warmth")
+
+  -- More seasons, on the same dates as Sources/Seasons.lua.
+  local oldDate = date
+  for _, c in ipairs({ { 5, 3, "children" }, { 11, 2, "dead" }, { 9, 14, "harvest" } }) do
+    date = function(fmt, t) if fmt == "*t" then return { month = c[1], day = c[2] } end return oldDate(fmt, t) end
+    local f = ns.World.Festival()
+    check(f == c[3] and W.FESTIVALS[f] ~= nil, "the festive mood knows " .. c[3])
+  end
+  date = oldDate
+
+  -- Every moment has words, and every spell's mood and moment exists.
+  local missing = {}
+  for kind in pairs(ns.World.CONTEXT_LENGTH) do
+    if not W.ACTIVITY[kind] then missing[#missing + 1] = kind end
+  end
+  for _, def in pairs(W.SPELLS) do
+    if def.mood and not W.MOODS[def.mood[1]] then missing[#missing + 1] = def.mood[1] end
+    if def.context and not W.ACTIVITY[def.context] then missing[#missing + 1] = def.context end
+  end
+  for _, places in pairs(W.RACE_PLACES) do for _, v in pairs(places) do if not W.MOODS[v[1]] then missing[#missing + 1] = v[1] end end end
+  for _, places in pairs(W.CLASS_PLACES) do for _, v in pairs(places) do if not W.MOODS[v[1]] then missing[#missing + 1] = v[1] end end end
+  check(#missing == 0, "every moment has words and every trigger a mood: " .. table.concat(missing, ", "))
+  ns.World.SetContext("none")
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))

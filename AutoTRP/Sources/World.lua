@@ -308,6 +308,10 @@ function World.Festival()
   if m == 9 and day >= 20 or (m == 10 and day <= 4) then return "brewfest" end
   if m == 1 and day >= 20 or (m == 2 and day <= 3) then return "lunar" end
   if m == 4 and day >= 1 and day <= 14 then return "noblegarden" end
+  -- The same dates as Sources/Seasons.lua keeps them.
+  if m == 11 and day == 2 then return "dead" end
+  if m == 5 and day >= 1 and day <= 7 then return "children" end
+  if m == 9 and day >= 12 and day <= 19 then return "harvest" end
   return nil
 end
 
@@ -467,6 +471,7 @@ World.CONTEXT_SECONDS = 180
 local CONTEXT_LENGTH = { shadowmeld = 30, cannibalize = 30, hearth = 20, portal = 90, mining = 60, herbs = 60,
   skinning = 45, disenchant = 45, lockpick = 30, pickpocket = 30, map = 45, teleport = 30, trade = 60, follow = 900,
   feedpet = 45, spirithealer = 60 }
+World.CONTEXT_LENGTH = CONTEXT_LENGTH   -- Sources/Triggers.lua adds its own
 
 function World.SetContext(kind, detail)
   context = { kind = kind, detail = detail, t = U.Now() }

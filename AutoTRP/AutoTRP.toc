@@ -44,6 +44,7 @@ Sources\Bestiary.lua
 Sources\War.lua
 Sources\Trade.lua
 Mood.lua
+Sources\Triggers.lua
 Journal.lua
 Compose.lua
 Runs.lua

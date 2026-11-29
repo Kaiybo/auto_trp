@@ -19,8 +19,10 @@ Mood.HALF_LIFE = {
   devout = 30, merry = 30, ease = 20, thrilled = 40, flush = 60, conflicted = 60, righteous = 45,
   proud = 60, ashamed = 60, newsy = 45, fierce = 10, accomplished = 40, determined = 60,
   grateful = 45, humbled = 50, smug = 30, bitter = 60, cheerful = 40, bored = 30, homesick = 60, exhausted = 60,
-  worried = 40, uneasy = 30, eager = 40,
+  worried = 40, uneasy = 30, eager = 40, chilled = 20, sweltering = 20, nostalgic = 40,
 }
+-- More live feelings, added by other files (Sources/Triggers.lua): fn(world, add, now).
+Mood.Extra = {}
 Mood.THRESHOLD = 15
 Mood.TICK = 30
 
@@ -300,6 +302,7 @@ function Mood.Scores(world)
   if chron and #chron.goals > 0 then add("determined", 14, "a goal") end
 
   Mood.ScoresMore(world, add, st, now)
+  for _, fn in ipairs(Mood.Extra) do fn(world, add, now) end
   return s, why
 end
 

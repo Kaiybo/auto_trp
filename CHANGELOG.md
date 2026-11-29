@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Weather in the bones.** Out of doors in the snows of Winterspring, Dun Morogh and Alterac you're **chilled** (more at night); in the deserts and jungles from Tanaris and Silithus to Stranglethorn, **sweltering** (most at midday). Race bends it: a troll feels the cold, a dwarf the heat, a Forsaken barely either. Two new moods, each with five ways to say it and race and class tells.
+- **Wistful at the start.** A character of thirty or more back in the land where their people start out is **wistful** (a new mood), more so the longer the road has been.
+- **More small moments** (new `Sources/Triggers.lua`): a whisper or a group invitation lifts the mood (at most every few minutes), the group parting leaves you a little alone, post waiting brings news, a full pack is a burden, talent points spent a satisfaction. *Currently* now knows a battlemaster, a charter to sign, a summons, a campfire's warmth (which also puts you at ease), Levitate, Water Walking, Find Treasure, First Aid and the far-seeing spells (Eye of Kilrogg, Mind Vision, Far Sight).
+- **Spells with a feeling**: taming a beast, reviving a pet, Divine Intervention, Lay on Hands, Reincarnation, Enslave Demon, the group blessings and more now move the mood as well as being counted.
+- **The festive mood keeps three more seasons**, on the same dates as the festivals kept: the Harvest Festival, Children's Week and the Day of the Dead.
+- **Many more words**: four or so new tells and two new ways to say nearly every mood, two more for each calm temperament, two more lines for every land, more travel and time-of-day phrases, dungeon and city lines (eight new city districts), sixty more of your own emotes that count, about seventy places that matter to a race or class, new racial hours, and new tells for every race and class.
+
 ## 0.24.0 (2026-11-29): In Its Place
 
 - **Fixed: "about the streets of Scarlet Raven Tavern".** Inside some buildings the game gives the building as the zone. Auto TRP now gets the land from the map, so *Currently* stays at the inn ("staying at the Scarlet Raven Tavern, Duskwood"). The road, the journal and every other record no longer note the tavern as a land of its own.
