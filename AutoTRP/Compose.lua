@@ -1022,9 +1022,8 @@ local function noGear(list)
 end
 
 -- What they wear and carry, by the items' own names: nothing that isn't equipped.
--- fmt colours a name (the About page); short is for a glance; told gives Physical's sentence,
--- with a subject: "They wear X and Y, with Z over the top, and carry W."
-local function kit(world, short, fmt, told)
+-- fmt colours a name (the About page); short is for a glance.
+local function kit(world, short, fmt)
   local g = world.gear or {}
   local n, q = g.names or {}, g.q or {}
   local function it(slot) return n[slot] and (fmt and fmt(n[slot], q[slot]) or n[slot]) end
@@ -1034,15 +1033,6 @@ local function kit(world, short, fmt, told)
   arms[#arms + 1] = it(16)
   if n[17] and n[17] ~= n[16] then arms[#arms + 1] = it(17) end
   if not short then arms[#arms + 1] = it(18) end
-  if told then
-    local tabard = n[19] and it(19)
-    local w = #wear > 0 and (U.Join(wear) .. (tabard and (", with " .. tabard .. " over the top") or "")) or tabard
-    local a = #arms > 0 and U.Join(arms) or nil
-    if w and a then return "{they} wear{s} " .. w .. ", and carr{ies} " .. a end
-    if w then return "{they} wear{s} " .. w end
-    if a then return "{they} carr{ies} " .. a end
-    return nil
-  end
   local parts = {}
   if #wear > 0 then
     parts[#parts + 1] = "Wears " .. U.Join(wear) .. ((not short and n[19]) and (", with " .. it(19) .. " over the top") or "")
@@ -1607,8 +1597,7 @@ function Compose.Bearing()
     return pages(folded({ temperLines(), fighting, after }, 6))
   end
 
-  -- Temperament and conscience, in one sentence: "Aldric is kind and brave, keeps to the
-  -- Light and believes in law and keeping one's place."
+  -- Temperament and conscience
   local adjs = {}
   for _, t in ipairs(rpgd.dominant) do adjs[#adjs + 1] = W.TRAIT_ADJ[t] end
   local leans = {}
@@ -1617,22 +1606,13 @@ function Compose.Bearing()
     if math.abs(v) >= 25 then leans[#leans + 1] = { v = math.abs(v), text = W.AXIS_PROSE[b.axis][v > 0 and 1 or -1] } end
   end
   table.sort(leans, function(a, b) return a.v > b.v end)
-  local lean = {}
-  for k = 1, math.min(2, #leans) do lean[k] = leans[k].text end
-  local first
+  local first = {}
   if #adjs > 0 then
-    -- Two that pull against each other read as such: "kind, yet cruel".
-    local a, b = rpgd.dominant[1], rpgd.dominant[2]
-    local opposed = false
-    for _, bar in ipairs(W.TRAIT_BARS) do
-      if (bar[3] == a and bar[4] == b) or (bar[3] == b and bar[4] == a) then opposed = true end
-    end
-    first = name .. " is " .. (opposed and table.concat(adjs, " yet ") or U.Join(adjs))
-    if #lean == 1 then first = first .. ", and " .. lean[1]
-    elseif #lean == 2 then first = first .. ", " .. lean[1] .. " and " .. lean[2] end
-  elseif #lean > 0 then
-    first = name .. " " .. U.Join(lean)
+    first[#first + 1] = name .. " is " .. U.Join(adjs) .. (leans[1] and (", and " .. leans[1].text) or "")
+  elseif leans[1] then
+    first[#first + 1] = name .. " " .. leans[1].text
   end
+  if leans[2] then first[#first + 1] = U.Cap(leans[2].text) end
 
   -- Beliefs, and where they have shifted
   local views = {}
@@ -1652,44 +1632,21 @@ function Compose.Bearing()
     end
   end
   for _, o in ipairs(rpgd.opinions) do
-    local phrase
-    if o.topic == "peace" then
-      phrase = W.PEACE[o.stance]
-    elseif o ~= skip then
-      local verb, topic = W.STANCES[o.stance], topicName(o.topic)
-      if verb and topic then phrase = (verb:gsub("{t}", topic)) end
-      if o.changed and topic and not changed then
-        local was = o.was and W.STANCES[o.was] and Compose.UsedTo(W.STANCES[o.was]:gsub("{t}", topic))
-        changed = was and ("{they} " .. was:gsub("^U", "u") .. ", and {have} since changed {their} mind")
-          or ("{they've} changed {their} mind about " .. topic)
-      end
-    end
-    if phrase and o ~= skip then
-      local tone = W.STANCE_TONE[o.stance] or 0
-      local list = tone > 0 and warm or tone < 0 and cold or other
-      if #list < 2 then list[#list + 1] = phrase end
+    local topic = o.topic ~= "peace" and topicName(o.topic)
+    if o.changed and topic then
+      local was = o.was and W.STANCES[o.was] and Compose.UsedTo(W.STANCES[o.was]:gsub("{t}", topic))
+      views[#views + 1] = was and (was .. ", and has since changed {their} mind")
+        or ("Has changed {their} mind about " .. topic)
+      break
     end
   end
-  -- "Lunaria would rather keep the peace and pities Stalvan, but distrusts the Cenarion Circle."
-  local views = {}
-  local held = {}
-  for _, list in ipairs({ other, #cold > 0 and warm or {} }) do
-    for _, p in ipairs(list) do held[#held + 1] = p end
-  end
-  if #cold == 0 then for _, p in ipairs(warm) do held[#held + 1] = p end end
-  if #held > 0 and #cold > 0 then
-    views[#views + 1] = name .. " " .. U.Join(held) .. ", but " .. U.Join(cold)
-  elseif #held + #cold > 0 then
-    views[#views + 1] = name .. " " .. U.Join(#held > 0 and held or cold)
-  end
-  views[#views + 1] = changed
 
   -- What else the sources record about the inner life
   local more = {}
   if (rpgd.align.taint or 0) >= 30 then more[#more + 1] = "There is a taint on {them} now" end
   if (rpgd.insanity or 0) >= 40 then more[#more + 1] = "{their} hold on {their} own mind has been slipping" end
   if (rpgd.liesExposed or 0) > 0 then
-    more[#more + 1] = "{they've} been caught in " .. (rpgd.liesExposed == 1 and "a lie" or U.Number(rpgd.liesExposed) .. " lies")
+    more[#more + 1] = "Has been caught in " .. (rpgd.liesExposed == 1 and "a lie" or U.Number(rpgd.liesExposed) .. " lies")
   end
   more[#more + 1] = Compose.BooksLine()
   if habit then more[#more + 1] = habit end
@@ -2997,16 +2954,11 @@ function Compose.History()
       partner = U.Join(names)
     end
   end
-  -- Four beats: who they travel with and the friends made on the way; where they're welcome
-  -- (and where not); who they answer to; and who is set against them.
-  local company
-  local fought = sd and sd.recentPeople >= 4 and U.Number(sd.recentPeople) or nil
-  if partner and #friends > 0 then
-    company = say("company_friends", { name = name, partner = partner, list = U.Join(friends) }, friends[1])
+  if #friends > 0 then
+    people[#people + 1] = say("friends", { name = name, list = U.Join(friends) }, friends[1])
+      .. (partner and (", and travels with " .. partner) or "")
   elseif partner then
-    company = name .. " travels with " .. partner
-  elseif #friends > 0 then
-    company = say(roadTold and "friends_road" or "friends", { name = name, list = U.Join(friends) }, friends[1])
+    people[#people + 1] = name .. " travels with " .. partner
   end
   -- The one they don't get on with, beside the ones they do.
   if rpgd and rpgd.rivals[1] then
@@ -3083,11 +3035,7 @@ function Compose.History()
   if rpgd then
     local good, bad = {}, nil
     for _, t in ipairs(rpgd.towns) do
-      if t.value >= 10 and #good < 2 then
-        local ph = theyForm((ns.Sources.RPGD.Tier(t.value).phrase:gsub("{town}", t.name)))
-        if #good > 0 and good[1]:find("^{are} ") then ph = ph:gsub("^{are} ", "") end
-        good[#good + 1] = ph
-      end
+      if t.value >= 10 and #good < 2 then good[#good + 1] = (ns.Sources.RPGD.Tier(t.value).phrase:gsub("{town}", t.name)) end
     end
     local worst = rpgd.towns[#rpgd.towns]
     if worst and worst.value <= -20 then bad = (ns.Sources.RPGD.Tier(worst.value).phrase:gsub("{town}", worst.name)) end
@@ -3539,12 +3487,9 @@ function Compose.NowMarks(c)
   return list
 end
 
--- A portrait in three movements: the body (race, build and bearing), what they wear and
--- carry, and how they are right now. Every sentence with a subject.
 function Compose.Physical()
   local c = ns.cache
   local world = c.world
-  local name = firstName()
   local noun = W.CLASS_NOUN[world.class or ""] or "wanderer"
 
   -- The body: what every one of their race shares, their build from their stats, how their
@@ -3580,7 +3525,7 @@ function Compose.Physical()
   local bag = {}
   for i, r in ipairs(world.reagents or {}) do
     if i > 3 then break end
-    bag[#bag + 1] = r.count > 1 and (U.Number(r.count) .. " " .. Compose.Plural(r.name)) or article(r.name)
+    bag[#bag + 1] = r.count > 1 and (U.Number(r.count) .. " " .. Compose.Plural(r.name)) or r.name
   end
   if #bag > 0 then add("Keeps " .. U.Join(bag) .. " in {their} bags") end
   local band = Compose.WealthBand(world)
@@ -4170,15 +4115,14 @@ end
 function Compose.EarnedStory(name, skip)
   local e = Compose.Earned()
   if not e then return nil end
-  local deed = name .. " " .. e.deed:gsub("^%u", string.lower)
-  local out = { say("earned", { deed = deed, nick = quote(e.nick) }, e.key) }
+  local out = { say("earned", { deed = e.deed, name = name, nick = quote(e.nick) }, e.key) }
   if e.motto then out[#out + 1] = say("saying", { motto = quote(e.motto) }, e.key) end
   local others = {}
   for _, o in ipairs(Compose.EarnedAll()) do
     if o.key ~= e.key and #others < 2 and not (skip and skip(o.key)) then others[#others + 1] = quote(o.nick) end
   end
   if #others > 0 then out[#out + 1] = say("othernames", { list = U.Join(others) }, others[1]) end
-  return out, e.key, e.t
+  return out, e.key
 end
 
 -- Names earned since last time (called every tick). The first time, and when a source comes

@@ -922,14 +922,6 @@ W.STANCES = {
   dead = "thinks {t} is dead and buried", mistaken = "thinks {t} was a mistake",
 }
 
--- How a stance sits: warm views and cold ones are told as a contrast ("pities Stalvan, but
--- distrusts the Cenarion Circle"). Stances not listed are neither.
-W.STANCE_TONE = {
-  respect = 1, admire = 1, trust = 1, loyal = 1, pity = 1, sympathize = 1, faith = 1, power = 1,
-  distrust = -1, hate = -1, enemy = -1, traitor = -1, arrogant = -1, dangerous = -1, hardline = -1,
-  defy = -1, wrong = -1, mistaken = -1, lost = -1, soft = -1,
-}
-
 W.PEACE = {
   ["for"] = "would rather keep the peace", peace = "would rather keep the peace",
   against = "doesn't believe the peace will hold", war = "thinks war is coming, and should",
@@ -1319,8 +1311,8 @@ W.PHYSIQUE = {
   strength = { "broad-shouldered and strong", "heavy with muscle" },
   agility = { "lean and quick on {their} feet", "wiry and light-footed" },
   stamina = { "sturdy and hard to knock down", "thick-set and solid" },
-  intellect = { "sharp-eyed and thoughtful", "quick-eyed and given to frowning in thought" },
-  spirit = { "calm and unhurried in manner", "even-tempered and slow to rattle" },
+  intellect = { "sharp-eyed and thoughtful", "quick-eyed, with a thinker's frown" },
+  spirit = { "calm, with an unhurried air", "even-tempered and slow to rattle" },
 }
 
 
@@ -1613,8 +1605,6 @@ W.RANKS_RACE = {
 }
 
 -- How each race looks to a stranger.
--- The body, as Physical opens with it: "{name} is <one of these>". Only what every one of the
--- race shares: nothing a player can customise (hair, beards, skin colour).
 W.RACE_LOOK = {
   Human = { "Human, of middling height and ordinary build." },
   Dwarf = { "Short, broad and solid as the mountain.", "Stocky, with forearms like anvils." },
@@ -1625,25 +1615,6 @@ W.RACE_LOOK = {
   Tauren = { "Enormous and calm, horned and hoofed, with gentle eyes.", "Towering, all fur and muscle, crowned with horns." },
   Scourge = { "Rotting flesh stretched over bone, with a jaw that doesn't quite close.", "Gaunt, eyes burning a cold yellow in a ruined face." },
 }
-W.RACE_LOOK.Undead = W.RACE_LOOK.Scourge
-
--- How each class carries itself, for Physical: what follows "They're a seasoned druid, and
--- ...". A line starting with {pet} stands as its own sentence. (CLASS_LOOK, the short form, is
--- for the Marks glance.) No gear here: Physical names the gear itself.
-W.CLASS_MANNER = {
-  WARRIOR = { "stand{s} like someone used to holding a line", "carr{ies} {themselves} square and steady, shoulders back" },
-  PALADIN = { "carr{ies} {themselves} with a guardian's calm", "stand{s} straight-backed, like someone sworn to something" },
-  HUNTER = { "watch{es} everything with a tracker's eye", "{pet} is never far from {their} side" },
-  ROGUE = { "move{s} lightly and never stop{s} watching", "move{s} quietly and miss{es} very little" },
-  PRIEST = { "{have} a calm, gentle way about {them}", "speak{s} softly and listen{s} closely" },
-  SHAMAN = { "carr{ies} {themselves} with an easy calm, as if listening to something far off",
-    "seem{s} to hear things no one else does" },
-  MAGE = { "{have} a scholar's watchful eyes", "watch{es} the world like a problem to be solved" },
-  WARLOCK = { "watch{es} people with cold, careful eyes", "{pet} lurks close behind {them}" },
-  DRUID = { "move{s} with a wild, easy grace", "{are} as hard to startle as a wild thing" },
-}
-
-
 
 -- What a class carries that marks it out.
 W.CLASS_LOOK = {
@@ -2286,11 +2257,11 @@ W.CLASS_REAGENTS = {
 
 -- How well off they are, against what's usual at their level (money in copper / level^2).
 W.WEALTH = {
-  { max = 20, word = "Living hand to mouth", flair = "{they're} living hand to mouth, with almost nothing put by.", pouch = "{their} {pouch} is close to empty" },
-  { max = 100, word = "Getting by", flair = "{they're} getting by, with little to spare.", pouch = "{their} {pouch} is light" },
-  { max = 400, word = "Comfortable", flair = "{they're} comfortable, with enough coin put by not to worry about it.", pouch = "{their} {pouch} clinks when {they} walk{s}" },
-  { max = 1500, word = "Well off", flair = "{they're} well off, and money hasn't been a worry for a while.", pouch = "{their} {pouch} sits heavy" },
-  { max = math.huge, word = "Wealthy", flair = "{they're} wealthy, with more gold than {they} could easily spend.", pouch = "{their} {pouch} is fat with gold" },
+  { max = 20, word = "Living hand to mouth", flair = "These days {they're} living hand to mouth, with almost nothing put by.", pouch = "{their} {pouch} is close to empty" },
+  { max = 100, word = "Getting by", flair = "These days {they're} getting by, with little to spare.", pouch = "{their} {pouch} is light" },
+  { max = 400, word = "Comfortable", flair = "These days {they're} comfortable, with enough coin put by not to worry about it.", pouch = "{their} {pouch} clinks when {they} walk{s}" },
+  { max = 1500, word = "Well off", flair = "These days {they're} well off, and money hasn't been a worry for a while.", pouch = "{their} {pouch} sits heavy" },
+  { max = math.huge, word = "Wealthy", flair = "These days {they're} wealthy, with more gold than {they} could easily spend.", pouch = "{their} {pouch} is fat with gold" },
 }
 
 -- How kept their gear is, by the worst piece's durability in the game. {item} is that piece.
@@ -2969,8 +2940,8 @@ extendAll(W.AMBITIONS, {
   default = { "To see the world.", "To make something of {themselves}." },
 })
 extendAll(W.PHYSIQUE, {
-  strength = { "powerfully built", "brawny and heavy-footed" },
-  agility = { "quick and supple", "nimble and light on {their} feet" },
+  strength = { "powerfully built", "brawny, with a heavy tread" },
+  agility = { "quick and supple", "nimble, light on {their} feet" },
   stamina = { "hardy and enduring", "built to last" },
   intellect = { "keen-eyed and thoughtful", "with a sharp, studious face" },
   spirit = { "serene and slow to anger", "calm-faced and unhurried" },

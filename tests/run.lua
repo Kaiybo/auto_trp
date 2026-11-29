@@ -911,35 +911,11 @@ RPGDialogueCharDB.opinions.night_elves = { stance = "admire", t = NOW - 10, cont
 RPGDialogueCharDB.claims = { player = { a = {}, b = {} }, exposed = { a = NOW } }
 RPGDialogueCharDB.letters = { l1 = { arrived = NOW }, l2 = { arrived = NOW }, l3 = { arrived = NOW } }
 ns.Compose.SourcesChanged(); ns.Compose.Refresh()
-check(ns.Compose.Bearing():find("used to distrust the night elves, and %a+ since changed"), "Personality: changed tune: " .. ns.Compose.Bearing())
+check(ns.Compose.Bearing():find("Used to distrust the night elves, and has since changed"), "Personality: changed tune: " .. ns.Compose.Bearing())
 check(ns.Compose.Bearing():find("caught in a lie"), "History: a lie found out")
 check(not ns.Compose.History():find("letters"), "letters stay out of History")
 check(ns.Compose.Stats().letters == nil and ns.Compose.Stats().met == nil, "letters and people met are no longer statistics")
 RPGDialogueCharDB.opinions.night_elves = nil
--- One story, not a list: a view about where they came from is told beside their roots, warm
--- and cold views read as a contrast, a one-line journal note is passed over, and History ends
--- on what's still unsettled.
-do
-  local r = RPGDialogueCharDB
-  local saved = { origin = r.origin, opinions = r.opinions, threads = r.threads, journal = r.journal, goals = ChronicleCharDB.goals }
-  r.origin = { id = "elf_initiate", name = "Initiate of the Cenarion Circle", blurb = "I woke into a world the Circle had slept through." }
-  r.opinions = { cenarion_circle = { stance = "distrust", t = NOW - 10 }, stalvan = { stance = "pity", t = NOW - 20 },
-    dark_riders = { stance = "hate", t = NOW - 30 } }
-  r.threads = { elwynn_gold = saved.threads.elwynn_gold, westfall_fend = { state = "unfolding", t = NOW - 100 } }
-  r.journal = { saved.journal[1], { t = NOW - 5, text = "Read \"A Dusty Unsent Letter\"." } }
-  ChronicleCharDB.goals = {}
-  ns.Compose.SourcesChanged(); ns.Compose.Refresh()
-  local h, b = ns.Compose.History(), ns.Compose.Bearing()
-  check(h:find("Cenarion Circle. .-distrusts the Cenarion Circle") , "History ties the origin to a view of it: " .. h)
-  check(not b:find("Cenarion"), "and Personality doesn't say it twice: " .. b)
-  check(b:find("pities Stalvan, but has no love for Dark Riders", 1, true), "warm and cold views read as a contrast: " .. b)
-  check(not h:find("A Dusty Unsent Letter", 1, true) and h:find("Farley poured me one", 1, true), "a one-line journal note is passed over")
-  check(h:find("Westfall Fend[%.\"]") or h:find("Westfall, left to fend for itself", 1, true), "History ends on unfinished business: " .. h)
-  print("\n-- one story --\n" .. b .. "\n\n" .. h)
-  r.origin, r.opinions, r.threads, r.journal, ChronicleCharDB.goals = saved.origin, saved.opinions, saved.threads, saved.journal, saved.goals
-  ns.Compose.SourcesChanged(); ns.Compose.Refresh()
-end
-
 
 -- Restore puts everything back
 local ok = ns.TRP.Restore()
@@ -999,7 +975,6 @@ do
   for _, t in pairs(W.CLASS_TELLS) do for _, l in pairs(t) do add(l) end end
   for _, l in pairs(W.RACE_LOOK) do add(l) end
   for _, l in pairs(W.CLASS_LOOK) do add(l) end
-  for _, l in pairs(W.CLASS_MANNER) do add(l) end
   for _, l in pairs(W.PHYSIQUE) do add(l) end
   -- About: Physical's own looks: race bearing, stance, health, auras, drink, sickness
   for _, l in pairs(W.RACE_BEARING) do add(l) end
@@ -1046,7 +1021,7 @@ do
   check(not ns.Compose.Physical():find("Soul Shard"), "no shards in the bags, none in the profile")
   GetItemCount = function(id) return id == 6265 and 12 or 0 end
   ns.World.Invalidate(); ns.Compose.Refresh()
-  check(ns.Compose.Physical():find("keeps? twelve Soul Shards in %a+ bags"), "shards in the bags: " .. ns.Compose.Physical())
+  check(ns.Compose.Physical():find("Keeps twelve Soul Shards in %a+ bags"), "shards in the bags: " .. ns.Compose.Physical())
   UnitClass, GetItemCount = oldClass, oldCount
   ns.World.Invalidate(); ns.Compose.Refresh()
 end
@@ -1238,7 +1213,7 @@ end
 do
   local sh = ns.Compose.Sheet()
   check(sh.stats.wealth and sh.stats.wealth:find("gold"), "wealth statistic: " .. tostring(sh.stats.wealth))
-  check(sh.history:find(ns.U.Pron(ns.Compose.WealthBand(ns.cache.world).flair):sub(2, 20), 1, true), "wealth flair in History")
+  check(sh.history:find(ns.U.Pron(ns.Compose.WealthBand(ns.cache.world).flair):sub(1, 20), 1, true), "wealth flair in History")
   ns.db.fields.stat_wealth = false
   check(not ns.TRP.Enabled("stat_wealth") and ns.TRP.Enabled("stat_lands"), "one statistic switched off, the rest on")
   ns.db.fields.stats = false
@@ -1277,7 +1252,7 @@ do
   ChronicleCharDB.bosses = {}
   ns.Compose.SourcesChanged(); ns.Compose.Refresh()
   sh = ns.Compose.Sheet(true)
-  check(sh.nickname == "Hogger's Bane" and sh.history:find("collected the bounty on Hogger", 1, true), "a bounty collected: " .. tostring(sh.nickname))
+  check(sh.nickname == "Hogger's Bane" and sh.history:find("Collected the bounty on Hogger", 1, true), "a bounty collected: " .. tostring(sh.nickname))
   ChronicleCharDB.quests = {}
   ns.Compose.SourcesChanged(); ns.Compose.Refresh()
   sh = ns.Compose.Sheet(true)
