@@ -307,9 +307,8 @@ local function glanceField(slotKey)
     end,
     sig = function(v) return v and ((U.Plain(v.TI) or "") .. "\n" .. (U.Plain(v.TX) or "")) or "" end,
     raw = function(p) local misc = sub(p, "misc"); return copy(type(misc.PE) == "table" and misc.PE[slot()] or nil) end,
-    -- at: the slot the backup was taken from (the glance may have moved since).
-    setRaw = function(p, v, at) local misc = sub(p, "misc"); if type(misc.PE) ~= "table" then misc.PE = {} end; misc.PE[at and tostring(at) or slot()] = v end,
-    slot = function() return TRP.GlanceSlot(slotKey) end,
+    setRaw = function(p, v, at) local misc = sub(p, "misc"); if type(misc.PE) ~= "table" then misc.PE = {} end; misc.PE[at or slot()] = v end,
+    slot = slot,
   }
 end
 
@@ -458,6 +457,8 @@ local function released(id) return book("released", id) end
 local function previous(id) return book("previous", id) end   -- the signature before the last write
 
 function TRP.Owned(id) return owned(id or ns.char.profileID) end
+function TRP.ReleasedBook(id) return released(id or ns.char.profileID) end
+function TRP.PreviousBook(id) return previous(id or ns.char.profileID) end
 
 function TRP.Claim(key, id)
   id = id or ns.char.profileID
@@ -533,7 +534,7 @@ function TRP.Restore()
   for key, saved in pairs(b.fields) do
     local def = TRP.FIELDS[key]
     if def and def.setRaw then
-      def.setRaw(profile, copy(saved.raw), saved.slot)
+      def.setRaw(profile, copy(saved.raw), saved.slot)   -- a glance goes back to the slot it was taken from
       sections[def.section] = true
     end
   end
@@ -574,7 +575,7 @@ function TRP.MoveGlance(which, n)
         local have = def.read(profile)
         if have ~= "" and (mine[key] == CLAIM or have == mine[key] or have == prev[key]) then
           local bk = TRP.BackupFor(id)
-          if not bk.fields[key] then bk.fields[key] = { raw = copy(def.raw(profile)), slot = from } end
+          if not bk.fields[key] then bk.fields[key] = { raw = copy(def.raw(profile)), slot = tostring(from) } end
           prev[key] = have
           def.write(profile, nil)
           mine[key] = def.read(profile)

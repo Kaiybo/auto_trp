@@ -10,7 +10,8 @@ ns.UI = UI
 ---------------------------------------------------------------------------
 -- What goes where
 ---------------------------------------------------------------------------
-local FAST = { walkup = true, currently = true, glance_mood = true, glance_lately = true, glance_company = true, glance_marks = true }
+local FAST = { walkup = true, currently = true, glance_mood = true, glance_lately = true, glance_company = true, glance_marks = true,
+  glance_ambition = true }
 
 local function values(sheet)
   local v = {
@@ -24,7 +25,11 @@ local function values(sheet)
     glance_company = sheet.glances.company, glance_ambition = sheet.glances.ambition,
     glance_marks = sheet.glances.marks,
   }
-  for _, st in ipairs(ns.Compose.STATS) do v["stat_" .. st.key] = sheet.stats and sheet.stats[st.key] end
+  -- Only the entries marked info stay in Additional information; the rest are the record at
+  -- the foot of History (an entry an earlier version wrote there is taken down).
+  for _, st in ipairs(ns.Compose.STATS) do v["stat_" .. st.key] = st.info and sheet.stats and sheet.stats[st.key] or nil end
+  local record = sheet.stats and ns.Compose.Record(sheet.stats, function(key) return TRP.Enabled("stat_" .. key) end)
+  if record then v.history = (sheet.history and (sheet.history .. "\n\n") or "") .. record end
   return v
 end
 
@@ -382,11 +387,12 @@ end
 -- Total RP 3's colour markup shown as the game's, or taken out for copying.
 local function shown(text)
   if type(text) ~= "string" then return text end
+  text = text:gsub("{icon:([^:}]+):(%d+)}", "|TInterface\\Icons\\%1:%2:%2|t"):gsub("{/?h%d[^}]*}", "")
   return (text:gsub("{col:(%x%x%x%x%x%x)}", "|cff%1"):gsub("{/col}", "|r"))
 end
 local function plainCopy(text)
   if type(text) ~= "string" then return "" end
-  return U.Plain((text:gsub("{col:%x+}", ""):gsub("{/col}", ""))) or ""
+  return U.Plain((text:gsub("{col:%x+}", ""):gsub("{/col}", ""):gsub("{icon:[^}]*}", ""):gsub("{/?h%d[^}]*}", ""))) or ""
 end
 UI.CopyText = plainCopy
 
@@ -431,7 +437,8 @@ function UI.PreviewSections(s)
   end
   add(2, "traits", traits)
   add(2, "bearing", s.bearing)
-  add(2, "history", s.history)
+  local record = s.stats and ns.Compose.Record(s.stats, function(key) return TRP.Enabled("stat_" .. key) end)
+  add(2, "history", record and ((s.history and (s.history .. "\n\n") or "") .. record) or s.history)
   add(2, "physical", s.physical)
 
   -- Names and titles.
@@ -741,7 +748,7 @@ local OPTIONS = {
   { path = { "fields", "fulltitle" }, label = "Full title: alignment and standing (\"Lightsworn, Friend of Goldshire\")" },
   { path = { "fields", "nickname" }, label = "Nickname: earned by a story, quest chain, master or bounty you saw through (/atrp names)" },
   { path = { "fields", "motto" }, label = "Motto: the saying that deed left you with" },
-  { path = { "fields", "icon" }, label = "Icon: your nickname's, else your class crest" },
+  { path = { "fields", "icon" }, label = "Icon: your speciality, else your race and sex, else your class" },
   { path = { "fields", "residence" }, label = "Residence: where your hearthstone is" },
   { path = { "fields", "birthplace" }, label = "Birthplace" },
   { path = { "fields", "relationship" }, label = "Relationship status, from a partner in Social Diary" },
@@ -750,7 +757,7 @@ local OPTIONS = {
   { path = { "fields", "namecolour" }, label = "Name colour: your class colour" },
   { path = { "fields", "music" }, label = "Profile music: your home's music (else where you are)" },
   { path = { "fields", "walkup" }, label = "Open to walk-ups follows your mood" },
-  { head = "Statistics (Additional information on the Characteristics tab)" },
+  { head = "Statistics (On the Record in About's History; faction, guild, level, role and speciality in Additional information)" },
   { path = { "fields", "stats" }, label = "Write statistics (all of them; the switches below pick which)" },
   { head = "Where it looks" },
   { path = { "sources", "rpgd" }, label = "RPG Dialogue" },
@@ -800,7 +807,7 @@ UI.OPTIONS = OPTIONS
 -- A line under each heading. Keyed by the heading's text, so new headings simply go without.
 UI.HEAD_NOTES = {
   ["What Auto TRP writes"] = "Each field it can fill. A field you've edited yourself stays yours whatever these say.",
-  ["Statistics (Additional information on the Characteristics tab)"] = "Plain counts, listed after your own entries. Switched off, they're taken down.",
+  ["Statistics (On the Record in About's History; faction, guild, level, role and speciality in Additional information)"] = "The counts are set out at the foot of History, grouped, each with its icon; anything with nothing to show yet is left out. Who you are at a glance stays in Additional information, after your own entries. Switched off, they're taken down.",
   ["Where it looks"] = "Other addons it reads, never changes. Total RP 3 alone is enough.",
   ["Details"] = "Tone, privacy and chat.",
 }
@@ -823,7 +830,7 @@ UI.TIPS = {
   ["fields.fulltitle"] = "Your alignment and where you're liked, kept modest.",
   ["fields.nickname"] = "A name earned by a deed. /atrp names lists yours; /atrp name <n> wears another.",
   ["fields.motto"] = "The saying that came with the deed behind your nickname.",
-  ["fields.icon"] = "The profile's icon: your nickname's, else your class crest.",
+  ["fields.icon"] = "The profile's icon, from who your character is: your main talent tree's icon once it has ten points (Balance's Starfall for a Balance druid), before that your race and sex (a night elf woman's portrait), else your class crest.",
   ["fields.residence"] = "The inn your hearthstone is set to.",
   ["fields.birthplace"] = "Your homeland, or the origin you chose in RPG Dialogue.",
   ["fields.relationship"] = "Married or Taken, if you've named a partner in Social Diary.",
@@ -839,7 +846,7 @@ UI.TIPS = {
   ["fields.stat_forms"] = "The \"Stances and forms\" statistic: time spent in each stance, shape or presence, for the classes that have them.",
   ["fields.stat_recipes"] = "The \"Recipes known\" statistic: how many recipes each trade knows, counted when its window is open. Off, Auto TRP takes down what it wrote there.",
   ["fields.stat_finest"] = "The \"Finest work\" statistic: the best thing you've made at a trade, by its quality. Off, Auto TRP takes down what it wrote there.",
-  ["fields.stats"] = "The Statistics entries under Additional information. Your own entries there stay as they are.",
+  ["fields.stats"] = "The record at the foot of History (\"On the Record\") and the faction, guild, level, role and speciality entries under Additional information. Your own entries there stay as they are.",
   ["fields.stat_grounds"] = "The \"Battlegrounds\" statistic: each battleground fought in, won, and your flags, bases and graveyards. Off, Auto TRP takes down what it wrote there.",
   ["fields.stat_honour"] = "The \"Honour\" statistic: your honour rank, honourable kills, enemies brought down in the open (counted, never named) and towns defended. Off, Auto TRP takes down what it wrote there.",
   ["fields.stat_kinhome"] = "How much of your play is spent in your people's capital and home lands, and how much abroad. Counted while you play, not while you're away.",
@@ -1462,7 +1469,7 @@ local CAUSES = {
 local function short(v)
   if v == nil then return "(empty)" end
   if type(v) ~= "string" then v = tostring(v) end
-  v = U.Plain(v:gsub("{col:%x+}", ""):gsub("{/col}", "")) or ""
+  v = plainCopy(v)
   if v == "" then return "(empty)" end
   return U.Truncate(v, 70)
 end
@@ -1598,6 +1605,7 @@ SlashCmdList.AUTOTRP = function(msg)
     if not ns.char.profileID then ns.Print("Choose a profile first: |cffffd100/atrp setup|r or |cffffd100/atrp use|r.") return end
     if eachField(arg, function(k) TRP.Claim(k) end) then ns.Print("Handed to Auto TRP: " .. arg .. "."); UI.Update(true) end
   elseif cmd == "release" then
+    if not ns.char.profileID then ns.Print("Choose a profile first: |cffffd100/atrp setup|r or |cffffd100/atrp use|r.") return end
     if eachField(arg, function(k) TRP.Release(k) end) then ns.Print("Yours again: " .. arg .. ". Auto TRP won't touch it.") end
   elseif cmd == "mood" or cmd == "why" then
     ns.Compose.Refresh()

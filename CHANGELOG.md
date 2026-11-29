@@ -12,6 +12,12 @@
 - Wording: "The Crossroads" reads "the Crossroads" mid-sentence (and in *Friend of the Crossroads*). A death a few hours old is "earlier today", not "a day or two ago". Festivals keep their capitals ("full of Winter Veil cheer"), as does a relationship ("her wife from Lakeshire"). Very little money reads in copper.
 - *Remarkable Gear* only names what you're wearing now. Chronicle's snapshot is used only when the game can't say.
 - Pausing while out of character holds the *Ambition* glance too. The first-time setup prompt waits out combat instead of being lost. *Write it now* says why when no profile is being written. `/atrp on` and `off` update the mood badge straight away. Another emote ends sitting, sleeping or dancing.
+- Fixed: a friend slipping a point of affinity in RPG Dialogue read as "a falling-out". Now it takes a new rival (and a new friend to cheer up).
+- Fixed: a rare error building the mood when no description fitted.
+- `/atrp release` without a profile says so instead of claiming it worked. The README gives the real update rate (15 seconds).
+- **The statistics move to About.** The counts (deaths, lands, days on the road, kills, names earned, standing, wealth, crafts and the rest) are now set out as **On the Record** at the foot of History: a heading, four groups (*The Road*, *Blood and Battle*, *Name and Fortune*, *Craft and Habit*), one line each with its icon and its value in white. A statistic with nothing to show yet ("None yet") is left out instead of listed. What an earlier version wrote into Additional information is taken down; your own entries there stay.
+- **What stays in Additional information** is what says who the character is at a glance: Nickname, Motto, Faction, Guild, Level, Role and Speciality.
+- **The profile icon is who the character is**, not the deed behind the nickname: the main talent tree's icon once it has ten points, else the race-and-sex portrait, else the class crest.
 
 ## 0.23.0 (2026-11-27): Second Wind
 
