@@ -2598,7 +2598,7 @@ W.AURA_LOOK = {
 -- Shapes, by aura name (the shape's own phrase comes from World.Form).
 W.FORM_MARK = {
   ["Bear Form"] = { "Bear-Shaped", "Ability_Racial_BearForm" }, ["Dire Bear Form"] = { "Bear-Shaped", "Ability_Racial_BearForm" },
-  ["Cat Form"] = { "Cat-Shaped", "Ability_Druid_CatForm" }, ["Travel Form"] = { "Stag-Shaped", "Ability_Druid_TravelForm" },
+  ["Cat Form"] = { "Cat-Shaped", "Ability_Druid_CatForm" }, ["Travel Form"] = { "Cheetah-Shaped", "Ability_Druid_TravelForm" },
   ["Aquatic Form"] = { "Sea-Shaped", "Ability_Druid_AquaticForm" }, ["Moonkin Form"] = { "Moonkin", "Spell_Nature_ForceOfNature" },
   ["Ghost Wolf"] = { "Ghost Wolf", "Spell_Nature_SpiritWolf" }, ["Shadowform"] = { "Shadowform", "Spell_Shadow_Shadowform" },
 }

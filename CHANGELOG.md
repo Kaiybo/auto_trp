@@ -17,6 +17,7 @@
 - **Spells with a feeling**: taming a beast, reviving a pet, Divine Intervention, Lay on Hands, Reincarnation, Enslave Demon, the group blessings and more now move the mood as well as being counted.
 - **The festive mood keeps three more seasons**, on the same dates as the festivals kept: the Harvest Festival, Children's Week and the Day of the Dead.
 - **Many more words**: four or so new tells and two new ways to say nearly every mood, two more for each calm temperament, two more lines for every land, more travel and time-of-day phrases, dungeon and city lines (eight new city districts), sixty more of your own emotes that count, about seventy places that matter to a race or class, new racial hours, and new tells for every race and class.
+- Fixed: a druid in travel form was called a stag; in Classic the form is a cheetah, and now reads that way (*"in the shape of a running cheetah"*, *Cheetah-Shaped*).
 - Fixed: killing one kind of creature in a seventh land broke Auto TRP's tidying of its bestiary for good (an error on every trim, and nothing kept small after that). Rares and world bosses you've killed are now kept over ones you only glimpsed.
 - Fixed: once you'd met 40 people or rested in 30 towns, every new one was forgotten the moment it was met.
 - Fixed: festivals forgot the land you'd spent the most time in, and an anniversary could be told (and lift the mood) again on every login once there were more than thirty.
