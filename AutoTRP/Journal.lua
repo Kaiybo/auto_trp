@@ -588,7 +588,10 @@ ns.On("PLAYER_LOGOUT", finish)
 local function seedFor(key, tag) return (ns.char and ns.char.seedName or "") .. ":journal:" .. key .. ":" .. tostring(tag) end
 
 local function fill(line, vars)
-  return (line:gsub("{(%a+)}", function(k) if vars[k] ~= nil then return vars[k] end end))
+  local out = line:gsub("{(%a+)}", function(k) if vars[k] ~= nil then return vars[k] end end)
+  -- A part left empty (no place known, no hour) leaves no stray space: "Fell in" not "Fell ."
+  out = out:gsub("  +", " "):gsub(" +([,%.;!%?])", "%1"):gsub(" +$", "")
+  return out
 end
 
 -- A line from a list, filled in: the text, and the line as written (to know its subject).

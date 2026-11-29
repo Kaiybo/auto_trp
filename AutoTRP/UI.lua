@@ -12,11 +12,15 @@ ns.UI = UI
 ---------------------------------------------------------------------------
 local FAST = { walkup = true, currently = true, glance_mood = true, glance_lately = true, glance_company = true, glance_marks = true,
   glance_ambition = true }
+-- What a pause out of character still fills when it's empty (walk-ups have no "empty").
+local PAUSE_FILLS = { currently = true, glance_mood = true, glance_lately = true, glance_company = true, glance_marks = true,
+  glance_ambition = true }
 
 local function values(sheet)
   local v = {
     currently = sheet.currently, title = sheet.title, fulltitle = sheet.fulltitle,
     residence = sheet.residence, birthplace = sheet.birthplace, motto = sheet.motto,
+    age = sheet.age, eyes = sheet.eyes, height = sheet.height, build = sheet.build,
     nickname = sheet.nickname, icon = sheet.icon, bearing = sheet.bearing, history = sheet.history,
     physical = sheet.physical, traits = sheet.traits, relationship = sheet.relationship, ooc = sheet.ooc,
     walkup = sheet.walkup,
@@ -56,7 +60,12 @@ function UI.Update(force, fresh, mood)
   local any = false
   local paused = ns.db.pauseOOC and TRP.IsOOC()
   local gap = ns.db.currentlyEvery or 15
-  if not paused and (force or now - lastFast >= gap) then
+  if paused then
+    -- Paused holds what's there; it never leaves Currently or a glance empty.
+    for k in pairs(PAUSE_FILLS) do
+      if TRP.Enabled(k) and TRP.Blank(k) then only[k], any = true, true end
+    end
+  elseif force or now - lastFast >= gap then
     for k in pairs(FAST) do only[k] = true end
     any = true
   end
@@ -87,10 +96,7 @@ function UI.Update(force, fresh, mood)
   UI.LogWrite(changed, diff, sheet.mood)
   if force then
     if #changed > 0 then
-      local names = {}
-      for i, k in ipairs(changed) do names[i] = TRP.LABELS[k] or k end
-      table.sort(names)
-      ns.Print("Updated: " .. table.concat(names, ", ") .. ".")
+      ns.Print("Updated " .. TRP.Describe(changed) .. ".")
     else
       ns.Print("Your profile is already up to date.")
     end
@@ -387,7 +393,8 @@ end
 -- Total RP 3's colour markup shown as the game's, or taken out for copying.
 local function shown(text)
   if type(text) ~= "string" then return text end
-  text = text:gsub("{icon:([^:}]+):(%d+)}", "|TInterface\\Icons\\%1:%2:%2|t"):gsub("{/?h%d[^}]*}", "")
+  text = text:gsub("{icon:([^:}]+):(%d+)}", "|TInterface\\Icons\\%1:%2:%2|t")
+  text = text:gsub("{h%d[^}]*}(.-){/h%d}", "|cffffd100%1|r")   -- headings, in gold
   return (text:gsub("{col:(%x%x%x%x%x%x)}", "|cff%1"):gsub("{/col}", "|r"))
 end
 local function plainCopy(text)
@@ -457,7 +464,11 @@ function UI.PreviewSections(s)
   add(3, "icon", s.icon, { icon = s.icon })
   add(3, "residence", s.residence)
   add(3, "birthplace", s.birthplace)
-  add(3, "relationship", s.relationship and ({ [2] = "Taken", [3] = "Married" })[s.relationship])
+  add(3, "age", s.age)
+  add(3, "eyes", s.eyes and ("|cff" .. s.eyes.hex .. s.eyes.name .. "|r"))
+  add(3, "height", s.height)
+  add(3, "build", s.build)
+  add(3, "relationship", s.relationship and ({ [1] = "Single", [2] = "Taken", [3] = "Married" })[s.relationship])
   add(3, "ooc", s.ooc)
   add(3, "namecolour", s.namecolour and ("|cff" .. s.namecolour .. s.namecolour .. "|r"), { empty = "from your class colour" })
   add(3, "music", s.music and (tostring(s.musicName) .. " (" .. tostring(s.music) .. ")"), { empty = "your home's music, or where you are" })
@@ -751,7 +762,11 @@ local OPTIONS = {
   { path = { "fields", "icon" }, label = "Icon: your speciality, else your race and sex, else your class" },
   { path = { "fields", "residence" }, label = "Residence: where your hearthstone is" },
   { path = { "fields", "birthplace" }, label = "Birthplace" },
-  { path = { "fields", "relationship" }, label = "Relationship status, from a partner in Social Diary" },
+  { path = { "fields", "age" }, label = "Age, as your race counts years, by your years on the road" },
+  { path = { "fields", "eyes" }, label = "Eye colour: your race's own, else one fixed for you" },
+  { path = { "fields", "height" }, label = "Height, by race and body type" },
+  { path = { "fields", "build" }, label = "Body shape: your race's frame and your build" },
+  { path = { "fields", "relationship" }, label = "Relationship status: from a partner in Social Diary, else Single" },
   { path = { "fields", "ooc" }, label = "OOC note saying the profile updates itself" },
   { path = { "fields", "ooc_doing" }, label = "OOC: what you're doing (\"Levelling in Duskwood\", \"Looking for a group\")" },
   { path = { "fields", "namecolour" }, label = "Name colour: your class colour" },
@@ -768,7 +783,7 @@ local OPTIONS = {
   { path = { "diaryExcerpt" }, label = "Quote your latest diary entry in History" },
   { path = { "journalInProfile" }, label = "Quote your Auto TRP journal in History and Lately when nothing's fresher (/atrp journal)" },
   { path = { "timeNotes" }, label = "Anniversaries, festivals kept and returns from time away, in History and Lately" },
-  { path = { "richText" }, label = "Colour quotes and item names on the About page" },
+  { path = { "richText" }, label = "Colour quotes and item names, and head History's paragraphs, on the About page" },
   { path = { "chronicleGoals" }, label = "Share your open Chronicle goal as an ambition" },
   { path = { "nameFriends" }, label = "Name the players you marked as friends in Social Diary" },
   { path = { "pauseOOC" }, label = "Pause Currently and glances while out of character" },
@@ -833,7 +848,11 @@ UI.TIPS = {
   ["fields.icon"] = "The profile's icon, from who your character is: your main talent tree's icon once it has ten points (Balance's Starfall for a Balance druid), before that your race and sex (a night elf woman's portrait), else your class crest.",
   ["fields.residence"] = "The inn your hearthstone is set to.",
   ["fields.birthplace"] = "Your homeland, or the origin you chose in RPG Dialogue.",
-  ["fields.relationship"] = "Married or Taken, if you've named a partner in Social Diary.",
+  ["fields.relationship"] = "Married or Taken, if you've named a partner in Social Diary; Single otherwise.",
+  ["fields.age"] = "Your age in your race's own terms, older as your road gets longer.",
+  ["fields.eyes"] = "Your race's eye colour where it has one (a night elf's silver, a death knight's ice-blue), else one picked once for you.",
+  ["fields.height"] = "Typical for your race and body type.",
+  ["fields.build"] = "Your race's frame, and the build your strongest attribute gives you (as About: Physical).",
   ["fields.ooc"] = "A short out-of-character note saying the profile updates itself.",
   ["fields.ooc_doing"] = "An out-of-character line on what you're doing: levelling somewhere, looking for a group, in a dungeon, or away. Off by default.",
   ["fields.namecolour"] = "Shows your name in your class colour on your profile.",
@@ -863,10 +882,10 @@ UI.TIPS = {
   ["timeNotes"] = "The shape of your time: the hours you keep, a year on the road, a month since a new rank, the festivals you took part in, coming back after days away. Off, History and Lately leave them out.",
   ["fields.stat_since"] = "The \"On the road since\" statistic: the first day on record (when Auto TRP first saw you, or the earliest any addon has). Off, Auto TRP takes down what it wrote there.",
   ["fields.stat_festivals"] = "The \"Festivals kept\" statistic: the festivals you took part in (a holiday buff, quest, item or place seen while it was on) and your days at the Darkmoon Faire. Off, Auto TRP takes down what it wrote there.",
-  ["richText"] = "Uses Total RP 3's colour markup: quotes in cream, items in their quality colour.",
+  ["richText"] = "Uses Total RP 3's markup: quotes in cream, items in their quality colour, and a small heading over each part of History.",
   ["chronicleGoals"] = "Your open Chronicle goal becomes the Ambition glance.",
   ["nameFriends"] = "Friends you marked in Social Diary are named on your profile. Off, they're left out.",
-  ["pauseOOC"] = "While Total RP 3 shows you out of character, Currently and the glances stay as they are.",
+  ["pauseOOC"] = "While Total RP 3 shows you out of character, Currently and the glances stay as they are. One left empty is still filled.",
   ["reactPeople"] = "Targeting someone from your records (a friend, a rival, an enemy) nudges your mood.",
   ["reactPlaces"] = "Places and spells that mean something to your race and class nudge your mood.",
   ["moodNotes"] = "A line in your own chat when your mood turns. Nobody else sees it.",
@@ -1229,20 +1248,23 @@ function UI.PulseBadge()
     g:SetSize(64, 64)
     g:SetAlpha(0)
     badge.glow = g
-    local ag = g.CreateAnimationGroup and g:CreateAnimationGroup()
-    if ag then
-      local up = ag:CreateAnimation("Alpha")
-      if up then
-        up:SetFromAlpha(0); up:SetToAlpha(1); up:SetDuration(0.25); up:SetOrder(1)
-        local down = ag:CreateAnimation("Alpha")
-        down:SetFromAlpha(1); down:SetToAlpha(0); down:SetDuration(0.6); down:SetOrder(2)
-        ag:SetLoopingType("NONE")
-        ag:SetScript("OnFinished", function() g:SetAlpha(0) end)
-        badge.pulse = ag
-      end
-    end
+    -- The glow is a nicety: a client missing any of these leaves it out, never an error.
+    -- (AnimationGroup:SetLooping, not SetLoopingType, which no client has.)
+    local ok, ag = pcall(function()
+      local a = g.CreateAnimationGroup and g:CreateAnimationGroup()
+      if not a then return nil end
+      local up = a:CreateAnimation("Alpha")
+      local down = a:CreateAnimation("Alpha")
+      if not up or not down then return nil end
+      up:SetFromAlpha(0); up:SetToAlpha(1); up:SetDuration(0.25); up:SetOrder(1)
+      down:SetFromAlpha(1); down:SetToAlpha(0); down:SetDuration(0.6); down:SetOrder(2)
+      if a.SetLooping then a:SetLooping("NONE") end
+      a:SetScript("OnFinished", function() g:SetAlpha(0) end)
+      return a
+    end)
+    badge.pulse = ok and ag or nil
   end
-  if badge.pulse then badge.pulse:Stop(); badge.pulse:Play() end
+  if badge.pulse then pcall(badge.pulse.Stop, badge.pulse); pcall(badge.pulse.Play, badge.pulse) end
 end
 
 function UI.BadgeTooltip(self)

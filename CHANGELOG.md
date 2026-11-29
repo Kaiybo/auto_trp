@@ -1,13 +1,46 @@
 # Changelog
 
-## Unreleased
+## 0.25.0 (2026-11-29): Who's There
 
+- **Every glance says who.** The five *At first glance* lines were notes with no subject (*"Smiles easily and lets the world go by."*, *"Was badly hurt by Hogger..."*, *"Jaw clenched, hand on his Mace"*). Each sentence now has one, so a glance reads on its own when someone hovers it:
+  - a verb takes the name: *"Aldric smiles easily and lets the world go by."*, *"Aldric was badly hurt by Hogger in Elwynn Forest, a day or two ago."*
+  - a description takes *is*: *"Aldric is often seen with Mirelle, their sworn sister."*, *"Aldric is just back from the Deadmines."*
+  - a body part takes the name's: *"Aldric's jaw is clenched, hand on his Mace, looking for an excuse."*
+  - a thing they have takes *has*: *"Aldric has a booming laugh, and another drink never far away."*
+  - a later sentence takes the pronoun, its verb agreeing for they, she and he: *"Aldric's nostrils are flared, ears pinned back. They don't like the smell of this place."*
+  - a line that already has a subject stays as it is (*"Their Crown of the Lost draws a second look."*), and so does a Chronicle goal, which is the player's own words.
+- It's done in one place, as the glances are written (`Compose.Subject`), from the shape of each sentence's first word (`W.GLANCE_WORDS`). A word that isn't listed is left alone, so a line opening with an item's or a pet's name is never turned into *"Aldric is Cold Steel Blade..."*.
+- A new test gathers every line a glance can draw on as the other tests run (the whole list each pick is made from, not only the line picked) and every mood's lines for every race and class, about 1,450 in all. It fails on any opening word not listed, and on any line that doesn't come out with the name first, for they, she and he. Four lines that could never take a subject are reworded (*"Moves slower than they mean to."*, *"Never fully off guard, even tired."*, *"Has the face of someone who should have slept hours ago."*, *"Wears something like a grin on the ruined face."*).
 - **Weather in the bones.** Out of doors in the snows of Winterspring, Dun Morogh and Alterac you're **chilled** (more at night); in the deserts and jungles from Tanaris and Silithus to Stranglethorn, **sweltering** (most at midday). Race bends it: a troll feels the cold, a dwarf the heat, a Forsaken barely either. Two new moods, each with five ways to say it and race and class tells.
 - **Wistful at the start.** A character of thirty or more back in the land where their people start out is **wistful** (a new mood), more so the longer the road has been.
 - **More small moments** (new `Sources/Triggers.lua`): a whisper or a group invitation lifts the mood (at most every few minutes), the group parting leaves you a little alone, post waiting brings news, a full pack is a burden, talent points spent a satisfaction. *Currently* now knows a battlemaster, a charter to sign, a summons, a campfire's warmth (which also puts you at ease), Levitate, Water Walking, Find Treasure, First Aid and the far-seeing spells (Eye of Kilrogg, Mind Vision, Far Sight).
 - **Spells with a feeling**: taming a beast, reviving a pet, Divine Intervention, Lay on Hands, Reincarnation, Enslave Demon, the group blessings and more now move the mood as well as being counted.
 - **The festive mood keeps three more seasons**, on the same dates as the festivals kept: the Harvest Festival, Children's Week and the Day of the Dead.
 - **Many more words**: four or so new tells and two new ways to say nearly every mood, two more for each calm temperament, two more lines for every land, more travel and time-of-day phrases, dungeon and city lines (eight new city districts), sixty more of your own emotes that count, about seventy places that matter to a race or class, new racial hours, and new tells for every race and class.
+- Fixed: killing one kind of creature in a seventh land broke Auto TRP's tidying of its bestiary for good (an error on every trim, and nothing kept small after that). Rares and world bosses you've killed are now kept over ones you only glimpsed.
+- Fixed: once you'd met 40 people or rested in 30 towns, every new one was forgotten the moment it was met.
+- Fixed: festivals forgot the land you'd spent the most time in, and an anniversary could be told (and lift the mood) again on every login once there were more than thirty.
+- Fixed: the *Deepest run* statistic errored for a place in wings (the Scarlet Monastery, Blackrock Spire).
+- Fixed: logging out and back in in the same land counted the days away as time spent there.
+- Fixed: a /reload in a group counted it as a new group, and the time a level took could include the night you were logged out.
+- Fixed: a run of days could break overnight when the clocks change.
+- Fixed: logging out in your capital and back in there days later read as a homecoming.
+- Fixed: one Reincarnation could be counted twice.
+- The journal no longer leaves a stray space or a lone full stop where a place or hour isn't known ("Paused at Goldshire , ...", "Fell .").
+- **History under headings.** Each part of History sits under a small heading (*Beginnings*, *The Road So Far*, *Deeds*, *Lately*, *Friends and Foes*, *These Days*), so a reader can find the part they want on a long page. A part with nothing to say has no heading. Switching off coloured text in the settings leaves them out as well. The preview shows them in gold.
+- **Said once.** Personality no longer picks a line about your race or class that names what your beliefs already name (*"Speaks of the Light in the plain words of a village chapel"* and then *"keep faith in the Light"*).
+- **Back on their feet.** A day or two after a death, *Lately* says the character is back on their feet (*"Was badly hurt by Hogger in Elwynn Forest a day or two ago, but is back on his feet now."*), which matches what Currently and the mood show.
+- **Plainer chat lines.** *"Updated Currently, About: History, all five glances and forty-four statistics."* instead of sixty fields in alphabetical order; a few statistics are named (*"two statistics (deaths and wealth)"*). The fields left alone because they're yours read the same way.
+- **On the Record says a thing once.** With three factions or fewer, *Standing* names them (*"Revered with Stormwind, Honored with the Argent Dawn"*) rather than counting them (*"Revered with 1 faction, Honored with 1"*), and then *Best standing*, which it already says, is left off the record.
+- Fixed: *"They believe in second chances, and offers them freely."*
+- Fixed: *"came back from Arathi Basin with a win, and took two bases, and earned exalted standing"*; it now reads *"...with a win, capturing two bases, and earned..."*.
+- **Every characteristic filled.** Four fields Total RP 3 asks for and Auto TRP never wrote: **Age**, as your people count years and older as your road grows (*"Young, as the kaldorei count years"*, *"Centuries old, with the stillness to match"*); **Eye colour**, your race's own where it has one, shown in its colour (a night elf's glowing silver, a death knight's ice-blue), else one picked once for you; **Height**, by race and body type; and **Body shape**, your race's frame and your build. Relationship status says *Single* when no partner is named, and Profile music falls back to your people's lands, so neither is left blank. Each has its own switch.
+- **Fixed: "something went wrong (timer): UI.lua: attempt to call a nil value"** when your mood turned: the mood badge's glow called an animation method no client has. A client missing any part of it simply goes without.
+- **Fixed: Currently and the glances left empty while out of character.** With the out-of-character pause on, a profile that was out of character from the start never had *Currently* or the glances written at all. A pause still holds what's there, but fills anything empty.
+- **Fixed: "AutoTRP has been blocked from an action only available to the Blizzard UI" on every load.** Clients with secret values won't let an addon register the combat log; Auto TRP no longer asks there. A call the game does refuse is said once in chat, by name, so it can be reported.
+- **Talents on clients that won't say.** Where the game has no talent functions an addon can read, the tree your casting leans on stands in: the icon and *Speciality* follow the spells you cast most (*"Balance, by the spells most cast"*), once forty casts of one tree's own spells make up most of them. *Role* does the same where the combat log can't be read (*"Spellcaster, by the spells most cast"*).
+- **Lands explored counts lands, not buildings**, in what RPG Dialogue and Auto TRP's own record kept before 0.24.0 too: a tavern or town hall the game gave as the zone is folded into the land it's in.
+- About: Physical never leans on the same word twice in a row (a druid's *"patient stillness"* beside a night elf's *"patience of a people"*).
 
 ## 0.24.0 (2026-11-29): In Its Place
 

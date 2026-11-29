@@ -29,7 +29,7 @@ end
 CreateFrame = function() return newFrame() end
 UIParent = newFrame()
 GetServerTime = function() return NOW end
-time = function() return NOW end
+time = function(t) if type(t) == "table" then return os.time(t) end return NOW end
 local timers = {}
 C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end, NewTicker = function() end }
 local function runTimers() local t = timers; timers = {}; for _, fn in ipairs(t) do fn() end end
@@ -182,6 +182,28 @@ local function event(name, ...)
     if f.events[name] and f.scripts.OnEvent and (not rawget(f, "unit") or rawget(f, "unit") == (...)) then f.scripts.OnEvent(f, name, ...) end
   end
 end
+-- Every line a glance can draw on is gathered as the tests run (the whole list each pick is
+-- made from, not only the line picked), for the check near the end that each one gets a subject.
+local glanceLines, glanceDepth = {}, 0
+do
+  local origPick = ns.U.Pick
+  ns.U.Pick = function(list, seed)
+    if glanceDepth > 0 and type(list) == "table" then
+      for _, l in ipairs(list) do if type(l) == "string" then glanceLines[l] = true end end
+    end
+    return origPick(list, seed)
+  end
+  for _, fn in ipairs({ "Glances", "MoodGlance", "LatelyGlance", "CompanyGlance", "AmbitionGlance", "MarksGlance" }) do
+    local orig = ns.Compose[fn]
+    ns.Compose[fn] = function(...)
+      glanceDepth = glanceDepth + 1
+      local r = { pcall(orig, ...) }
+      glanceDepth = glanceDepth - 1
+      if not r[1] then error(r[2], 0) end
+      return unpack(r, 2)
+    end
+  end
+end
 event("ADDON_LOADED", "AutoTRP")
 event("PLAYER_LOGIN")
 
@@ -195,10 +217,27 @@ check(not ns.TRP.Managed(), "nothing is written before a profile is chosen")
 local ok = ns.TRP.UseCurrent()
 check(not ok, "the default profile is refused")
 
+-- The statistics tests below read them under Additional information; the About page's own
+-- Statistics block (the default) has its own tests near the end.
+ns.db.statsInAbout = false
 ok = ns.UI.Setup()
 check(ns.char.profileID ~= nil and ns.char.profileID ~= "abc*", "setup makes and selects a new profile")
 ns.UI.Update(true)
 local p = profiles[ns.char.profileID].player
+-- About's sections, whichever layout holds them: the block layout (template 2: Physical 1,
+-- Personality 2, History 3, Statistics 4, each under its heading) or the three sections.
+local ABOUT_I, ABOUT_T3 = { PH = 1, PS = 2, HI = 3, ST = 4 }, { PH = "PH", PS = "PS", HI = "HI" }
+local function about(pp, part)
+  if pp.about.TE == 2 then
+    local f = type(pp.about.T2) == "table" and pp.about.T2[ABOUT_I[part]]
+    return f and ns.TRP.AboutBody(f.TX) or nil
+  end
+  local sec = ABOUT_T3[part] and pp.about.T3 and pp.about.T3[ABOUT_T3[part]]
+  return sec and sec.TX or nil
+end
+local function setAbout(pp, part, text)
+  if pp.about.TE == 2 then pp.about.T2[ABOUT_I[part]].TX = text else pp.about.T3[ABOUT_T3[part]].TX = text end
+end
 check(p.character.CU and p.character.CU:find("Lion's Pride Inn"), "Currently mentions the inn: " .. tostring(p.character.CU))
 check(p.characteristics.TI == "Cleric of the Light", "rank title by level (human priest): " .. tostring(p.characteristics.TI))
 check(p.characteristics.FT == "Lightsworn, Friend of Goldshire", "full title: " .. tostring(p.characteristics.FT))
@@ -220,13 +259,13 @@ check(#fired > 0, "REGISTER_DATA_UPDATED fired")
 check(profiles["abc*"].player.character.CU == "Hanging about.", "the default profile is untouched")
 
 -- The player edits their history: Auto TRP must let it be.
-p.about.T3.HI.TX = "My own story."
+setAbout(p, "HI", "My own story.")
 ns.UI.Update(true)
-check(p.about.T3.HI.TX == "My own story.", "a field the player edited is left alone")
+check(about(p, "HI") == "My own story.", "a field the player edited is left alone")
 check(ns.TRP.Status("history") == "yours", "and marked as theirs")
 ns.TRP.Claim("history")
 ns.UI.Update(true)
-check(p.about.T3.HI.TX ~= "My own story.", "claim hands it back")
+check(about(p, "HI") ~= "My own story.", "claim hands it back")
 
 -- No writes in combat
 state.combat = true
@@ -388,15 +427,15 @@ ns.Compose.SourcesChanged(); ns.Compose.Refresh()
 check(ns.Compose.Currently(ns.Mood.Current()):find("Looking for passage to Theramore%."), "intent appended to Currently")
 
 print("\n--- written profile ---")
-local writtenHistory = p.about.T3.HI.TX
+local writtenHistory = about(p, "HI")
 print("CU: " .. tostring(p.character.CU))
 print("TI: " .. tostring(p.characteristics.TI) .. " | FT: " .. tostring(p.characteristics.FT) .. " | RE: " .. tostring(p.characteristics.RE) .. " | BP: " .. tostring(p.characteristics.BP))
 for _, e in ipairs(p.characteristics.MI) do print("MI " .. tostring(e.NA) .. ": " .. tostring(e.VA)) end
 for _, t in ipairs(p.characteristics.PS) do print(("PS %s %d %s"):format(t.LT, t.V2, t.RT)) end
 for i = 1, 5 do local g = p.misc.PE[tostring(i)]; if g then print("PE" .. i .. " " .. tostring(g.TI) .. ": " .. tostring(g.TX)) end end
-print("\nPersonality:\n" .. tostring(p.about.T3.PS.TX))
-print("\nHistory:\n" .. tostring(p.about.T3.HI.TX))
-print("\nPhysical:\n" .. tostring(p.about.T3.PH.TX))
+print("\nPersonality:\n" .. tostring(about(p, "PS")))
+print("\nHistory:\n" .. tostring(about(p, "HI")))
+print("\nPhysical:\n" .. tostring(about(p, "PH")))
 
 -- Review fixes
 -- 1. Paused while OOC: no one-second loop.
@@ -411,18 +450,44 @@ runTimers(); runTimers()
 check(#timers == 0, "and the loop doesn't continue")
 p.character.RP = 1
 ns.db.pauseOOC = false
+-- 1b. Paused out of character still fills what's empty (a glance, Currently) and asks for
+-- nothing else of the quick fields; with nothing empty, nothing is asked for.
+do
+  ns.db.pauseOOC, p.character.RP = true, 2
+  ns.TRP.Claim("glance_company"); ns.TRP.Claim("currently")
+  p.misc.PE["3"], p.character.CU = nil, ""
+  local apply, asked = ns.TRP.Apply, nil
+  ns.TRP.Apply = function(v, only) asked = only; return apply(v, only) end
+  ns.UI.Update(false)
+  check(p.misc.PE["3"] and p.misc.PE["3"].AC and (p.misc.PE["3"].TX or "") ~= "", "paused out of character: an empty glance is still filled")
+  check((p.character.CU or "") ~= "", "and an empty Currently: " .. tostring(p.character.CU))
+  check(asked and asked.glance_company and asked.currently and not asked.glance_mood and not asked.glance_lately
+    and not asked.glance_marks and not asked.walkup, "only the empty ones; the rest stay as they are")
+  asked = nil
+  ns.UI.Update(false)
+  check(not (asked and (asked.currently or asked.glance_company)), "filled once, then held while paused")
+  local marks = p.misc.PE["5"]
+  ns.TRP.Release("glance_marks"); p.misc.PE["5"] = nil
+  asked = nil
+  ns.UI.Update(false)
+  check(not (asked and asked.glance_marks) and p.misc.PE["5"] == nil, "a slot that's yours stays empty while paused")
+  ns.TRP.Claim("glance_marks"); p.misc.PE["5"] = marks
+  ns.TRP.Apply = apply
+  ns.db.pauseOOC, p.character.RP = false, 1
+  runTimers()
+end
 -- 2. An editor saving an older copy over Auto TRP's text is rewritten, not taken as yours.
 NOW = NOW + 400
 local mine = ns.TRP.Owned()
-p.about.T3.HI.TX = "Old text."
+setAbout(p, "HI", "Old text.")
 mine.history = "Something newer"
 ns.db.previous[ns.char.profileID].history = "Old text."
 ns.TRP.Apply({ history = "Fresh history." }, { history = true })
-check(p.about.T3.HI.TX == "Fresh history." and ns.TRP.Status("history") == "auto", "an editor's revert is rewritten, not released")
+check(about(p, "HI") == "Fresh history." and ns.TRP.Status("history") == "auto", "an editor's revert is rewritten, not released")
 -- 3. While TRP3's editor is open, About and characteristics wait.
 TRP3_API.navigation = { page = { getCurrentContext = function() return { isEditMode = true } end } }
 ns.TRP.Apply({ history = "While editing." }, { history = true })
-check(p.about.T3.HI.TX == "Fresh history.", "nothing written into an open editor's section")
+check(about(p, "HI") == "Fresh history.", "nothing written into an open editor's section")
 TRP3_API.navigation = nil
 -- 4. A switched-off glance with the player's words is theirs.
 p.misc.PE["9"] = nil
@@ -1613,7 +1678,8 @@ do
         local okSheet, sh = pcall(C.Sheet)
         local missing = {}
         if not okSheet then missing[1] = tostring(sh) else
-          for _, k in ipairs({ "currently", "bearing", "history", "physical", "title", "fulltitle", "motto", "nickname", "icon", "walkup", "ooc" }) do
+          for _, k in ipairs({ "currently", "bearing", "history", "physical", "title", "fulltitle", "motto", "nickname", "icon", "walkup", "ooc",
+            "age", "eyes", "height", "build", "relationship" }) do
             if sh[k] == nil or sh[k] == "" then missing[#missing + 1] = k end
           end
           if not sh.traits or #sh.traits < 3 then missing[#missing + 1] = "traits" end
@@ -2893,7 +2959,7 @@ do
   ns.char.work = nil
   C.SourcesChanged(); C.Refresh()
   hist = C.History()
-  check(not anyOf(hist, W.WORK.MAIN.slaying) and C.Stats().work == nil, "no work recorded: no lines and no statistic")
+  check(not anyOf(hist, W.WORK.MAIN.slaying) and C.Stats().work == "None yet", "no work recorded: no lines, and the statistic says so")
   local all = table.concat({ hist, C.Bearing() }, " ")
   check(not all:find("Mirelle", 1, true), "no other player is named")
 
@@ -2910,7 +2976,7 @@ end
 do
   local before = {}
   for k, v in pairs(ns.db.fields) do before[k] = v end
-  local quiet, badge = ns.db.quiet, ns.db.showBadge
+  local quiet, badge, statsHome = ns.db.quiet, ns.db.showBadge, ns.db.statsInAbout
   SlashCmdList.AUTOTRP("all off")
   local anyOn = false
   for k, v in pairs(ns.db.fields) do if v then anyOn = k end end
@@ -2920,7 +2986,7 @@ do
   for k, v in pairs(ns.db.fields) do if not v and k ~= "stat_met" and k ~= "stat_letters" then anyOff = true end end
   check(not anyOff and ns.db.quiet == true, "all on: every option on")
   for k, v in pairs(before) do ns.db.fields[k] = v end
-  ns.db.quiet, ns.db.showBadge = quiet, badge
+  ns.db.quiet, ns.db.showBadge, ns.db.statsInAbout = quiet, badge, statsHome
 end
 
 -- 0.23.0, more of Total RP 3 (Register.lua): name colour, profile music, the Faction, Guild,
@@ -2971,7 +3037,12 @@ do
   check(about.MU == 53220, "no music for home: where you are (Duskwood): " .. tostring(about.MU))
   state.zone = "Deadwind Pass"
   C.SourcesChanged(); ns.UI.Update(true)
-  check(about.MU == 53220, "no music anywhere: the music is left as it was")
+  check(about.MU == 53190, "nothing for home or here: the music of their people's capital (Stormwind): " .. tostring(about.MU))
+  local musicWas = MUSIC_IDS.stormwind04_zone
+  MUSIC_IDS.stormwind04_zone, MUSIC_IDS.dayforest = nil, nil
+  C.SourcesChanged(); ns.UI.Update(true)
+  check(about.MU == 53190, "no music this client has anywhere: left as it was")
+  MUSIC_IDS.stormwind04_zone, MUSIC_IDS.dayforest = musicWas, 53210
   state.zone = "Duskwood"
   GetBindLocation = bindWas
   -- Wrath-style talent API (id, name, description, icon, points).
@@ -2986,7 +3057,7 @@ do
   GetGuildInfo = function() return nil end
   TALENTS[2][2], TALENTS[1][2] = 0, 0
   C.SourcesChanged(); ns.World.slow = nil; ns.UI.Update(true)
-  check(info("Guild") == nil and info("Speciality") == nil, "no guild and no talents: no entries")
+  check(info("Guild") == "None" and info("Speciality") == "None yet", "no guild and no talents: entries that say so, never blank: " .. tostring(info("Guild")) .. " / " .. tostring(info("Speciality")))
   GetGuildInfo, TALENTS[2][2], TALENTS[1][2] = guildWas, 21, 5
   C.SourcesChanged(); ns.UI.Update(true)
 
@@ -5185,7 +5256,7 @@ do
     local home = KW.HOME[r]
     at(home.capital)
     check(K.Kind(home.capital, r) == "capital" and kin().lastCapital == NOW, r .. ": the capital is home")
-    kin().lastCapital = NOW - 9 * 86400
+    kin().lastCapital, kin().leftCapital = NOW - 9 * 86400, true   -- away nine days
     NOW = NOW + 30; at(home.capital)
     local g
     for _, x in ipairs(K.Lately(refresh())) do if x.g.TI == "Home Again" then g = x.g end end
@@ -5335,7 +5406,7 @@ do
   check(st.calling == "90 charges; 30 intercepts" and st.escapes == "12 behind Shield Wall"
     and st.forms == "Defensive Stance 6 hours, Battle Stance 3 hours, Berserker Stance 10 minutes",
     "warrior statistics: " .. tostring(st.calling) .. " | " .. tostring(st.escapes) .. " | " .. tostring(st.forms))
-  check(st.given == nil, "warrior: no \"Given to others\" statistic")
+  check(st.given == "None yet", "warrior: \"Given to others\" has nothing yet: " .. tostring(st.given))
   check(habits():find("defensive stance", 1, true) or habits():find("guarded stance", 1, true) or habits():find("hold a line", 1, true)
     or habits():find("defender's stance", 1, true) or habits():find("covering", 1, true), "warrior Personality: the stance most used: " .. habits())
   check(C.MarksGlance().TI == "Hard Pressed", "warrior Marks: just through a stand: " .. C.MarksGlance().TI)
@@ -5358,7 +5429,7 @@ do
   check(o.n.pockets == 60 and o.n.pocketCoin == 60 * 340 and o.n.pocketItems == 60, "rogue: pockets picked, coin and things lifted")
   check(o.n.locks == 30 and o.n.vanishSave == 6 and o.n.poisons == 55, "rogue: locks, vanishings in time, poisons (not those mixed at the trade)")
   st = C.Stats()
-  check(st.calling == "60 pockets picked for 2 gold; 30 locks picked; 55 poisons applied" and st.escapes == "6 by Vanish" and st.forms == nil,
+  check(st.calling == "60 pockets picked for 2 gold; 30 locks picked; 55 poisons applied" and st.escapes == "6 by Vanish" and st.forms == "None yet",
     "rogue statistics: " .. tostring(st.calling) .. " | " .. tostring(st.escapes))
   check(#C.Habits(3) >= 2, "rogue Personality: habits from the counts: " .. habits())
   local h1, h2 = C.Habits(3)[1], C.Habits(3)[2]
@@ -5499,7 +5570,7 @@ do
   o = refresh()
   check(o.n.rebirth == 6 and o.n.innervate == 22 and o.n.thorns == 110 and o.forms[1].name == "Cat Form", "druid: shapes, Rebirth, Innervate, Thorns")
   st = C.Stats()
-  check(st.forms == "Cat Form 12 hours, Bear Form 2 hours, Dire Bear Form 1 hour" and st.given == "6 Rebirths; 22 Innervates; 110 Thorns" and st.calling == nil,
+  check(st.forms == "Cat Form 12 hours, Bear Form 2 hours, Dire Bear Form 1 hour" and st.given == "6 Rebirths; 22 Innervates; 110 Thorns" and st.calling == "None yet",
     "druid statistics: " .. tostring(st.forms) .. " | " .. tostring(st.given))
   check(habits():find("cat", 1, true) or habits():find("Rebirth", 1, true) or habits():find("Innervate", 1, true), "druid Personality: " .. habits())
   sample("DRUID")
@@ -5830,7 +5901,7 @@ do
   local any = false
   for _, l in ipairs(W.DELVES["The Deadmines"].lines) do if hist:find(l, 1, true) then any = true end end
   check(any, "with a line on what the place is like")
-  check(not hist:gsub("{col:%x+}", ""):gsub("{/col}", ""):find("[{}]") and not hist:find("  ", 1, true), "the story fills every tag")
+  check(not hist:gsub("{h3}[^{]*{/h3}\n?", ""):gsub("{col:%x+}", ""):gsub("{/col}", ""):find("[{}]") and not hist:find("  ", 1, true), "the story fills every tag")
   local st = C.Stats()
   check(st.deepest == "The Deadmines, all 6 masters" and st.wipes:find("^5, 3 of them to Magmadar"), "Deepest run and Wipes statistics: " .. tostring(st.deepest) .. " / " .. tostring(st.wipes))
   check(ns.TRP.FIELDS.stat_deepest and ns.TRP.FIELDS.stat_wipes and ns.db.fields.stat_deepest and ns.db.fields.stat_wipes, "the new statistics have fields and switches")
@@ -5858,7 +5929,7 @@ do
     for i = 1, 25 do
       ns.char.seedName = "runs" .. i
       local h = C.History()
-      if h:gsub("{col:%x+}", ""):gsub("{/col}", ""):find("[{}]") or h:find(" ,", 1, true) or h:find("%.%.") or h:find("she were") or h:find("he were") then leftovers[#leftovers + 1] = h end
+      if h:gsub("{h3}[^{]*{/h3}\n?", ""):gsub("{col:%x+}", ""):gsub("{/col}", ""):find("[{}]") or h:find(" ,", 1, true) or h:find("%.%.") or h:find("she were") or h:find("he were") then leftovers[#leftovers + 1] = h end
       if os.getenv("SAMPLES") and i <= 3 and pron == "she/her" then
         local paras = {}
         for p in (h .. "\n\n"):gmatch("(.-)\n\n") do paras[#paras + 1] = p end
@@ -6740,7 +6811,8 @@ do
 
   -- The statistic, and the Full title from real standing.
   local stat = C.Stats().renown
-  check(stat == "Revered with 1 faction, Honored with 1, out of favour with 1", "the Standing statistic: " .. tostring(stat))
+  check(stat == "Revered with Stormwind, Honored with the Argent Dawn, out of favour with 1", "the Standing statistic names a few factions: " .. tostring(stat))
+  check(not (C.Record(C.Stats()) or ""):find("Best standing", 1, true), "and Best standing, which it already says, is left off the record")
   check(ns.TRP.FIELDS.stat_renown ~= nil and ns.db.fields.stat_renown == true, "the Standing statistic has its own switch, on by default")
   local tip = ns.UI.TipFor({ path = { "fields", "stat_renown" } })
   check(tip and tip:find("Standing", 1, true), "and a tooltip: " .. tostring(tip))
@@ -6931,7 +7003,7 @@ do
     stands = 1, moves = 1, was = 1, ["doesn't"] = 1, ["isn't"] = 1 }
   local function lint(text)
     local out = {}
-    local t = text:gsub("{col:%x+}", ""):gsub("{/col}", "")
+    local t = text:gsub("{h3}[^{]*{/h3}\n?", ""):gsub("{col:%x+}", ""):gsub("{/col}", "")
     -- A quotation is the character's (or a book's) own words: one token, keeping its full stop.
     t = t:gsub('"([^"]*)"', function(q) return q:find("[%.!%?]$") and "Q." or "Q" end)
     if t:find("{", 1, true) then out[#out + 1] = "a tag left: " .. t:match("{[^}]*}") end
@@ -7096,7 +7168,7 @@ do
   local _, twice = h:gsub("Arathi Highlands", "")
   check(twice == 1 and not h:find("This month, Aldric was made", 1, true), "a rank in the news isn't told by its month as well: " .. twice)
   -- The month-by-month lines count toward History's budget, and go early when it runs long.
-  local function visible(x) return #(x:gsub("{col:%x+}", ""):gsub("{/col}", "")) end
+  local function visible(x) return #(x:gsub("{h3}[^{]*{/h3}\n?", ""):gsub("{col:%x+}", ""):gsub("{/col}", "")) end
   for k = 1, 4 do ns.char.annals[#ns.char.annals + 1] = { k = "inside:Old" .. k, t = old + k * 40 * 86400, kind = "inside", name = "Old Place " .. k } end
   local keep = C.HISTORY_BUDGET
   C.HISTORY_BUDGET = 100000
@@ -7235,6 +7307,29 @@ do
   check(SD.Unfriendly("Rival") and SD.Unfriendly("Owes me money") and not SD.Unfriendly("Sworn sister"), "a rival isn't named as a friend")
   check(C.Plural("Symbol of Kings") == "Symbols of Kings" and C.Plural("Rune of Portals") == "Runes of Portals", "plurals before 'of'")
   check(ns.U.LowerFirst("Full of Winter Veil cheer") == "full of Winter Veil cheer", "lowercasing keeps names")
+end
+
+-- 0.24.0: easier to read. History under small headings; the preview shows them; Lately says a
+-- character is back on their feet; chat lines read plainly; Personality says a thing once.
+do
+  local C = ns.Compose
+  C.SourcesChanged(); C.Refresh()
+  local h = C.History() or ""
+  check(h:find("{h3}Beginnings{/h3}", 1, true) and h:find("{h3}These Days{/h3}", 1, true), "History has headings")
+  local _, heads = h:gsub("{h3}", "")
+  local _, paras = (h .. "\n\n"):gsub("\n\n", "")
+  check(heads <= paras, "no more headings than paragraphs")
+  ns.db.richText = false
+  check(not (C.History() or ""):find("{h3}", 1, true), "plain text: no headings")
+  ns.db.richText = true
+  local D = ns.TRP.Describe
+  check(D({ "glance_mood", "currently" }) == "Currently and the mood glance", D({ "glance_mood", "currently" }))
+  check(D({ "stat_wealth", "history", "stat_deaths" }) == "About: History and two statistics (deaths and wealth)",
+    D({ "stat_wealth", "history", "stat_deaths" }))
+  check(D({ "glance_mood", "glance_lately", "glance_company", "glance_ambition", "glance_marks" }) == "all five glances", "all five glances")
+  local b = C.Bearing() or ""
+  local _, lights = b:gsub("%f[%a]Light%f[%A]", "")
+  check(lights <= 1, "Personality names the Light once: " .. b)
 end
 
 -- SAMPLES=1 lua5.1 tests/run.lua prints a few race/class combinations.
@@ -7418,6 +7513,127 @@ do
   check(#leak == 0, "a player's pet that killed them isn't named in anything kept: " .. table.concat(leak, ", "))
 end
 
+-- 0.24.0: the profile icon by class, race and talents.
+do
+  local C = ns.Compose
+  local was = { GetNumTalentTabs = GetNumTalentTabs, GetTalentTabInfo = GetTalentTabInfo, UnitSex = UnitSex,
+    GetFileIDFromPath = GetFileIDFromPath, UnitClass = UnitClass, UnitRace = UnitRace }
+  local trees = { { "Balance", 21 }, { "Feral Combat", 5 }, { "Restoration", 0 } }
+  UnitClass = function() return "Druid", "DRUID" end
+  UnitRace = function() return "Night Elf", "NightElf" end
+  UnitSex = function() return 3 end
+  GetNumTalentTabs = function() return #trees end
+  GetTalentTabInfo = function(i) return trees[i][1], 136000 + i, trees[i][2], "bg" end
+  local function icon() C.SourcesChanged(); C.Refresh(); return C.Icon() end
+  check(icon() == "Spell_Nature_StarFall", "a Balance druid wears Starfall: " .. tostring(C.Icon()))
+  trees[1][2], trees[2][2] = 5, 31
+  check(icon() == "Ability_Racial_BearForm", "a Feral one, the bear: " .. tostring(C.Icon()))
+  GetTalentTabInfo = function(i) return i, trees[i][1], "desc", 136000 + i, trees[i][2] end
+  check(icon() == "Ability_Racial_BearForm", "on either talent API")
+  GetTalentTabInfo = function(i) return trees[i][1], 136000 + i, trees[i][2], "bg" end
+  trees[1][2], trees[2][2] = 0, 0
+  check(icon() == "Achievement_Character_Nightelf_Female", "no talents yet: the face of their people: " .. tostring(C.Icon()))
+  trees[1][2], trees[2][2] = 8, 8
+  check(icon() == "Achievement_Character_Nightelf_Female", "too few points in any tree: still the portrait")
+  -- A client with no talent functions at all (C_SpecializationInfo's one spec per class):
+  -- the tree their casting leans on.
+  GetNumTalentTabs, GetTalentTabInfo = nil, nil
+  UnitSex = function() return 3 end
+  UnitRace, UnitClass = function() return "Night Elf", "NightElf" end, function() return "Druid", "DRUID" end
+  local castsWas = ns.char.casts
+  ns.char.casts = { n = { Wrath = 1839, Moonfire = 126, Regrowth = 89, Rejuvenation = 44, ["Healing Touch"] = 8, ["Abolish Poison"] = 6 } }
+  GetFileIDFromPath = nil
+  check(icon() == "Spell_Nature_StarFall", "no talent functions: Starfall for a druid who casts Wrath most: " .. tostring(C.Icon()))
+  check(ns.More.Speciality() == "Balance, by the spells most cast", "and Speciality says so: " .. tostring(ns.More.Speciality()))
+  local styleWas = ns.cache.style
+  ns.cache.style = nil
+  check(C.Stats().role == "Spellcaster, by the spells most cast", "no group fights read: Role by the tree's part: " .. tostring(C.Stats().role))
+  ns.cache.style = styleWas
+  ns.char.casts = { n = { Wrath = 12, Regrowth = 10 } }
+  check(C.HabitSpec() == nil, "too few casts to tell: no tree")
+  ns.char.casts = { n = { Wrath = 300, Regrowth = 200, Rejuvenation = 150, Shred = 200 } }
+  check(C.HabitSpec() == nil, "no tree with most of them: none")
+  ns.char.casts = castsWas
+  -- Age, eyes, height and body shape: never blank, in the race's terms.
+  UnitSex, UnitRace = function() return 3 end, function() return "Night Elf", "NightElf" end
+  UnitClass = function() return "Druid", "DRUID" end
+  C.SourcesChanged(); C.Refresh()
+  local eyes = C.Eyes()
+  check(eyes and eyes.name == "Glowing silver" and eyes.hex == "c9d6e8", "a night elf's eyes are silver, as Physical says: " .. tostring(eyes and eyes.name))
+  check(C.Height() == "Around six and a half feet", "height by race and body type: " .. tostring(C.Height()))
+  check(C.Age() == "Centuries old, with the stillness to match", "age as the kaldorei count it, at level 22: " .. tostring(C.Age()))
+  check(C.Build():find("^Tall and lithe"), "body shape opens on the race's frame: " .. tostring(C.Build()))
+  UnitClass = function() return "Death Knight", "DEATHKNIGHT" end
+  C.SourcesChanged(); C.Refresh()
+  check(C.Eyes().name == "Glowing ice-blue", "a death knight's eyes, whatever the race")
+  UnitRace, UnitClass = function() return "Human", "Human" end, function() return "Priest", "PRIEST" end
+  C.SourcesChanged(); C.Refresh()
+  local e1 = C.Eyes()
+  C.SourcesChanged(); C.Refresh()
+  check(e1 and C.Eyes().name == e1.name, "a human's eye colour is picked once and stays: " .. tostring(e1 and e1.name))
+  UnitSex = function() return 2 end
+  C.SourcesChanged(); C.Refresh()
+  check(C.Height() == "Around six feet" and C.Age():find("^In the prime of life"), "a human man's height and age")
+  check(C.RelationshipStatus() == 1 or (ns.cache.sd and ns.cache.sd.partner), "no partner named: Single, never unset")
+  ns.UI.Update(true)
+  local pc = profiles[ns.char.profileID].player.characteristics
+  check(pc.AG and pc.AG ~= "" and pc.EC and pc.EH and pc.HE and pc.WE, "written to Total RP 3: AG, EC (with EH), HE, WE")
+  for k, v in pairs(was) do _G[k] = v end
+  C.SourcesChanged(); C.Refresh()
+end
+
+-- 0.24.0: a client with secret values keeps the combat log to itself; asking for it would
+-- bring up the game's "blocked from an action" warning on every load.
+do
+  local was = issecretvalue
+  check(ns.Restricted("COMBAT_LOG_EVENT_UNFILTERED") == false, "without secret values the combat log is asked for as before")
+  issecretvalue = function() return false end
+  check(ns.Restricted("COMBAT_LOG_EVENT_UNFILTERED") == true and ns.On("COMBAT_LOG_EVENT_UNFILTERED", function() end) == false,
+    "with them it isn't asked for at all")
+  check(ns.Restricted("PLAYER_LEVEL_UP") == false, "and every other event still is")
+  issecretvalue = was
+end
+
+-- 0.24.0: a building some clients give as the zone isn't a land.
+do
+  local W = ns.World
+  local maps = {
+    [947] = { mapID = 947, name = "Azeroth", mapType = 1, parentMapID = 0 },
+    [1415] = { mapID = 1415, name = "Eastern Kingdoms", mapType = 2, parentMapID = 947 },
+    [1431] = { mapID = 1431, name = "Duskwood", mapType = 3, parentMapID = 1415 },
+    [1429] = { mapID = 1429, name = "Elwynn Forest", mapType = 3, parentMapID = 1415 },
+    [1581] = { mapID = 1581, name = "The Deadmines", mapType = 4, parentMapID = 1436 },
+    [9001] = { mapID = 9001, name = "Darkshire Town Hall", mapType = 5, parentMapID = 1431 },
+  }
+  for i = 1, 12 do maps[9100 + i] = { mapID = 9100 + i, name = "Filler " .. i, mapType = 3, parentMapID = 1415 } end
+  local here = 1431
+  local cmapWas, zoneWas = C_Map, GetRealZoneText
+  C_Map = {
+    GetMapInfo = function(id) return maps[id] end,
+    GetBestMapForUnit = function() return here end,
+    GetMapChildrenInfo = function(root)
+      local out = {}
+      for id, m in pairs(maps) do if id ~= root then out[#out + 1] = m end end
+      return out
+    end,
+  }
+  W.ResetLands()
+  local folded = W.FoldLands({ { name = "Scarlet Raven Tavern", t = 10 }, { name = "Duskwood", t = 20 },
+    { name = "Darkshire Town Hall", t = 30 }, { name = "Elwynn Forest", t = 5 } })
+  check(#folded == 2 and folded[1].name == "Elwynn Forest" and folded[2].name == "Duskwood" and folded[2].t == 20,
+    "a tavern isn't a land, a town hall counts as Duskwood: " .. tostring(#folded))
+  GetRealZoneText = function() return "Scarlet Raven Tavern" end
+  local zone, building = W.Where(false)
+  check(zone == "Duskwood" and building == "Scarlet Raven Tavern", "inside the tavern, the zone is Duskwood: " .. tostring(zone))
+  check(W.Land("Scarlet Raven Tavern") == "Duskwood", "and the tavern is remembered by its zone")
+  check(W.Where(true) == "Scarlet Raven Tavern", "an instance keeps the name the game gives")
+  GetRealZoneText = function() return "Elwynn Forest" end
+  check(W.Where(false) == "Elwynn Forest", "a zone the map hasn't caught up with stays itself")
+  C_Map, GetRealZoneText = cmapWas, zoneWas
+  ns.db.innerAreas = nil
+  W.ResetLands()
+end
+
 -- The README lists every field `/atrp claim` and `/atrp release` take (the retired ones aside).
 do
   local fh = io.open("README.md")
@@ -7552,6 +7768,104 @@ do
   for _, places in pairs(W.CLASS_PLACES) do for _, v in pairs(places) do if not W.MOODS[v[1]] then missing[#missing + 1] = v[1] end end end
   check(#missing == 0, "every moment has words and every trigger a mood: " .. table.concat(missing, ", "))
   ns.World.SetContext("none")
+end
+
+-- Audit fixes: trims that crashed or forgot the newest, a run in wings, homecomings
+do
+  local U = ns.U
+  local B = ns.Sources.Bestiary
+  local b = B.Store()
+  b.types = { Beast = { kills = 10, last = NOW, zones = {} } }
+  for i = 1, 9 do b.types.Beast.zones["Zone " .. i] = i end
+  local ok, err = pcall(B.Trim)
+  check(ok and U.Count(b.types.Beast.zones) == B.KEEP_ZONES and b.types.Beast.zones["Zone 9"] and not b.types.Beast.zones["Zone 1"],
+    "a creature's zones are trimmed by count, without an error: " .. tostring(err))
+  local SS = ns.Sources.Self
+  local st = SS.Store and SS.Store() or ns.char.self
+  if st and type(st.npcs) == "table" then
+    for i = 1, SS.KEEP_NPCS + 2 do st.npcs["Npc " .. i] = { n = 5, last = NOW - i } end
+    UnitGUID = function(u) return u == "npc" and "Creature-0-1-2-3-4-5" or "Player-1" end
+    local oldName = UnitName
+    UnitName = function(u) if u == "npc" then return "Brand New Vendor" end return oldName(u) end
+    SS.MetNPC("vendor")
+    UnitName = oldName
+    check(st.npcs["Brand New Vendor"] and st.npcs["Brand New Vendor"].n == 1, "a new NPC is kept even when the list is full")
+  end
+  local out = {}
+  local ok2, err2 = pcall(ns.Runs.Stats, { delves = { runs = {}, places = { sm = { name = "the Scarlet Monastery", best = 3, clears = 1,
+    entry = { wings = { {}, {} } } } } } }, out)
+  check(ok2 and out.deepest and out.deepest:find("3 masters"), "the deepest run in a place with wings: " .. tostring(out.deepest) .. " / " .. tostring(err2))
+end
+
+-- Every glance reads with a subject: each line a glance can draw on (gathered as the tests
+-- ran, plus every mood's lines for every race and class) opens in a way Compose.Subject knows,
+-- and comes out as a sentence with a subject for they, she and he.
+do
+  local C, U, W = ns.Compose, ns.U, ns.Words
+  local world = { race = "Human", class = "PRIEST", pet = "Fang", money = 100, gear = { offType = "Shields",
+    names = { [1] = "Cap", [3] = "Mantle", [5] = "Vest", [15] = "Cape", [16] = "Mace", [17] = "Buckler", [18] = "Bow" } } }
+  for key in pairs(W.MOODS) do
+    for _, r in ipairs({ "Human", "Dwarf", "Gnome", "NightElf", "Orc", "Troll", "Tauren", "Scourge" }) do
+      for _, cl in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do
+        world.race, world.class = r, cl
+        for _, t in ipairs(ns.Mood.Tells(key, world) or {}) do glanceLines[t] = true end
+      end
+    end
+  end
+  for key in pairs(W.CALM) do
+    for _, t in ipairs(ns.Mood.Tells("calm:" .. key, world) or {}) do glanceLines[t] = true end
+  end
+  local unknown, bad, n, shapes = {}, {}, 0, {}
+  local oldPron = ns.TRP.CustomPronouns
+  for line in pairs(glanceLines) do
+    -- Lines that start lower-case are pieces joined into a sentence, not openings.
+    local filled = U.Pron((line:gsub("{(%a+)}", function(k)
+      if k == "they" or k == "them" or k == "their" or k == "themselves" or k == "they've" or k == "they're"
+        or k == "s" or k == "es" or k == "ies" or k == "are" or k == "have" then return nil end
+      return "Thing"
+    end)))
+    -- A line opening with a tag opens with a name from the game: its own subject.
+    if filled:find("^%u") and not line:find("^{") then
+      n = n + 1
+      local shape = C.GlanceShape(filled, world)
+      local w = filled:match("^([%a'%-]+)")
+      if not shape then unknown[#unknown + 1] = filled
+      elseif os.getenv("GLANCES") then
+        ns.TRP.CustomPronouns = function() return os.getenv("GLANCES") end
+        shapes[#shapes + 1] = shape .. "\t" .. C.Subject(filled, "Aldric", world)
+      end
+      for _, pron in ipairs({ "they/them", "she/her", "he/him" }) do
+        ns.TRP.CustomPronouns = function() return pron end
+        local out = C.Subject(filled .. (filled:find("[%.!%?]\"?$") and "" or ".") .. " Smiles.", "Aldric", world)
+        local first, second = out:match("^(.-[%.!%?]\"?) (.*)$")
+        first = first or out
+        local function problem(why) bad[#bad + 1] = pron .. " " .. why .. ": " .. out end
+        if out:find("  ") or out:find(" ,") then problem("spacing") end
+        if shape and shape ~= "subject" and not first:find("^Aldric") then problem("no name first") end
+        if not (out:find("They smile%.$") or out:find("She smiles%.$") or out:find("He smiles%.$")) then
+          problem("the pronoun's verb")
+        end
+      end
+    end
+  end
+  ns.TRP.CustomPronouns = oldPron
+  table.sort(unknown); table.sort(shapes)
+  if os.getenv("GLANCES") then print("\n" .. table.concat(shapes, "\n")) end
+  check(n > 500 and #unknown == 0, "every glance line opens in a way that takes a subject (" .. n .. " lines): "
+    .. table.concat(unknown, " | "))
+  check(#bad == 0, "and reads with one, for they, she and he: " .. table.concat(bad, " | ", 1, math.min(#bad, 20)))
+  -- The written glances say who
+  local gl = C.Glances(ns.Mood.Current(ns.cache.world), true)
+  for _, k in ipairs({ "mood", "lately", "company", "marks" }) do
+    local tx = gl[k] and gl[k].TX or ""
+    check(C.GlanceShape(tx, ns.cache.world) == "subject" or tx:find("^%u%l+ ") , k .. " glance has a subject: " .. tx)
+  end
+  check(C.Subject("Jaw clenched, hand on his Mace.", "Aldric") == "Aldric's jaw is clenched, hand on his Mace.", "a body part takes the name's")
+  check(C.Subject("A booming laugh.", "Aldric") == "Aldric has a booming laugh.", "a thing they have takes has: " .. C.Subject("A booming laugh.", "Aldric"))
+  check(C.Subject("Just back from the Deadmines.", "Aldric") == "Aldric is just back from the Deadmines.", "an adverb before a description takes is")
+  ns.TRP.CustomPronouns = function() return "they/them" end
+  check(C.Subject("Nostrils flared. Doesn't like the smell of this place.", "Aldric") == "Aldric's nostrils are flared. They don't like the smell of this place.", "the next sentence takes the pronoun, its verb agreeing")
+  ns.TRP.CustomPronouns = oldPron
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))

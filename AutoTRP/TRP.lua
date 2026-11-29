@@ -376,6 +376,23 @@ TRP.FIELDS = {
     raw = function(p) return copy(sub(p, "characteristics").PS) end,
     setRaw = function(p, v) sub(p, "characteristics").PS = type(v) == "table" and v or {} end,
   },
+  -- Age, eyes, height and body shape. Eyes keep their colour too (EH, as Total RP 3
+  -- shows the name in it), compared by the name.
+  age = textField("characteristics", "AG"),
+  height = textField("characteristics", "HE"),
+  build = textField("characteristics", "WE"),
+  eyes = {
+    section = "characteristics",
+    read = function(p) return U.Plain(sub(p, "characteristics").EC) or "" end,
+    write = function(p, v)
+      local ch = sub(p, "characteristics")
+      ch.EC = v and clean(v.name, false) or nil
+      ch.EH = v and type(v.hex) == "string" and v.hex:lower() or nil
+    end,
+    sig = function(v) return v and (U.Plain(v.name) or "") or "" end,
+    raw = function(p) local ch = sub(p, "characteristics"); return { EC = ch.EC, EH = ch.EH } end,
+    setRaw = function(p, v) local ch = sub(p, "characteristics"); v = type(v) == "table" and v or {}; ch.EC, ch.EH = v.EC, v.EH end,
+  },
   glance_mood = glanceField("mood"),
   glance_lately = glanceField("lately"),
   glance_company = glanceField("company"),
@@ -414,13 +431,47 @@ TRP.LABELS = {
   glance_mood = "Glance: mood", glance_lately = "Glance: lately", glance_company = "Glance: company",
   glance_ambition = "Glance: ambition", glance_marks = "Glance: marks",
   ooc = "OOC note", relationship = "Relationship status", walkup = "Open to walk-ups",
+  age = "Age", eyes = "Eye colour", height = "Height", build = "Body shape",
 }
 TRP.LABELS.namecolour, TRP.LABELS.music = "Name colour", "Profile music"   -- 0.23.0
 for _, st in ipairs(ns.Compose.STATS) do TRP.LABELS["stat_" .. st.key] = "Stats: " .. st.label:lower() end
 
 -- The order fields are written in, so new entries land in Total RP 3 the same way every time
 -- (nickname and motto before the statistics, the statistics in their own order).
-TRP.ORDER = { "currently", "title", "fulltitle", "nickname", "motto", "icon", "residence", "birthplace", "relationship",
+-- A list of fields, said the way a person would: in profile order, with the glances and the
+-- statistics each gathered into one ("Currently, About: History, the mood and lately glances
+-- and two statistics (deaths and wealth)"). Past four statistics, only how many.
+function TRP.Describe(keys)
+  local set = {}
+  for _, k in ipairs(keys or {}) do set[k] = true end
+  local out, glances, stats = {}, {}, {}
+  local function take(k)
+    if not set[k] then return end
+    set[k] = nil
+    local g, st = k:match("^glance_(.+)$"), k:match("^stat_(.+)$")
+    if g then glances[#glances + 1] = g
+    elseif st then stats[#stats + 1] = ((TRP.LABELS[k] or st):gsub("^Stats: ", ""))
+    else out[#out + 1] = TRP.LABELS[k] or k end
+  end
+  for _, k in ipairs(TRP.ORDER or {}) do take(k) end
+  local rest = {}
+  for k in pairs(set) do rest[#rest + 1] = k end
+  table.sort(rest)
+  for _, k in ipairs(rest) do take(k) end
+  if #glances > 0 then
+    out[#out + 1] = #glances == 1 and ("the " .. glances[1] .. " glance")
+      or #glances == 5 and "all five glances" or ("the " .. ns.U.Join(glances) .. " glances")
+  end
+  if #stats > 0 then
+    out[#out + 1] = #stats == 1 and ("the " .. stats[1] .. " statistic")
+      or #stats > 4 and (ns.U.Number(#stats) .. " statistics")
+      or (ns.U.Number(#stats) .. " statistics (" .. ns.U.Join(stats) .. ")")
+  end
+  return ns.U.Join(out)
+end
+
+TRP.ORDER = { "currently", "title", "fulltitle", "nickname", "motto", "icon", "residence", "birthplace", "age", "eyes",
+  "height", "build", "relationship",
   "traits", "bearing", "history", "physical", "ooc", "walkup",
   "glance_mood", "glance_lately", "glance_company", "glance_ambition", "glance_marks" }
 for _, st in ipairs(ns.Compose.STATS) do TRP.ORDER[#TRP.ORDER + 1] = "stat_" .. st.key end
@@ -481,6 +532,17 @@ function TRP.Status(key, id)
   if released(id)[key] then return "yours" end
   if owned(id)[key] then return "auto" end
   return "waiting"
+end
+
+-- Whether a field is empty on the profile Auto TRP writes to: no text, or a glance hidden.
+-- A pause out of character still fills these, so it never leaves a slot blank. One that's
+-- yours (you cleared or hid what Auto TRP wrote) isn't Auto TRP's to fill.
+function TRP.Blank(key)
+  local def = TRP.FIELDS[key]
+  local profile, id = TRP.Managed()
+  if not def or not profile or released(id)[key] then return false end
+  local have = def.read(profile)
+  return have == "" or have:find("^off:") ~= nil
 end
 
 ---------------------------------------------------------------------------
@@ -704,10 +766,7 @@ function TRP.Apply(values, only)
   end
   if next(dirty) then fire(id, dirty) end
   if #left > 0 and not ns.db.quiet then
-    local names = {}
-    for i, key in ipairs(left) do names[i] = TRP.LABELS[key] or key end
-    table.sort(names)
-    ns.Print("Leaving your own words alone in: " .. table.concat(names, ", ")
+    ns.Print("Leaving your own words alone in " .. TRP.Describe(left)
       .. ". |cffffd100/atrp claim <field>|r (or |cffffd100/atrp claim all|r) hands them to Auto TRP.")
   end
   return changed, nil, diff

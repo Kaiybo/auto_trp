@@ -335,7 +335,8 @@ function R.Stats(c, out)
   end
   if bp then
     local p = dv.places[bp]
-    local judgeOf = p.entry and (p.entry.wings and nil or #p.entry.bosses)
+    -- A place in wings has no single list of masters to judge a run against.
+    local judgeOf = p.entry and not p.entry.wings and p.entry.bosses and #p.entry.bosses or nil
     local all = (p.clears or 0) > 0 and judgeOf and p.best >= judgeOf
     out.deepest = U.Cap(p.name) .. ", " .. (all and ("all " .. figure(p.best) .. " masters") or (figure(p.best) .. " " .. U.Plural(p.best, "master")))
       .. ((p.clears or 0) > 0 and not all and ", cleared" or "")

@@ -539,7 +539,7 @@ function Compose.LatelyGlance()
   if death and within(death.t, 2 * 86400) then
     local killer = death.killer and (death.common and article(death.killer) or death.killer)
     local tx = "Was badly hurt" .. (killer and (" by " .. killer) or "") .. (death.zone and (" in " .. U.Mid(death.zone)) or "")
-      .. (within(death.t, 3 * 3600) and ", within the last few hours" or within(death.t, 86400) and ", earlier today" or ", a day or two ago")
+      .. (within(death.t, 3 * 3600) and ", within the last few hours" or within(death.t, 86400) and ", earlier today" or U.Pron(", a day or two ago, but is back on {their} feet now"))
     add(death.t, 3, { TI = "Hurt", TX = tx .. ".", IC = "Spell_Holy_Resurrection" })
   end
   local boss = Compose.Bosses(c)[1]
@@ -991,7 +991,7 @@ function Compose.AmbitionGlance()
     else
       text = goalLine(a.kind == "nextrank" and W.SAY.nextrank or W.GOALS[a.kind], goalVars(a.vars, function(q) return "\"" .. q .. "\"" end), a.kind .. ":" .. tostring(a.key))
     end
-    if text then return { TI = g[1], IC = a.icon or g[2], TX = text } end
+    if text then return { TI = g[1], IC = a.icon or g[2], TX = text, own = a.kind == "goal" or nil } end
   end
   local list = W.AMBITIONS[world.class or ""] or W.AMBITIONS.default
   return { TI = "Ambition", IC = "INV_Misc_Book_11", TX = U.Pron(U.Pick(list, seed("ambition"))) }
@@ -1339,6 +1339,15 @@ local function folded(lists, most)
   return out
 end
 
+-- A small heading over a paragraph ("{h3}Deeds{/h3}"). Total RP 3 renders the tags; with
+-- the "richText" setting off they're left out.
+local function headed(title, para)
+  if not para then return nil end
+  if ns.db and ns.db.richText == false then return para end
+  return "{h3}" .. title .. "{/h3}\n" .. para
+end
+Compose.Headed = headed
+
 local function pages(paras)
   local out = {}
   for i = 1, table.maxn(paras) do if paras[i] then out[#out + 1] = paras[i] end end
@@ -1406,6 +1415,25 @@ function Compose.TopSpells(k)
   table.sort(list, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.name < b.name end)
   for i = #list, (k or #list) + 1, -1 do list[i] = nil end
   return list
+end
+
+-- The talent tree their casting leans on, for clients that won't say how talents are spent:
+-- { index, name, n, share } once 40 casts of one tree's own spells make up most of them.
+Compose.HABIT_MIN, Compose.HABIT_SHARE = 40, 0.55
+function Compose.HabitSpec()
+  local class = ns.cache.world and ns.cache.world.class or ""
+  local trees, names = W.SPEC_SPELLS[class], W.SPEC_TREES[class]
+  local casts = ns.char and ns.char.casts and ns.char.casts.n
+  if not trees or not names or type(casts) ~= "table" then return nil end
+  local sums, total, best = {}, 0, nil
+  for i, spells in ipairs(trees) do
+    local n = 0
+    for _, s in ipairs(spells) do n = n + (tonumber(casts[s]) or 0) end
+    sums[i], total = n, total + n
+    if n > 0 and (not best or n > sums[best]) then best = i end
+  end
+  if not best or sums[best] < Compose.HABIT_MIN or sums[best] / total < Compose.HABIT_SHARE then return nil end
+  return { index = best, name = names[best], n = sums[best], share = sums[best] / total }
 end
 
 -- The most cast spell, said plainly, once it has been cast often enough to mean something.
@@ -1617,7 +1645,18 @@ function Compose.Bearing()
 
   -- Beliefs, and where they have shifted
   local views = {}
-  local ops = opinions(rpgd, 3)
+  -- A belief the paragraph before has already touched on ("Speaks of the Light...", then
+  -- "keeps faith in the Light") is left out rather than read twice.
+  local said = table.concat(first, " "):lower()
+  local ops, topics = {}, {}
+  for _, op in ipairs(opinions(rpgd, 4)) do
+    local topic = op:match("(the %u[%w']+)$") or op:match("(%u[%w']+)$")
+    if #ops < 3 and not (topic and said:find(topic:lower(), 1, true)) then
+      ops[#ops + 1] = op
+      local word = topic and topic:match("(%a+)$")
+      if word and #word >= 4 then topics[#topics + 1] = "%f[%a]" .. word:lower() .. "%f[%A]" end
+    end
+  end
   if #ops > 0 then
     -- After a paragraph that opened on the name, the views open on the pronoun, the verbs
     -- agreeing with it ("He keeps faith in the Light", "They keep faith...").
@@ -1660,8 +1699,20 @@ function Compose.Bearing()
   if said < 5 then
     local used = {}
     for _, l in ipairs(first) do used[opener(l)] = true end
-    first[#first + 1] = freshLine(pairPool or classPool, seed("rctemper"), used)
-    if said < 3 then first[#first + 1] = freshLine(racePool, seed("racetemper"), used) end
+    -- Not a line on something the beliefs already name ("Speaks of the Light...", when
+    -- they keep faith in the Light).
+    local function apart(pool)
+      if type(pool) ~= "table" then return pool end
+      local out = {}
+      for _, l in ipairs(pool) do
+        local lower, clash = l:lower(), false
+        for _, t in ipairs(topics) do if lower:find(t) then clash = true end end
+        if not clash then out[#out + 1] = l end
+      end
+      return #out > 0 and out or nil
+    end
+    first[#first + 1] = freshLine(apart(pairPool or classPool), seed("rctemper"), used)
+    if said < 3 then first[#first + 1] = freshLine(apart(racePool), seed("racetemper"), used) end
   end
   local hooks = Compose.Hooks()
   local stories = #hooks > 0 and paragraph({ say("stories", { list = U.Join(hooks) }) }) or nil
@@ -1841,7 +1892,8 @@ local function joinRun(list)
   local n = #list
   if n < 2 then return U.Join(list) end
   for _, x in ipairs(list) do
-    if x:find(" and ", 1, true) then return table.concat(list, ", ", 1, n - 1) .. ", and " .. list[n] end
+    -- A part that already has its own "and" or comma takes a comma before the last "and".
+    if x:find(" and ", 1, true) or x:find(",", 1, true) then return table.concat(list, ", ", 1, n - 1) .. ", and " .. list[n] end
   end
   return U.Join(list)
 end
@@ -3160,24 +3212,47 @@ function Compose.History()
   end
   local paras = {}
   local function put(list) for _, l in ipairs(list) do paras[#paras + 1] = l end end
+  -- Each part of the life under a small heading, so a reader can find the part they want.
+  -- A part with nothing in it has no heading.
+  local function part(title, fill)
+    local from = table.maxn(paras) + 1
+    fill()
+    for i = from, table.maxn(paras) do
+      if paras[i] then paras[i] = headed(title, paras[i]); break end
+    end
+  end
   if roadStory then
-    put(folded({ roots }, 6)); paras[#paras + 1] = roadStory; put(folded({ record }, 6))
+    part("Beginnings", function() put(folded({ roots }, 6)) end)
+    part("The Road So Far", function() paras[#paras + 1] = roadStory end)
+    part("Deeds", function()
+      put(folded({ record }, 6))
+      paras[#paras + 1] = count(annals) > 0 and paragraph(annals) or nil
+    end)
   else
-    put(folded({ roots, record }, 6))
+    -- Where it began and the record as one run of paragraphs (a lone line joins the one
+    -- before); the record's first paragraph, when it has its own, heads the deeds.
+    local run = folded({ roots, record }, 6)
+    local own = count(roots) > 0 and #run > 1
+    part("Beginnings", function() put(own and { run[1] } or run) end)
+    part("Deeds", function()
+      if own then for i = 2, #run do paras[#paras + 1] = run[i] end end
+      -- The older moments, month by month, in a paragraph of their own between the record and the news.
+      paras[#paras + 1] = count(annals) > 0 and paragraph(annals) or nil
+    end)
   end
-  -- The older moments, month by month, in a paragraph of their own between the record and the news.
-  paras[#paras + 1] = count(annals) > 0 and paragraph(annals) or nil
   -- A lone line from the runs (one place left unfinished) joins the news.
-  put(folded({ lately, tales or {} }, 6))
-  put(folded({ people, standing }, 6))
+  part("Lately", function() put(folded({ lately, tales or {} }, 6)) end)
+  part("Friends and Foes", function() put(folded({ people, standing }, 6)) end)
   -- What drives them closes it, after how things stand, in one paragraph when that is short.
-  local nowPara = paragraph(nowLines)
-  if nowPara and drives and count(nowLines) <= 2 then
-    paras[#paras + 1] = nowPara .. " " .. drives
-  else
-    paras[#paras + 1] = nowPara
-    paras[#paras + 1] = drives
-  end
+  part("These Days", function()
+    local nowPara = paragraph(nowLines)
+    if nowPara and drives and count(nowLines) <= 2 then
+      paras[#paras + 1] = nowPara .. " " .. drives
+    else
+      paras[#paras + 1] = nowPara
+      paras[#paras + 1] = drives
+    end
+  end)
   return pages(paras)
 end
 
@@ -3510,7 +3585,21 @@ function Compose.Physical()
   local build = physique(c, stance)
   body[#body + 1] = article(seasoned(world.level, "seasoned")) .. " " .. noun .. (build and (", " .. build) or "")
   body[#body + 1] = stance
-  body[#body + 1] = fillPick(W.RACE_BEARING[world.race or ""], nil, "bearing")
+  -- The race's bearing, unless it leans on the stance's word ("patient stillness" and "the
+  -- patience of a people"): then its other line, or none.
+  local function stems(text)
+    local out = {}
+    for w in (text or ""):lower():gmatch("%a+") do if #w >= 5 then out[w:sub(1, 6)] = true end end
+    return out
+  end
+  local near = stems(stance)
+  local bearings = {}
+  for _, l in ipairs(W.RACE_BEARING[world.race or ""] or {}) do
+    local clash = false
+    for st in pairs(stems(l)) do if near[st] then clash = true; break end end
+    if not clash then bearings[#bearings + 1] = l end
+  end
+  body[#body + 1] = fillPick(bearings, nil, "bearing")
   local Kin = ns.Sources.Kin
   body[#body + 1] = Kin and Kin.Voice(c) or nil   -- the tongue they speak aloud, when it means something
   -- How they carry themselves in a fight (Sources/Style.lua).
@@ -3661,6 +3750,8 @@ function Compose.Record(stats, on)
     if not st or st.info or st.retired or (on and not on(key)) then return nil end
     v = type(v) == "string" and U.Plain(v) or nil
     if not v or v == "None yet" then return nil end
+    -- Best standing, when the Standing line already says it word for word, isn't told twice.
+    if key == "standing" and type(stats.renown) == "string" and stats.renown:find(v, 1, true) then return nil end
     return st, v
   end
   local function line(st, v)
@@ -3760,7 +3851,8 @@ function Compose.Stats()
   if top and top.word then out.standing = top.word .. " with " .. W.FactionName(top.name) end
   local books = #Compose.Books()
   if books > 0 then out.books = figure(books) end
-  out.renown = ns.Sources.Renown and ns.Sources.Renown.Stat(world, c.renown) or nil
+  local named
+  if ns.Sources.Renown then out.renown, named = ns.Sources.Renown.Stat(world, c.renown) end
   -- Auto TRP's own record of life on the road.
   local life = c.life
   if life then
@@ -3927,9 +4019,11 @@ function Compose.FullTitle()
 end
 
 -- Total RP 3's relationship status, from a partner in Social Diary (3 married, 2 taken).
+-- Total RP 3's status: 3 married, 2 taken (a partner named in Social Diary), else 1 single,
+-- so the field is never left unset.
 function Compose.RelationshipStatus()
   local sd = ns.cache.sd
-  return sd and sd.partner and sd.partner.status or nil
+  return sd and sd.partner and sd.partner.status or 1
 end
 
 -- Open to walk-ups when the mood is open; closed when it isn't; otherwise no change.
@@ -3958,6 +4052,57 @@ end
 
 function Compose.Birthplace()
   return W.RACE_HOME[ns.cache.world.race or ""]
+end
+
+-- Age, eyes, height and body shape (W.BODY): what Total RP 3 asks for and the game doesn't
+-- keep, by race, body type and years on the road, so no characteristic is left blank.
+local function body() return W.BODY[ns.cache.world.race or ""] or W.BODY.Human end
+
+function Compose.Age()
+  local list = body().age
+  local i = ({ green = 1, seasoned = 2, veteran = 3 })[stage(ns.cache.world.level)] or 2
+  return list and list[i] and U.Cap(U.Pron(list[i])) or nil
+end
+
+-- { name = "Glowing silver", hex = "c9d6e8" }: Total RP 3 shows the name in that colour.
+function Compose.Eyes()
+  local world = ns.cache.world
+  local e = W.BODY_CLASS_EYES[world.class or ""]
+  if not e then
+    local list = body().eyes
+    e = list and #list > 0 and list[U.Hash(seed("eyes")) % #list + 1] or nil
+  end
+  return e and { name = e[1], hex = e[2] } or nil
+end
+
+function Compose.Height()
+  local h = body().height
+  if not h then return nil end
+  local sex = ns.cache.world.sex
+  return sex == 3 and h[2] or sex == 2 and h[1] or h[U.Hash(seed("height")) % 2 + 1]
+end
+
+-- "Tall and lithe, with an easy, unhurried carriage": the race's frame, then the build their
+-- strongest attribute gives them (as About: Physical), unless the two say the same thing.
+function Compose.Build()
+  local b = body()
+  local frame = b.frame
+  if not frame then return nil end
+  local stats = ns.cache.world.stats
+  if type(stats) ~= "table" or next(stats) == nil then
+    local ch = ns.cache.chronicle
+    stats = (ch and ch.appearance and ch.appearance.stats) or {}
+  end
+  local best, bestV
+  for name, v in pairs(stats) do
+    if type(v) == "number" and W.BODY_SHAPE[name] and (not bestV or v > bestV or (v == bestV and name < best)) then best, bestV = name, v end
+  end
+  local shape = best and U.Pron(W.BODY_SHAPE[best])
+  if shape then
+    local fw = keyWords(frame)
+    for w in pairs(keyWords(shape)) do if fw[w] then shape = nil; break end end
+  end
+  return frame .. (shape and (", " .. shape) or "")
 end
 
 -- What the character has earned a name for. Four kinds, highest first: a story finished in
@@ -4099,10 +4244,10 @@ function Compose.Nickname()
   return W.RACE_NICK[ns.cache.world.race or ""]
 end
 
--- The profile icon: the earned nickname's, else the class crest.
 -- The profile icon says who the character is, not what they did: their speciality (the icon
--- of their main talent tree, once it has W.SPEC_ICON_POINTS), else their race and sex, else
--- their class crest.
+-- of their main talent tree, once it has W.SPEC_ICON_POINTS; where the client won't say how
+-- talents are spent, the tree their casting leans on), else their race and sex, else their
+-- class crest.
 function Compose.Icon()
   local world = ns.cache.world or {}
   local class = world.class or ""
@@ -4110,6 +4255,10 @@ function Compose.Icon()
   local byTree = W.SPEC_ICON[class]
   if spec and byTree and spec.index and byTree[spec.index] and (spec.points or 0) >= W.SPEC_ICON_POINTS then
     return byTree[spec.index]
+  end
+  if not spec and byTree then
+    local habit = Compose.HabitSpec()
+    if habit and habit.index and byTree[habit.index] then return byTree[habit.index] end
   end
   local race = W.RACE_ICON[world.race or ""]
   local sex = world.sex == 2 and "Male" or world.sex == 3 and "Female" or nil
@@ -4181,8 +4330,160 @@ end
 -- mood: already worked out by the caller. only: the fields wanted (the story fields are
 -- skipped when none of them is).
 local STORY = { "traits", "bearing", "history", "physical", "title", "fulltitle", "residence", "birthplace",
-  "motto", "nickname", "icon", "relationship", "ooc", "glance_ambition" }
+  "motto", "nickname", "icon", "relationship", "ooc", "glance_ambition", "age", "eyes", "height", "build" }
 for _, st in ipairs(Compose.STATS) do STORY[#STORY + 1] = "stat_" .. st.key end
+---------------------------------------------------------------------------
+-- Glances with a subject. A glance line is written the short way ("Smiles easily", "Jaw
+-- clenched, hand on their Mace"); each sentence gets a subject by the shape of its first word
+-- (W.GLANCE_WORDS): the name for the first sentence, the pronoun after it.
+---------------------------------------------------------------------------
+local GW = W.GLANCE_WORDS
+
+-- "smiles" -> "smile", "watches" -> "watch", "carries" -> "carry", "is" -> "are": the verb
+-- after "they".
+local PLURAL_VERB = { is = "are", ["isn't"] = "aren't", has = "have", ["hasn't"] = "haven't", was = "were",
+  ["wasn't"] = "weren't", does = "do", ["doesn't"] = "don't", goes = "go" }
+local function plural(verb)
+  local lw = verb:lower()
+  if PLURAL_VERB[lw] then return PLURAL_VERB[lw] end
+  if not lw:find("s$") or lw:find("ss$") then return verb end
+  if lw:find("[^aeiou]ies$") then return verb:sub(1, -4) .. "y" end
+  if lw:find("[cs]hes$") or lw:find("[sxz]es$") or lw:find("oes$") then return verb:sub(1, -3) end
+  return verb:sub(1, -2)
+end
+
+local function word(s) return s and s:match("^[\"']?([%a'%-]+)") end
+
+-- What a sentence opens with: "subject", "verb", "adjective", "noun", "body" or nil (unknown).
+-- Also returns how many words the opening takes before the body part, for "body".
+function Compose.GlanceShape(sentence, world)
+  local w1 = word(sentence)
+  if not w1 then return "subject" end
+  local rest = sentence:sub(#w1 + 1):gsub("^[,;:]?%s*", "")
+  local w2 = word(rest)
+  local l1, l2 = w1:lower(), w2 and w2:lower()
+  if sentence:find("^[\"'{%d]") or not w1:find("^%u") then return "subject" end
+  -- A name from the game opens it ("Fang is quiet today", "Cold Steel Blade hangs at his side"):
+  -- the pet, a piece of gear, or two capitalised words.
+  if world and world.pet and w1 == world.pet:match("^(%S+)") then return "subject" end
+  for _, item in pairs(world and world.gear and world.gear.names or {}) do
+    if type(item) == "string" and sentence:sub(1, #item) == item then return "subject" end
+  end
+  if w2 and w2:find("^%u") and not GW.body[l1] then return "subject" end
+  if l1 == "a" and (l2 == "little" or l2 == "bit") then return "adjective" end
+  if GW.subject[l1] then return "subject" end
+  if GW.body[l1] then return "body", 1 end
+  if GW.bodyword[l1] and l2 and GW.body[l2] then return "body", 2 end
+  if GW.verb[l1] then return "verb" end
+  if GW.adverb[l1] then
+    if l2 and GW.verb[l2] then return "verb" end
+    return "adjective"
+  end
+  if GW.either[l1] then
+    if not l2 or GW.link[l2] or sentence:find("^%a+[,%.]") then return "adjective" end
+    return "noun"
+  end
+  if GW.noun[l1] then
+    -- "An enchanter has worked on it" is a sentence of its own; "A faraway look in their
+    -- eyes" and "An easy smile that comes out often" are things they have.
+    if l2 and GW.role[l2] then return "adjective" end   -- "A newcomer to Duskwood": is
+    local clause = (sentence:match("^([^,;:]*)") or sentence):lower()
+    local words = {}
+    for w in clause:gmatch("[%a']+") do words[#words + 1] = w end
+    for i = 3, #words do
+      local w = words[i]
+      if w == "that" or w == "that's" or w == "who" or w == "which" then break end
+      -- "A muscle jumps in their jaw": a verb of its own, so a sentence of its own.
+      if GW.verb[w] or (w:find("[^s]s$") and #w > 3 and words[i + 1] and GW.link[words[i + 1]]) then return "subject" end
+    end
+    return "noun"
+  end
+  if GW.adjective[l1] then return "adjective" end
+  return nil
+end
+
+-- The opening word is a common one (a verb, "a", a body part...), so it goes lower-case.
+local function lowerOpening(s)
+  return (s:gsub("^([\"']?)(%u)", function(q, a) return q .. a:lower() end))
+end
+
+-- One sentence with its subject: who is the name (first sentence) or nil (the pronoun).
+local function withSubject(sentence, name, world)
+  local shape, n = Compose.GlanceShape(sentence, world)
+  if not shape or shape == "subject" then return sentence end
+  local p = U.Pronouns()
+  local they = p.sub == "they"
+  local subj = name or p.sub
+  local body = lowerOpening(sentence)
+  if shape == "verb" then
+    if not name and they then
+      -- "They smile easily", "They just saw...": the verb after any adverb, made plural.
+      local adv, verb, tail = body:match("^(%a+ )(%a[%a']*)(.*)$")
+      if adv and GW.adverb[adv:sub(1, -2)] then
+        body = adv .. plural(verb) .. tail
+      else
+        local v, t = body:match("^(%a[%a']*)(.*)$")
+        if v then body = plural(v) .. t end
+      end
+    end
+    return subj .. " " .. body
+  end
+  if shape == "adjective" then return subj .. " " .. ((name or not they) and "is" or "are") .. " " .. body end
+  if shape == "noun" then return subj .. " " .. ((name or not they) and "has" or "have") .. " " .. body end
+  -- A body part: "Aldric's jaw is clenched, ...", "their eyes are on the horizon".
+  local words = {}
+  for w in body:gmatch("%S+") do words[#words + 1] = w end
+  local part = (words[n] or ""):gsub("[,%.;:]$", "")
+  local after = words[n + 1] and words[n + 1]:gsub("[,%.;:]$", ""):lower()
+  local whose = name and (name .. "'s") or p.pos
+  local head = table.concat(words, " ", 1, n)
+  local tail = table.concat(words, " ", n + 1)
+  if after and GW.bodyverb[after] then return whose .. " " .. head .. " " .. tail end
+  if after == "that" or after == "which" then
+    -- "Eyes that laugh a moment before the mouth does": something they have.
+    return subj .. " " .. ((name or not they) and "has" or "have") .. " " .. body
+  end
+  local be = (part:find("s$") or part == "feet" or part == "teeth") and "are" or "is"
+  if head:find("[,;:]$") then
+    -- "Arms, ..." reads "Their arms are ..."
+    head = head:gsub("[,;:]$", "")
+  end
+  return whose .. " " .. head .. " " .. be .. (tail ~= "" and (" " .. tail) or "")
+end
+
+-- Every sentence of a glance with a subject: "Smiles easily and lets the world go by." ->
+-- "Aldric smiles easily and lets the world go by."
+function Compose.Subject(text, name, world)
+  if type(text) ~= "string" or text == "" then return text end
+  local out, first = {}, true
+  -- Split at a sentence's end outside quotes: ". " or '." ' followed by a capital or a quote.
+  local inQuote, start = false, 1
+  local pieces = {}
+  local k = 1
+  while k <= #text do
+    local ch = text:sub(k, k)
+    if ch == '"' then inQuote = not inQuote end
+    if not inQuote and ch:find("[%.!%?]") then
+      local j = k + 1
+      if text:sub(j, j) == '"' then j = j + 1 end
+      if text:sub(j, j) == " " and text:sub(j + 1, j + 1):find("[%u\"]") then
+        pieces[#pieces + 1] = text:sub(start, j - 1)
+        start = j + 1
+        k = j
+      end
+    end
+    k = k + 1
+  end
+  pieces[#pieces + 1] = text:sub(start)
+  for _, piece in ipairs(pieces) do
+    if piece ~= "" then
+      out[#out + 1] = U.Cap(withSubject(piece, first and name or nil, world))
+      first = false
+    end
+  end
+  return table.concat(out, " ")
+end
+
 -- The five glances side by side: where two say the same thing, the one with other ways to
 -- say it gives way. Lately and the mood's own title stand; Marks takes its next mark; the
 -- mood's line takes another of the mood's lines.
@@ -4207,6 +4508,12 @@ function Compose.Glances(mood, withAmbition)
       local t = list[(start + n) % #list + 1]
       if not Compose.SharesIdea(t, others, world) then gl.mood = { TI = gl.mood.TI, TX = U.Cap(t), IC = gl.mood.IC }; break end
     end
+  end
+  -- Each glance with a subject ("Aldric smiles easily..."), except a goal in the player's own words.
+  local name = firstName()
+  for _, k in ipairs({ "mood", "lately", "company", "ambition", "marks" }) do
+    local g = gl[k]
+    if g and g.TX and not g.own then g.TX = Compose.Subject(g.TX, name, world) end
   end
   return gl
 end
@@ -4237,6 +4544,7 @@ function Compose.Sheet(fresh, mood, only)
     walkup = Compose.Walkup(mood),
     ooc = Compose.OOCNote(),
     birthplace = Compose.Birthplace(),
+    age = Compose.Age(), eyes = Compose.Eyes(), height = Compose.Height(), build = Compose.Build(),
     motto = Compose.Motto(),
     nickname = Compose.Nickname(),
     icon = Compose.Icon(),

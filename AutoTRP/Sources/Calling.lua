@@ -229,6 +229,8 @@ function C.OnCast(spellID)
     bumpIn(d.dests, a.portal or a.teleport, 1, C.CAP_KINDS)
     if a.portal then note("portal", { what = a.portal, others = others }) end
   elseif a.k then
+    -- A Reincarnation already counted from the ankh gone (PLAYER_ALIVE can come first).
+    if a.k == "reincarnation" and lastReincarnation and U.Now() - lastReincarnation < 60 then return end
     bump(a.k)
     if a.run then run(a.run) end
     if a.k == "pickpocket" then pocketAt = U.Now()
