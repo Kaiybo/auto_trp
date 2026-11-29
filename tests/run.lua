@@ -182,6 +182,28 @@ local function event(name, ...)
     if f.events[name] and f.scripts.OnEvent and (not rawget(f, "unit") or rawget(f, "unit") == (...)) then f.scripts.OnEvent(f, name, ...) end
   end
 end
+-- Every line a glance can draw on is gathered as the tests run (the whole list each pick is
+-- made from, not only the line picked), for the check near the end that each one gets a subject.
+local glanceLines, glanceDepth = {}, 0
+do
+  local origPick = ns.U.Pick
+  ns.U.Pick = function(list, seed)
+    if glanceDepth > 0 and type(list) == "table" then
+      for _, l in ipairs(list) do if type(l) == "string" then glanceLines[l] = true end end
+    end
+    return origPick(list, seed)
+  end
+  for _, fn in ipairs({ "Glances", "MoodGlance", "LatelyGlance", "CompanyGlance", "AmbitionGlance", "MarksGlance" }) do
+    local orig = ns.Compose[fn]
+    ns.Compose[fn] = function(...)
+      glanceDepth = glanceDepth + 1
+      local r = { pcall(orig, ...) }
+      glanceDepth = glanceDepth - 1
+      if not r[1] then error(r[2], 0) end
+      return unpack(r, 2)
+    end
+  end
+end
 event("ADDON_LOADED", "AutoTRP")
 event("PLAYER_LOGIN")
 
@@ -7372,6 +7394,77 @@ do
   ns.On("AUTOTRP_TEST_EVENT", function(_, a, b, c) got = { a, b, c } end)
   event("AUTOTRP_TEST_EVENT", 1, nil, "x")
   check(got and got[1] == 1 and got[2] == nil and got[3] == "x", "event arguments reach handlers, nils and all")
+end
+
+-- Every glance reads with a subject: each line a glance can draw on (gathered as the tests
+-- ran, plus every mood's lines for every race and class) opens in a way Compose.Subject knows,
+-- and comes out as a sentence with a subject for they, she and he.
+do
+  local C, U, W = ns.Compose, ns.U, ns.Words
+  local world = { race = "Human", class = "PRIEST", pet = "Fang", money = 100, gear = { offType = "Shields",
+    names = { [1] = "Cap", [3] = "Mantle", [5] = "Vest", [15] = "Cape", [16] = "Mace", [17] = "Buckler", [18] = "Bow" } } }
+  for key in pairs(W.MOODS) do
+    for _, r in ipairs({ "Human", "Dwarf", "Gnome", "NightElf", "Orc", "Troll", "Tauren", "Scourge" }) do
+      for _, cl in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do
+        world.race, world.class = r, cl
+        for _, t in ipairs(ns.Mood.Tells(key, world) or {}) do glanceLines[t] = true end
+      end
+    end
+  end
+  for key in pairs(W.CALM) do
+    for _, t in ipairs(ns.Mood.Tells("calm:" .. key, world) or {}) do glanceLines[t] = true end
+  end
+  local unknown, bad, n, shapes = {}, {}, 0, {}
+  local oldPron = ns.TRP.CustomPronouns
+  for line in pairs(glanceLines) do
+    -- Lines that start lower-case are pieces joined into a sentence, not openings.
+    local filled = U.Pron((line:gsub("{(%a+)}", function(k)
+      if k == "they" or k == "them" or k == "their" or k == "themselves" or k == "they've" or k == "they're"
+        or k == "s" or k == "es" or k == "ies" or k == "are" or k == "have" then return nil end
+      return "Thing"
+    end)))
+    -- A line opening with a tag opens with a name from the game: its own subject.
+    if filled:find("^%u") and not line:find("^{") then
+      n = n + 1
+      local shape = C.GlanceShape(filled, world)
+      local w = filled:match("^([%a'%-]+)")
+      if not shape then unknown[#unknown + 1] = filled
+      elseif os.getenv("GLANCES") then
+        ns.TRP.CustomPronouns = function() return os.getenv("GLANCES") end
+        shapes[#shapes + 1] = shape .. "\t" .. C.Subject(filled, "Aldric", world)
+      end
+      for _, pron in ipairs({ "they/them", "she/her", "he/him" }) do
+        ns.TRP.CustomPronouns = function() return pron end
+        local out = C.Subject(filled .. (filled:find("[%.!%?]\"?$") and "" or ".") .. " Smiles.", "Aldric", world)
+        local first, second = out:match("^(.-[%.!%?]\"?) (.*)$")
+        first = first or out
+        local function problem(why) bad[#bad + 1] = pron .. " " .. why .. ": " .. out end
+        if out:find("  ") or out:find(" ,") then problem("spacing") end
+        if shape and shape ~= "subject" and not first:find("^Aldric") then problem("no name first") end
+        if not (out:find("They smile%.$") or out:find("She smiles%.$") or out:find("He smiles%.$")) then
+          problem("the pronoun's verb")
+        end
+      end
+    end
+  end
+  ns.TRP.CustomPronouns = oldPron
+  table.sort(unknown); table.sort(shapes)
+  if os.getenv("GLANCES") then print("\n" .. table.concat(shapes, "\n")) end
+  check(n > 500 and #unknown == 0, "every glance line opens in a way that takes a subject (" .. n .. " lines): "
+    .. table.concat(unknown, " | "))
+  check(#bad == 0, "and reads with one, for they, she and he: " .. table.concat(bad, " | ", 1, math.min(#bad, 20)))
+  -- The written glances say who
+  local gl = C.Glances(ns.Mood.Current(ns.cache.world), true)
+  for _, k in ipairs({ "mood", "lately", "company", "marks" }) do
+    local tx = gl[k] and gl[k].TX or ""
+    check(C.GlanceShape(tx, ns.cache.world) == "subject" or tx:find("^%u%l+ ") , k .. " glance has a subject: " .. tx)
+  end
+  check(C.Subject("Jaw clenched, hand on his Mace.", "Aldric") == "Aldric's jaw is clenched, hand on his Mace.", "a body part takes the name's")
+  check(C.Subject("A booming laugh.", "Aldric") == "Aldric has a booming laugh.", "a thing they have takes has: " .. C.Subject("A booming laugh.", "Aldric"))
+  check(C.Subject("Just back from the Deadmines.", "Aldric") == "Aldric is just back from the Deadmines.", "an adverb before a description takes is")
+  ns.TRP.CustomPronouns = function() return "they/them" end
+  check(C.Subject("Nostrils flared. Doesn't like the smell of this place.", "Aldric") == "Aldric's nostrils are flared. They don't like the smell of this place.", "the next sentence takes the pronoun, its verb agreeing")
+  ns.TRP.CustomPronouns = oldPron
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))

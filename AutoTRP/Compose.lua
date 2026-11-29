@@ -991,7 +991,7 @@ function Compose.AmbitionGlance()
     else
       text = goalLine(a.kind == "nextrank" and W.SAY.nextrank or W.GOALS[a.kind], goalVars(a.vars, function(q) return "\"" .. q .. "\"" end), a.kind .. ":" .. tostring(a.key))
     end
-    if text then return { TI = g[1], IC = a.icon or g[2], TX = text } end
+    if text then return { TI = g[1], IC = a.icon or g[2], TX = text, own = a.kind == "goal" or nil } end
   end
   local list = W.AMBITIONS[world.class or ""] or W.AMBITIONS.default
   return { TI = "Ambition", IC = "INV_Misc_Book_11", TX = U.Pron(U.Pick(list, seed("ambition"))) }
@@ -4174,6 +4174,158 @@ end
 local STORY = { "traits", "bearing", "history", "physical", "title", "fulltitle", "residence", "birthplace",
   "motto", "nickname", "icon", "relationship", "ooc", "glance_ambition" }
 for _, st in ipairs(Compose.STATS) do STORY[#STORY + 1] = "stat_" .. st.key end
+---------------------------------------------------------------------------
+-- Glances with a subject. A glance line is written the short way ("Smiles easily", "Jaw
+-- clenched, hand on their Mace"); each sentence gets a subject by the shape of its first word
+-- (W.GLANCE_WORDS): the name for the first sentence, the pronoun after it.
+---------------------------------------------------------------------------
+local GW = W.GLANCE_WORDS
+
+-- "smiles" -> "smile", "watches" -> "watch", "carries" -> "carry", "is" -> "are": the verb
+-- after "they".
+local PLURAL_VERB = { is = "are", ["isn't"] = "aren't", has = "have", ["hasn't"] = "haven't", was = "were",
+  ["wasn't"] = "weren't", does = "do", ["doesn't"] = "don't", goes = "go" }
+local function plural(verb)
+  local lw = verb:lower()
+  if PLURAL_VERB[lw] then return PLURAL_VERB[lw] end
+  if not lw:find("s$") or lw:find("ss$") then return verb end
+  if lw:find("[^aeiou]ies$") then return verb:sub(1, -4) .. "y" end
+  if lw:find("[cs]hes$") or lw:find("[sxz]es$") or lw:find("oes$") then return verb:sub(1, -3) end
+  return verb:sub(1, -2)
+end
+
+local function word(s) return s and s:match("^[\"']?([%a'%-]+)") end
+
+-- What a sentence opens with: "subject", "verb", "adjective", "noun", "body" or nil (unknown).
+-- Also returns how many words the opening takes before the body part, for "body".
+function Compose.GlanceShape(sentence, world)
+  local w1 = word(sentence)
+  if not w1 then return "subject" end
+  local rest = sentence:sub(#w1 + 1):gsub("^[,;:]?%s*", "")
+  local w2 = word(rest)
+  local l1, l2 = w1:lower(), w2 and w2:lower()
+  if sentence:find("^[\"'{%d]") or not w1:find("^%u") then return "subject" end
+  -- A name from the game opens it ("Fang is quiet today", "Cold Steel Blade hangs at his side"):
+  -- the pet, a piece of gear, or two capitalised words.
+  if world and world.pet and w1 == world.pet:match("^(%S+)") then return "subject" end
+  for _, item in pairs(world and world.gear and world.gear.names or {}) do
+    if type(item) == "string" and sentence:sub(1, #item) == item then return "subject" end
+  end
+  if w2 and w2:find("^%u") and not GW.body[l1] then return "subject" end
+  if l1 == "a" and (l2 == "little" or l2 == "bit") then return "adjective" end
+  if GW.subject[l1] then return "subject" end
+  if GW.body[l1] then return "body", 1 end
+  if GW.bodyword[l1] and l2 and GW.body[l2] then return "body", 2 end
+  if GW.verb[l1] then return "verb" end
+  if GW.adverb[l1] then
+    if l2 and GW.verb[l2] then return "verb" end
+    return "adjective"
+  end
+  if GW.either[l1] then
+    if not l2 or GW.link[l2] or sentence:find("^%a+[,%.]") then return "adjective" end
+    return "noun"
+  end
+  if GW.noun[l1] then
+    -- "An enchanter has worked on it" is a sentence of its own; "A faraway look in their
+    -- eyes" and "An easy smile that comes out often" are things they have.
+    if l2 and GW.role[l2] then return "adjective" end   -- "A newcomer to Duskwood": is
+    local clause = (sentence:match("^([^,;:]*)") or sentence):lower()
+    local words = {}
+    for w in clause:gmatch("[%a']+") do words[#words + 1] = w end
+    for i = 3, #words do
+      local w = words[i]
+      if w == "that" or w == "that's" or w == "who" or w == "which" then break end
+      -- "A muscle jumps in their jaw": a verb of its own, so a sentence of its own.
+      if GW.verb[w] or (w:find("[^s]s$") and #w > 3 and words[i + 1] and GW.link[words[i + 1]]) then return "subject" end
+    end
+    return "noun"
+  end
+  if GW.adjective[l1] then return "adjective" end
+  return nil
+end
+
+-- The opening word is a common one (a verb, "a", a body part...), so it goes lower-case.
+local function lowerOpening(s)
+  return (s:gsub("^([\"']?)(%u)", function(q, a) return q .. a:lower() end))
+end
+
+-- One sentence with its subject: who is the name (first sentence) or nil (the pronoun).
+local function withSubject(sentence, name, world)
+  local shape, n = Compose.GlanceShape(sentence, world)
+  if not shape or shape == "subject" then return sentence end
+  local p = U.Pronouns()
+  local they = p.sub == "they"
+  local subj = name or p.sub
+  local body = lowerOpening(sentence)
+  if shape == "verb" then
+    if not name and they then
+      -- "They smile easily", "They just saw...": the verb after any adverb, made plural.
+      local adv, verb, tail = body:match("^(%a+ )(%a[%a']*)(.*)$")
+      if adv and GW.adverb[adv:sub(1, -2)] then
+        body = adv .. plural(verb) .. tail
+      else
+        local v, t = body:match("^(%a[%a']*)(.*)$")
+        if v then body = plural(v) .. t end
+      end
+    end
+    return subj .. " " .. body
+  end
+  if shape == "adjective" then return subj .. " " .. ((name or not they) and "is" or "are") .. " " .. body end
+  if shape == "noun" then return subj .. " " .. ((name or not they) and "has" or "have") .. " " .. body end
+  -- A body part: "Aldric's jaw is clenched, ...", "their eyes are on the horizon".
+  local words = {}
+  for w in body:gmatch("%S+") do words[#words + 1] = w end
+  local part = (words[n] or ""):gsub("[,%.;:]$", "")
+  local after = words[n + 1] and words[n + 1]:gsub("[,%.;:]$", ""):lower()
+  local whose = name and (name .. "'s") or p.pos
+  local head = table.concat(words, " ", 1, n)
+  local tail = table.concat(words, " ", n + 1)
+  if after and GW.bodyverb[after] then return whose .. " " .. head .. " " .. tail end
+  if after == "that" or after == "which" then
+    -- "Eyes that laugh a moment before the mouth does": something they have.
+    return subj .. " " .. ((name or not they) and "has" or "have") .. " " .. body
+  end
+  local be = (part:find("s$") or part == "feet" or part == "teeth") and "are" or "is"
+  if head:find("[,;:]$") then
+    -- "Arms, ..." reads "Their arms are ..."
+    head = head:gsub("[,;:]$", "")
+  end
+  return whose .. " " .. head .. " " .. be .. (tail ~= "" and (" " .. tail) or "")
+end
+
+-- Every sentence of a glance with a subject: "Smiles easily and lets the world go by." ->
+-- "Aldric smiles easily and lets the world go by."
+function Compose.Subject(text, name, world)
+  if type(text) ~= "string" or text == "" then return text end
+  local out, first = {}, true
+  -- Split at a sentence's end outside quotes: ". " or '." ' followed by a capital or a quote.
+  local inQuote, start = false, 1
+  local pieces = {}
+  local k = 1
+  while k <= #text do
+    local ch = text:sub(k, k)
+    if ch == '"' then inQuote = not inQuote end
+    if not inQuote and ch:find("[%.!%?]") then
+      local j = k + 1
+      if text:sub(j, j) == '"' then j = j + 1 end
+      if text:sub(j, j) == " " and text:sub(j + 1, j + 1):find("[%u\"]") then
+        pieces[#pieces + 1] = text:sub(start, j - 1)
+        start = j + 1
+        k = j
+      end
+    end
+    k = k + 1
+  end
+  pieces[#pieces + 1] = text:sub(start)
+  for _, piece in ipairs(pieces) do
+    if piece ~= "" then
+      out[#out + 1] = U.Cap(withSubject(piece, first and name or nil, world))
+      first = false
+    end
+  end
+  return table.concat(out, " ")
+end
+
 -- The five glances side by side: where two say the same thing, the one with other ways to
 -- say it gives way. Lately and the mood's own title stand; Marks takes its next mark; the
 -- mood's line takes another of the mood's lines.
@@ -4198,6 +4350,12 @@ function Compose.Glances(mood, withAmbition)
       local t = list[(start + n) % #list + 1]
       if not Compose.SharesIdea(t, others, world) then gl.mood = { TI = gl.mood.TI, TX = U.Cap(t), IC = gl.mood.IC }; break end
     end
+  end
+  -- Each glance with a subject ("Aldric smiles easily..."), except a goal in the player's own words.
+  local name = firstName()
+  for _, k in ipairs({ "mood", "lately", "company", "ambition", "marks" }) do
+    local g = gl[k]
+    if g and g.TX and not g.own then g.TX = Compose.Subject(g.TX, name, world) end
   end
   return gl
 end

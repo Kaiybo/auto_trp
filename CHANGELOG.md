@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.24.0 (2026-11-29): Who's There
+
+- **Every glance says who.** The five *At first glance* lines were notes with no subject (*"Smiles easily and lets the world go by."*, *"Was badly hurt by Hogger..."*, *"Jaw clenched, hand on his Mace"*). Each sentence now has one, so a glance reads on its own when someone hovers it:
+  - a verb takes the name: *"Aldric smiles easily and lets the world go by."*, *"Aldric was badly hurt by Hogger in Elwynn Forest, a day or two ago."*
+  - a description takes *is*: *"Aldric is often seen with Mirelle, their sworn sister."*, *"Aldric is just back from the Deadmines."*
+  - a body part takes the name's: *"Aldric's jaw is clenched, hand on his Mace, looking for an excuse."*
+  - a thing they have takes *has*: *"Aldric has a booming laugh, and another drink never far away."*
+  - a later sentence takes the pronoun, its verb agreeing for they, she and he: *"Aldric's nostrils are flared, ears pinned back. They don't like the smell of this place."*
+  - a line that already has a subject stays as it is (*"Their Crown of the Lost draws a second look."*), and so does a Chronicle goal, which is the player's own words.
+- It's done in one place, as the glances are written (`Compose.Subject`), from the shape of each sentence's first word (`W.GLANCE_WORDS`). A word that isn't listed is left alone, so a line opening with an item's or a pet's name is never turned into *"Aldric is Cold Steel Blade..."*.
+- A new test gathers every line a glance can draw on as the other tests run (the whole list each pick is made from, not only the line picked) and every mood's lines for every race and class, about 1,450 in all. It fails on any opening word not listed, and on any line that doesn't come out with the name first, for they, she and he. Four lines that could never take a subject are reworded (*"Moves slower than they mean to."*, *"Never fully off guard, even tired."*, *"Has the face of someone who should have slept hours ago."*, *"Wears something like a grin on the ruined face."*).
+
 ## Unreleased
 
 - **The statistics move to About.** The counts (deaths, lands, days on the road, kills, names earned, standing, wealth, crafts and the rest) are now set out as **On the Record** at the foot of History: a heading, four groups (*The Road*, *Blood and Battle*, *Name and Fortune*, *Craft and Habit*), one line each with its icon and its value in white. A statistic with nothing to show yet ("None yet") is left out instead of listed. What an earlier version wrote into Additional information is taken down; your own entries there stay.
