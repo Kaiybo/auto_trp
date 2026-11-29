@@ -22,6 +22,7 @@ local function store()
   if type(d.instances) ~= "table" then d.instances = {} end
   if type(d.kills) ~= "table" then d.kills = { total = 0, byName = {} } end
   d.flights = tonumber(d.flights) or 0
+  if type(d.explored) ~= "table" then d.explored = {} end
   d.since = tonumber(d.since) or U.Now()
   return d
 end
@@ -166,6 +167,16 @@ function D.Read()
   end
   out.zones = ns.World.FoldLands(out.zones)   -- a building some clients gave as the zone is its zone
   out.since = math.min(d.since, out.zones[1] and out.zones[1].t or math.huge)
+  -- Lands whose map is uncovered (D.Explored) but not reached since the record began: they
+  -- count towards the lands explored, with no time and no place in the road's order.
+  local reached = {}
+  for _, z in ipairs(out.zones) do reached[z.name] = true end
+  out.explored = 0
+  for name in pairs(d.explored) do
+    local land = type(name) == "string" and ns.World.Land(name)
+    if land and not reached[land] then reached[land] = true; out.explored = out.explored + 1 end
+  end
+  out.lands = #out.zones + out.explored
   -- The game's own lifetime counts, where it keeps them.
   local hk = U.Call(_G.GetPVPLifetimeStats)
   out.honorKills = tonumber(hk) or 0
@@ -268,6 +279,32 @@ function D.Backfill()
   return added
 end
 ns.Listen("LOGIN", function() ns.After(20, D.Backfill) end)
+
+-- Lands explored before the record began: where the game can say which zones' maps the
+-- character has uncovered, those count (Lands explored), so a long career's lands are there
+-- from the first login. Once per session, a little after login; nothing where it can't say.
+D.CONTINENTS = { 1414, 1415 }   -- Kalimdor, the Eastern Kingdoms
+local MAP_ZONE = 3              -- Enum.UIMapType.Zone
+function D.Explored()
+  local d = store()
+  local M, X = _G.C_Map, _G.C_MapExplorationInfo
+  if not d or not M or not X or type(M.GetMapChildrenInfo) ~= "function"
+    or type(X.GetExploredMapTextures) ~= "function" then return 0 end
+  local added = 0
+  for _, continent in ipairs(D.CONTINENTS) do
+    local kids = U.Call(M.GetMapChildrenInfo, continent, MAP_ZONE, true)
+    for _, info in ipairs(type(kids) == "table" and kids or {}) do
+      local name = type(info) == "table" and (info.mapType == nil or info.mapType == MAP_ZONE) and U.Plain(info.name)
+      if name and not d.explored[name] and info.mapID then
+        local tex = U.Call(X.GetExploredMapTextures, info.mapID)
+        if type(tex) == "table" and #tex > 0 then d.explored[name] = true; added = added + 1 end
+      end
+    end
+  end
+  if added > 0 and ns.Compose then ns.Compose.SourcesChanged() end
+  return added
+end
+ns.Listen("LOGIN", function() ns.After(25, D.Explored) end)
 
 ---------------------------------------------------------------------------
 -- The quest log: what the character has taken on and not yet finished. Read only when

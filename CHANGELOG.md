@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **`/atrp record`** lists what Auto TRP has seen for itself, from the game alone: lands (and how many from the world map), dungeons and raids entered, deaths and the last killer, rare beasts brought down, creatures slain and the kind put down most, books read, home (where your hearthstone is set), companions (counted, never named), duels, fish and flights, and since when it has been keeping them. So you can check what the profile is written from when the other addons aren't there.
+- **Lands explored from the world map.** Zones whose map you've uncovered now count towards *Lands explored*, so a long career's lands are there from the first login, not just the ones visited since Auto TRP began keeping its record. A land both uncovered and visited counts once, and the uncovered ones take no place in the road History tells, nor in *Days on the road*.
+
 ## 0.25.0 (2026-11-29): Who's There
 
 - **Every glance says who.** The five *At first glance* lines were notes with no subject (*"Smiles easily and lets the world go by."*, *"Was badly hurt by Hogger..."*, *"Jaw clenched, hand on his Mace"*). Each sentence now has one, so a glance reads on its own when someone hovers it:

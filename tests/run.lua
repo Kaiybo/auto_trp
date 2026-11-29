@@ -7868,5 +7868,82 @@ do
   ns.TRP.CustomPronouns = oldPron
 end
 
+---------------------------------------------------------------------------
+-- Lands explored from the world map, and /atrp record
+---------------------------------------------------------------------------
+do
+  local C, D = ns.Compose, ns.Sources.Deeds
+  local keep = { RPGDialogueCharDB, SocialDiaryCharDB, ChronicleCharDB, ns.char.deeds, ns.char.life, ns.char.bestiary, ns.char.seen }
+  local mapWas, exploreWas, bindWas = C_Map, C_MapExplorationInfo, GetBindLocation
+  RPGDialogueCharDB, SocialDiaryCharDB, ChronicleCharDB = nil, nil, nil
+  ns.char.deeds, ns.char.life, ns.char.bestiary = nil, nil, nil
+  ns.char.seen = { zones = { ["Elwynn Forest"] = NOW - 5 * 86400, Westfall = NOW - 86400 } }
+  ns.World.ResetLands()
+  check(D.Explored() == 0, "no world map to read: no lands from it")
+  -- Kalimdor and the Eastern Kingdoms: zones with uncovered map, one without, one not a zone.
+  local KIDS = {
+    [1414] = { { mapID = 1, name = "Darkshore", mapType = 3 }, { mapID = 2, name = "Teldrassil", mapType = 3 },
+      { mapID = 3, name = "Silithus", mapType = 3 } },
+    [1415] = { { mapID = 4, name = "Elwynn Forest", mapType = 3 }, { mapID = 5, name = "Duskwood", mapType = 3 },
+      { mapID = 6, name = "Goldshire", mapType = 5 } },
+  }
+  local UNCOVERED = { [1] = true, [2] = true, [4] = true, [5] = true, [6] = true }
+  C_Map = { GetMapChildrenInfo = function(id) return KIDS[id] end }
+  C_MapExplorationInfo = { GetExploredMapTextures = function(id) return UNCOVERED[id] and { {} } or {} end }
+  check(D.Explored() == 4 and D.Explored() == 0, "zones whose map is uncovered are taken in once (not a town, not a zone still dark)")
+  C.SourcesChanged(); C.Refresh()
+  local own = ns.cache.deeds or D.Read()
+  check(own.explored == 3 and own.lands == 5, "a land reached and uncovered counts once: " .. tostring(own.explored) .. "/" .. tostring(own.lands))
+  check(#own.zones == 2 and own.zones[1].name == "Elwynn Forest", "the road keeps only the lands reached, in order")
+  check(C.Stats().lands == "5", "Lands explored counts the uncovered map from the first login: " .. tostring(C.Stats().lands))
+  check(C.Stats().road == "5", "and days on the road aren't counted from them: " .. tostring(C.Stats().road))
+
+  -- /atrp record
+  for _, foe in ipairs({ "Defias Bandit", "Defias Bandit", "Kobold Vermin" }) do D.Kill(foe) end
+  D.Death("Hogger", true)
+  D.Instance("The Deadmines", "party")
+  D.Flight(); D.Flight()
+  local L = ns.Sources.Life
+  L.Duel(true); L.Duel(true); L.Duel(false)
+  L.Fish("Raw Brilliant Smallfish", 3, 1)
+  L.Page("The Seven Kingdoms")
+  ns.char.life.company = { n = 4, groups = 2, people = {} }
+  ns.char.bestiary = nil
+  local B = ns.Sources.Bestiary
+  B.Note({ name = "Mother Fang", class = "rare", type = "Beast", family = "Spider", hostile = true }, true, "Elwynn Forest")
+  B.Note({ name = "Gruff Swiftbite", class = "rare", type = "Beast", hostile = true }, false, "Elwynn Forest")
+  B.Kill("Mother Fang")
+  GetBindLocation = function() return "Lakeshire" end
+  local said = {}
+  local oldChat = DEFAULT_CHAT_FRAME.AddMessage
+  DEFAULT_CHAT_FRAME.AddMessage = function(_, m) said[#said + 1] = m:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end
+  SlashCmdList.AUTOTRP("record")
+  DEFAULT_CHAT_FRAME.AddMessage = oldChat
+  local text = table.concat(said, "\n")
+  print(text)
+  local function has(s, what) check(text:find(s, 1, true), "/atrp record: " .. what) end
+  has("What Auto TRP has seen for itself since " .. date("%d %b %Y", NOW - 5 * 86400):gsub("^0", ""), "since when")
+  has("Lands: 5 (3 from the world map), the latest Westfall", "lands, with the world map's")
+  has("Dungeons and raids entered: 1, the latest the Deadmines", "dungeons")
+  has("Deaths: 1, the last to Hogger", "deaths and the last killer")
+  has("Rare beasts brought down: 1", "rare beasts, only those brought down")
+  has("Creatures slain: 3, most often Defias Bandit (2)", "creatures slain")
+  has("Books read: 1, among them \"The Seven Kingdoms\"", "books")
+  has("Home (your hearthstone): Lakeshire", "home")
+  has("grouped with 4 others in 2 groups", "companions counted")
+  has("Duels: 2 won, 1 lost", "duels")
+  has("Fish caught: 3", "fish")
+  has("Flights taken: 2", "flights")
+  local inHelp = false
+  for _, h in ipairs(ns.UI.HELP) do if type(h) == "table" and h[1] == "/atrp record" then inHelp = true end end
+  check(inHelp, "/atrp record is in /atrp help")
+
+  C_Map, C_MapExplorationInfo, GetBindLocation = mapWas, exploreWas, bindWas
+  ns.World.ResetLands()
+  RPGDialogueCharDB, SocialDiaryCharDB, ChronicleCharDB = keep[1], keep[2], keep[3]
+  ns.char.deeds, ns.char.life, ns.char.bestiary, ns.char.seen = keep[4], keep[5], keep[6], keep[7]
+  C.SourcesChanged(); C.Refresh()
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
