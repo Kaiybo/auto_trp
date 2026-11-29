@@ -29,7 +29,7 @@ end
 CreateFrame = function() return newFrame() end
 UIParent = newFrame()
 GetServerTime = function() return NOW end
-time = function() return NOW end
+time = function(t) if type(t) == "table" then return os.time(t) end return NOW end
 local timers = {}
 C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end, NewTicker = function() end }
 local function runTimers() local t = timers; timers = {}; for _, fn in ipairs(t) do fn() end end
@@ -5155,7 +5155,7 @@ do
     local home = KW.HOME[r]
     at(home.capital)
     check(K.Kind(home.capital, r) == "capital" and kin().lastCapital == NOW, r .. ": the capital is home")
-    kin().lastCapital = NOW - 9 * 86400
+    kin().lastCapital, kin().leftCapital = NOW - 9 * 86400, true   -- away nine days
     NOW = NOW + 30; at(home.capital)
     local g
     for _, x in ipairs(K.Lately(refresh())) do if x.g.TI == "Home Again" then g = x.g end end
@@ -7389,6 +7389,33 @@ do
   SlashCmdList.AUTOTRP("release history")
   ns.Print, ns.char.profileID = oldPrint, id
   check(printed[1] and printed[1]:find("Choose a profile first"), "release without a profile says so: " .. tostring(printed[1]))
+end
+
+-- Audit fixes: trims that crashed or forgot the newest, a run in wings, homecomings
+do
+  local U = ns.U
+  local B = ns.Sources.Bestiary
+  local b = B.Store()
+  b.types = { Beast = { kills = 10, last = NOW, zones = {} } }
+  for i = 1, 9 do b.types.Beast.zones["Zone " .. i] = i end
+  local ok, err = pcall(B.Trim)
+  check(ok and U.Count(b.types.Beast.zones) == B.KEEP_ZONES and b.types.Beast.zones["Zone 9"] and not b.types.Beast.zones["Zone 1"],
+    "a creature's zones are trimmed by count, without an error: " .. tostring(err))
+  local SS = ns.Sources.Self
+  local st = SS.Store and SS.Store() or ns.char.self
+  if st and type(st.npcs) == "table" then
+    for i = 1, SS.KEEP_NPCS + 2 do st.npcs["Npc " .. i] = { n = 5, last = NOW - i } end
+    UnitGUID = function(u) return u == "npc" and "Creature-0-1-2-3-4-5" or "Player-1" end
+    local oldName = UnitName
+    UnitName = function(u) if u == "npc" then return "Brand New Vendor" end return oldName(u) end
+    SS.MetNPC("vendor")
+    UnitName = oldName
+    check(st.npcs["Brand New Vendor"] and st.npcs["Brand New Vendor"].n == 1, "a new NPC is kept even when the list is full")
+  end
+  local out = {}
+  local ok2, err2 = pcall(ns.Runs.Stats, { delves = { runs = {}, places = { sm = { name = "the Scarlet Monastery", best = 3, clears = 1,
+    entry = { wings = { {}, {} } } } } } }, out)
+  check(ok2 and out.deepest and out.deepest:find("3 masters"), "the deepest run in a place with wings: " .. tostring(out.deepest) .. " / " .. tostring(err2))
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))

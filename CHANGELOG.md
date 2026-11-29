@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Fixed: killing one kind of creature in a seventh land broke Auto TRP's tidying of its bestiary for good (an error on every trim, and nothing kept small after that). Rares and world bosses you've killed are now kept over ones you only glimpsed.
+- Fixed: once you'd met 40 people or rested in 30 towns, every new one was forgotten the moment it was met.
+- Fixed: festivals forgot the land you'd spent the most time in, and an anniversary could be told (and lift the mood) again on every login once there were more than thirty.
+- Fixed: the *Deepest run* statistic errored for a place in wings (the Scarlet Monastery, Blackrock Spire).
+- Fixed: logging out and back in in the same land counted the days away as time spent there.
+- Fixed: a /reload in a group counted it as a new group, and the time a level took could include the night you were logged out.
+- Fixed: a run of days could break overnight when the clocks change.
+- Fixed: logging out in your capital and back in there days later read as a homecoming.
+- Fixed: one Reincarnation could be counted twice.
+- The journal no longer leaves a stray space or a lone full stop where a place or hour isn't known ("Paused at Goldshire , ...", "Fell .").
 - Fixed: the full title chose the first alignment over 50, not the strongest (light 55 and honesty -90 read *Lightsworn*, now *Silvertongue*).
 - Fixed: leaving a long group made your character lonely at once. Time alone now counts from when the group ends.
 - Fixed: a friend slipping a point of affinity in RPG Dialogue read as "a falling-out". Now it takes a new rival (and a new friend to cheer up).

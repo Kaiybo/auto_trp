@@ -68,18 +68,33 @@ S.Store = store
 
 local function dt(t) return date and date("*t", t) or nil end
 local function dayKey(t) return date and date("%Y-%m-%d", t) or tostring(math.floor(t / DAY)) end
+-- The day before t's day, by the calendar: midday yesterday, so a 23- or 25-hour day at a
+-- change of the clocks doesn't skip a day or land on the same one.
+local function yesterdayKey(t)
+  local d = date and date("*t", t)
+  if type(d) ~= "table" or not time then return dayKey(t - DAY) end
+  return dayKey(time({ year = d.year, month = d.month, day = d.day - 1, hour = 12 }))
+end
 local function zone() return U.Plain(U.Call(GetRealZoneText)) end
 local function subzone() return U.Plain(U.Call(GetSubZoneText)) end
 local function inCombat() return U.Call(InCombatLockdown) or U.Call(UnitAffectingCombat, "player") end
 local function changed() if ns.Compose then ns.Compose.SourcesChanged() end end
 
--- Keeps at most n keys of a table, dropping the smallest by `field` (or the key itself).
+-- Keeps at most n keys of a table, dropping the smallest by `field`, else by a bare number
+-- value (time in a zone, when an anniversary was told), else by the key itself (months).
 local function trim(t, n, field)
   local keys = {}
   for k in pairs(t) do keys[#keys + 1] = k end
   if #keys <= n then return end
   table.sort(keys, function(a, b)
-    local va, vb = field and type(t[a]) == "table" and (t[a][field] or 0) or a, field and type(t[b]) == "table" and (t[b][field] or 0) or b
+    local function score(k)
+      local v = t[k]
+      if field and type(v) == "table" then return v[field] or 0 end
+      if type(v) == "number" then return v end
+      return k
+    end
+    local va, vb = score(a), score(b)
+    if type(va) ~= type(vb) then va, vb = tostring(va), tostring(vb) end
     if va ~= vb then return va < vb end
     return tostring(a) < tostring(b)
   end)
@@ -220,7 +235,7 @@ end
 local function markDay(d, now)
   local key = dayKey(now)
   if d.today == key then return false end
-  local yesterday = dayKey(now - DAY)
+  local yesterday = yesterdayKey(now)
   d.daysN = (d.daysN or 0) + 1
   local st = d.streak or {}
   if st.last == yesterday then st.n = (st.n or 1) + 1 else st.n = 1 end
@@ -509,7 +524,7 @@ function S.Read(c)
   o.hours = S.Habit(d)
   o.weekdays = S.Weekdays(d)
   local st = d.streak or {}
-  local live = st.last == dayKey(now) or st.last == dayKey(now - DAY)
+  local live = st.last == dayKey(now) or st.last == yesterdayKey(now)
   o.streak = live and st.n or 0
   o.best = d.best and d.best.n or 0
   o.anniv = S.Anniversary(o.first, now)

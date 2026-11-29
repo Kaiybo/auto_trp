@@ -47,7 +47,9 @@ local function bound(t, max)
   while count > max do
     local worst, wk
     for k, v in pairs(t) do
-      local score = (tonumber(v.n) or tonumber(v.kills) or 0) * 1e10 + (tonumber(v.last) or tonumber(v.t) or 0)
+      -- A zone's entry is a bare count; the rest are records (a sighting scores by its kills).
+      local score = type(v) == "number" and v
+        or (math.max(tonumber(v.n) or 0, tonumber(v.kills) or 0, tonumber(v.killed) or 0) * 1e10 + (tonumber(v.last) or tonumber(v.t) or 0))
       if not worst or score < worst then worst, wk = score, k end
     end
     if not wk then break end
