@@ -2673,7 +2673,7 @@ moreClass("HUNTER", {
   intrigued = { "Studying tracks with a frown." },
 })
 moreClass("ROGUE", {
-  weary = { "Even tired, never fully off guard." },
+  weary = { "Never fully off guard, even tired." },
   sociable = { "Charming and talkative, eyes never still." },
   merry = { "Laughing easily, one eye always on the door." },
   downcast = { "Withdrawn, keeping to the corners." },
@@ -3694,8 +3694,8 @@ local NEW_MOODS = {
       "Voice gone flat and slow with fatigue.",
       "Rubs {their} eyes with the heels of {their} hands.",
       "Loses the thread mid-sentence and has to start again.",
-      "The face of someone who should have slept hours ago.",
-      "Every movement slower than it means to be.",
+      "Has the face of someone who should have slept hours ago.",
+      "Moves slower than {they} mean{s} to.",
     },
   },
   cheerful = {
@@ -3840,7 +3840,7 @@ more("Scourge", {
   homesick = { "Stares toward Lordaeron with eyes that remember it whole." },
   smug = { "A rattling chuckle that goes on longer than it should." },
   exhausted = { "The dead don't tire, they say. This one is doing a fair impression." },
-  cheerful = { "Something like a grin on the ruined face." },
+  cheerful = { "Wears something like a grin on the ruined face." },
   bitter = { "A cold, rasping voice soaked in old resentment." },
 })
 more("Goblin", {
@@ -5738,7 +5738,7 @@ W.MOODS.chilled = {
   tells = {
     "Breath steaming, arms wrapped tight against the cold.",
     "Shifts from foot to foot to keep the blood moving.",
-    "Nose and cheeks red with cold.",
+    "Red-nosed and red-cheeked with cold.",
     "Talks through chattering teeth.",
     "Hunched against the wind, shoulders drawn up high.",
   },
@@ -6348,3 +6348,77 @@ extendAll(W.AMBITIONS, {
   WARLOCK = { "To never again be at anyone's mercy." },
   DRUID = { "To see the wounded places green again." },
 })
+-- Glances, told with a subject. A glance line is written the short way ("Smiles easily",
+-- "Bone-tired", "Jaw clenched", "A booming laugh"); Compose.Subject gives each sentence its
+-- subject by the shape of its first word: a verb takes the name ("Aldric smiles easily"), a
+-- description takes "is", a body part takes the name's ("Aldric's jaw is clenched"), a thing
+-- they have takes "has". Lines that already have a subject are left as they are, and so is a
+-- line opening with a word not listed here (it may be a name: an item, a pet). Every word a
+-- glance line opens with is listed (tests/run.lua fails on one that isn't), lower-case.
+---------------------------------------------------------------------------
+local function set(s) local t = {} for w in s:gmatch("%S+") do t[w] = true end return t end
+W.GLANCE_WORDS = {
+  -- Already the subject, or a sentence of its own ("Something has their blood up").
+  subject = set([[the a-little people some something nothing everyone someone nobody whatever what most much over
+    it's it there this that even every they she he their his her it word others none few each all bits frost for
+    lightning
+    there's]]),
+  -- Verbs, third person or past: the name goes first.
+  verb = set([[accepts answers asks avoids beams belongs blushes breathes brightens calls came can can't carries clicks
+    clinks destroyed doesn't dresses drifts drums ducks fidgets flexes flicks flinches flushes frowns gets gives glances
+    glares glowers goes got greets grins grunts had has hasn't helped holds huffs hums inclines is isn't keeps knows
+    laughs leans lets listens looks loses lowers meets moves murmurs mutters nods picked raises remembers rocks
+    rolls rubs rumbles saw says scowls seems shifts shivers sighs sits slept smacks smells smiles smirks smoulders snaps
+    snorts speaks spoke squares stands stares startles starts stood stops struts sways talks taps thanks thinks threw
+    tries turned turns twitches walked walks was wasn't watches wears weighs went whistles winces yawns travels
+    won gave made took found brought left kept bought sold caught earned reached rose fell finished collected
+    followed put tamed opened summoned raised lifted cut will would could might must does did aims couldn't drew dug
+    fights fought hopes labours laid means needs owes rides sent set shares spent wants wipes won't bandaged blinked
+    called conjured dressed enchanted handed learned played pulled returned vanished shouldn't wouldn't jumps
+    flickers clings
+    blinks chews colours coughs counts favours gazes ignores makes measures pauses peers prays swallows takes tilts]]),
+  -- Adverbs: what follows decides ("Just saw..." takes the name; "Just back from..." takes "is").
+  adverb = set([[just always never often rarely seldom usually mostly plainly quietly recently very utterly perfectly
+    practically fairly suspiciously uncharacteristically unusually still already only barely nearly almost visibly obviously certainly badly freshly lately newly
+    hardly]]),
+  -- Descriptions: "is" goes before them. (Words ending -ing or -ed are descriptions too,
+  -- unless they're verbs above.)
+  adjective = set([[alone brisk calm chatty cheerful clammy cold content distant eager easier easy flush friendly gentle
+    glad gruff hoarse hurt keen lazy lighter loose looser loud new pale polite quick quiet red restless serene silent
+    slow small smug sooty steady tired uncomfortable unhurried unremarkable unblinking withdrawn soft-spoken road-weary
+    back at in on out side one of alongside off up down far near close well ready free home safe sure sore busy
+    bone-tired weary wary proud happy sad angry merry wide-eyed fierce grim deep warm low high full empty among grey
+    sickly unsteady weak together with more part
+    asking battle-stained bloodied booming bouncing breathing bright-eyed bright-faced bruised cackling calculating
+    calling calm-eyed carrying charming chattering clapping clear-eyed cold-eyed contented cracking crouched distracted
+    dragging favouring fidgeting fighting frowning gawping giggling glowering glowing grieving grinning grouped
+    grumbling grunting hissing holding humming hunched interested keeping laughing leaning limping loose-limbed
+    loose-shouldered lounging making marching moving murmuring muttering open-faced patched pawing peering planted
+    praying relaxed rested rimed roaring rocking rolling rubbing saving setting settled sharing shifting slapping
+    slouched slouching smiling sniffing snorting speaking squinting standing staring startled staying steady-eyed
+    stiff-shouldered struggling studying swaying sweating taking talking thumping touched travelling troubled used
+    watching wincing working wrapped wrestling
+    battered blowing counting crackling drawn easy-going even-voiced gaping generous grey-faced grinding
+    half-listening half-smiling hard-faced hollow-eyed ill panting pleased red-faced resolute satisfied shivering
+    short-tempered slower stooped tall untroubled upright wilting neither red-nosed]]),
+  -- Either a description or a thing they have, by the next word: "Fresh from a fight" is,
+  -- "Fresh blood on their Mace" has.
+  either = set([[fresh light dark righteous colour worry lost]]),
+  -- Things they have: "has" goes before them.
+  noun = set([[a an no
+    shadows]]),
+  -- Body parts: "Aldric's jaw is clenched". The plural ones take "are".
+  body = set([[arm arms bags brow cheeks chest chin ears eyelids eyes face feet fingers hand hands head hooves jaw
+    joints legs lip lips mouth nostrils shoulders tusks voice tail mane fur whiskers horns teeth beard skin neck
+    knuckles fists breath step steps gaze stare smile grin
+    blood fingertips mind weight]]),
+  -- A word before a body part: "Great head bowed", "Silver eyes narrowed".
+  bodyword = set([[great massive long silver huge broad big small tiny one both]]),
+  -- What can follow a body part as its verb: "Lips move...", "Eyes keep darting".
+  bodyverb = set([[move moves keep keeps dart darts drift drifts twitch twitches flick flicks glow glows burn burns
+    shake shakes tremble trembles go goes give gives]]),
+  -- What a description is often followed by, for "either" words: these make it a description.
+  link = set([[from on in with of as to and at by for about after under over into than back out off up down]]),
+  -- "A newcomer to Duskwood" is what they are, not what they have.
+  role = set([[newcomer stranger regular guest visitor friend member veteran novice beginner]]),
+}

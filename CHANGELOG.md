@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Every glance says who.** The five *At first glance* lines were notes with no subject (*"Smiles easily and lets the world go by."*, *"Was badly hurt by Hogger..."*, *"Jaw clenched, hand on his Mace"*). Each sentence now has one, so a glance reads on its own when someone hovers it:
+  - a verb takes the name: *"Aldric smiles easily and lets the world go by."*, *"Aldric was badly hurt by Hogger in Elwynn Forest, a day or two ago."*
+  - a description takes *is*: *"Aldric is often seen with Mirelle, their sworn sister."*, *"Aldric is just back from the Deadmines."*
+  - a body part takes the name's: *"Aldric's jaw is clenched, hand on his Mace, looking for an excuse."*
+  - a thing they have takes *has*: *"Aldric has a booming laugh, and another drink never far away."*
+  - a later sentence takes the pronoun, its verb agreeing for they, she and he: *"Aldric's nostrils are flared, ears pinned back. They don't like the smell of this place."*
+  - a line that already has a subject stays as it is (*"Their Crown of the Lost draws a second look."*), and so does a Chronicle goal, which is the player's own words.
+- It's done in one place, as the glances are written (`Compose.Subject`), from the shape of each sentence's first word (`W.GLANCE_WORDS`). A word that isn't listed is left alone, so a line opening with an item's or a pet's name is never turned into *"Aldric is Cold Steel Blade..."*.
+- A new test gathers every line a glance can draw on as the other tests run (the whole list each pick is made from, not only the line picked) and every mood's lines for every race and class, about 1,450 in all. It fails on any opening word not listed, and on any line that doesn't come out with the name first, for they, she and he. Four lines that could never take a subject are reworded (*"Moves slower than they mean to."*, *"Never fully off guard, even tired."*, *"Has the face of someone who should have slept hours ago."*, *"Wears something like a grin on the ruined face."*).
 - **Weather in the bones.** Out of doors in the snows of Winterspring, Dun Morogh and Alterac you're **chilled** (more at night); in the deserts and jungles from Tanaris and Silithus to Stranglethorn, **sweltering** (most at midday). Race bends it: a troll feels the cold, a dwarf the heat, a Forsaken barely either. Two new moods, each with five ways to say it and race and class tells.
 - **Wistful at the start.** A character of thirty or more back in the land where their people start out is **wistful** (a new mood), more so the longer the road has been.
 - **More small moments** (new `Sources/Triggers.lua`): a whisper or a group invitation lifts the mood (at most every few minutes), the group parting leaves you a little alone, post waiting brings news, a full pack is a burden, talent points spent a satisfaction. *Currently* now knows a battlemaster, a charter to sign, a summons, a campfire's warmth (which also puts you at ease), Levitate, Water Walking, Find Treasure, First Aid and the far-seeing spells (Eye of Kilrogg, Mind Vision, Far Sight).
