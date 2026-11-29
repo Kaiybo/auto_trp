@@ -7374,5 +7374,22 @@ do
   check(got and got[1] == 1 and got[2] == nil and got[3] == "x", "event arguments reach handlers, nils and all")
 end
 
+-- Fixes: alignment title, time alone, /atrp release without a profile
+do
+  check(ns.Sources.RPGD.AlignTitle({ light = 55, order = 0, honor = -90 }, "Alliance") == "Silvertongue", "the strongest lean names the title")
+  local before = ns.char.mood.lastSocial
+  ns.char.mood.lastSocial = NOW - 3 * 3600
+  event("GROUP_ROSTER_UPDATE")
+  check(ns.char.mood.lastSocial == NOW, "leaving a group starts the time alone from now")
+  ns.char.mood.lastSocial = before
+  local id = ns.char.profileID
+  ns.char.profileID = nil
+  local printed, oldPrint = {}, ns.Print
+  ns.Print = function(m) printed[#printed + 1] = m end
+  SlashCmdList.AUTOTRP("release history")
+  ns.Print, ns.char.profileID = oldPrint, id
+  check(printed[1] and printed[1]:find("Choose a profile first"), "release without a profile says so: " .. tostring(printed[1]))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)

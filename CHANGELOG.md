@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixed: the full title chose the first alignment over 50, not the strongest (light 55 and honesty -90 read *Lightsworn*, now *Silvertongue*).
+- Fixed: leaving a long group made your character lonely at once. Time alone now counts from when the group ends.
+- Fixed: a friend slipping a point of affinity in RPG Dialogue read as "a falling-out". Now it takes a new rival (and a new friend to cheer up).
+- Fixed: a rare error building the mood when no description fitted.
+- Fixed: `/atrp slot` could hide a glance you wrote yourself, and left whether a glance was yours behind in the old slot. `/atrp restore` now puts each glance back in the slot it was taken from.
+- Fixed: *Ambition* kept updating while *Currently* and the glances were paused out of character.
+- `/atrp release` without a profile says so instead of claiming it worked. The README gives the real update rate (15 seconds).
 - **The statistics move to About.** The counts (deaths, lands, days on the road, kills, names earned, standing, wealth, crafts and the rest) are now set out as **On the Record** at the foot of History: a heading, four groups (*The Road*, *Blood and Battle*, *Name and Fortune*, *Craft and Habit*), one line each with its icon and its value in white. A statistic with nothing to show yet ("None yet") is left out instead of listed. What an earlier version wrote into Additional information is taken down; your own entries there stay.
 - **What stays in Additional information** is what says who the character is at a glance: Nickname, Motto, Faction, Guild, Level, Role and Speciality.
 - **The profile icon is who the character is**, not the deed behind the nickname: the main talent tree's icon once it has ten points, else the race-and-sex portrait, else the class crest.
