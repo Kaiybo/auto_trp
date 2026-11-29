@@ -34,6 +34,13 @@
 - **On the Record says a thing once.** With three factions or fewer, *Standing* names them (*"Revered with Stormwind, Honored with the Argent Dawn"*) rather than counting them (*"Revered with 1 faction, Honored with 1"*), and then *Best standing*, which it already says, is left off the record.
 - Fixed: *"They believe in second chances, and offers them freely."*
 - Fixed: *"came back from Arathi Basin with a win, and took two bases, and earned exalted standing"*; it now reads *"...with a win, capturing two bases, and earned..."*.
+- **Every characteristic filled.** Four fields Total RP 3 asks for and Auto TRP never wrote: **Age**, as your people count years and older as your road grows (*"Young, as the kaldorei count years"*, *"Centuries old, with the stillness to match"*); **Eye colour**, your race's own where it has one, shown in its colour (a night elf's glowing silver, a death knight's ice-blue), else one picked once for you; **Height**, by race and body type; and **Body shape**, your race's frame and your build. Relationship status says *Single* when no partner is named, and Profile music falls back to your people's lands, so neither is left blank. Each has its own switch.
+- **Fixed: "something went wrong (timer): UI.lua: attempt to call a nil value"** when your mood turned: the mood badge's glow called an animation method no client has. A client missing any part of it simply goes without.
+- **Fixed: Currently and the glances left empty while out of character.** With the out-of-character pause on, a profile that was out of character from the start never had *Currently* or the glances written at all. A pause still holds what's there, but fills anything empty.
+- **Fixed: "AutoTRP has been blocked from an action only available to the Blizzard UI" on every load.** Clients with secret values won't let an addon register the combat log; Auto TRP no longer asks there. A call the game does refuse is said once in chat, by name, so it can be reported.
+- **Talents on clients that won't say.** Where the game has no talent functions an addon can read, the tree your casting leans on stands in: the icon and *Speciality* follow the spells you cast most (*"Balance, by the spells most cast"*), once forty casts of one tree's own spells make up most of them. *Role* does the same where the combat log can't be read (*"Spellcaster, by the spells most cast"*).
+- **Lands explored counts lands, not buildings**, in what RPG Dialogue and Auto TRP's own record kept before 0.24.0 too: a tavern or town hall the game gave as the zone is folded into the land it's in.
+- About: Physical never leans on the same word twice in a row (a druid's *"patient stillness"* beside a night elf's *"patience of a people"*).
 
 ## 0.24.0 (2026-11-29): In Its Place
 
