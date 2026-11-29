@@ -6386,8 +6386,9 @@ do
   GetContainerNumSlots = function(bag) if bag == 0 or bag == 1 then return 16 end return 0 end
   rescan()
   local qv = table.concat(K.Carry(), ". ")
-  check(qv:find("Light Quiver", 1, true) and qv:find("3,000 Rough Arrows", 1, true) and qv:find("Goldshire", 1, true),
-    "Physical: the quiver, the arrows, the hearthstone: " .. qv)
+  check(qv:find("Light Quiver", 1, true), "Physical: the quiver: " .. qv)
+  check(not qv:find("hearthstone", 1, true) and not qv:find("3,000", 1, true) and not qv:find("Key", 1, true),
+    "Physical: no hearthstone, stack or keys, which are no use to a roleplayer: " .. qv)
   GetInventoryItemLink = saved.GetInventoryItemLink
 
   -- Bounded storage.

@@ -17,6 +17,7 @@
 - **Spells with a feeling**: taming a beast, reviving a pet, Divine Intervention, Lay on Hands, Reincarnation, Enslave Demon, the group blessings and more now move the mood as well as being counted.
 - **The festive mood keeps two more seasons**, on the same dates as the festivals kept: the Harvest Festival and Children's Week.
 - **Many more words**: four or so new tells and two new ways to say nearly every mood, two more for each calm temperament, two more lines for every land, more travel and time-of-day phrases, dungeon and city lines (eight new city districts), sixty more of your own emotes that count, about seventy places that matter to a race or class, new racial hours, and new tells for every race and class.
+- **Physical keeps to what others would notice.** What a character carries no longer mentions dungeon keys, the hearthstone's town, an unlearned recipe or the biggest stack of goods. That's the game's bookkeeping, not anything to roleplay. Keepsakes, letters, books, pets, toys, a fishing pole, a quiver and how full the pack is all stay.
 - **True to Classic.** A pass over the words for things that came after Classic or were wrong in it:
   - Brewfest and the Day of the Dead are gone. Neither runs in Classic, but the festive mood, its words and *Festivals kept* still turned up on their dates every year.
   - A Horde character who leans toward the Light was *Sunwalker-hearted*. Sunwalkers came later, so it's now *Ancestor-blessed*.
