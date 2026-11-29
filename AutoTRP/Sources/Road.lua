@@ -96,7 +96,7 @@ local function record(d, name, t)
 end
 
 local function level() return tonumber((U.Call(UnitLevel, "player"))) end
-local function zoneName() return U.Plain(U.Call(GetRealZoneText)) end
+local function zoneName() return (ns.World.Zone()) end
 
 ---------------------------------------------------------------------------
 -- Recording

@@ -41,7 +41,7 @@ local function dayKey(offset) return ns.Mood.Day(offset) end
 local function inCombat() return U.Call(InCombatLockdown) or U.Call(UnitAffectingCombat, "player") end
 
 local function here()
-  local zone = U.Plain(U.Call(GetRealZoneText)) or U.Plain(U.Call(GetZoneText))
+  local zone = (ns.World.Zone())
   local sub = U.Plain(U.Call(GetSubZoneText))
   if sub == zone then sub = nil end
   local resting = U.Call(IsResting) and true or false
@@ -334,13 +334,13 @@ ns.On("PLAYER_CONTROL_LOST", function()
   if flying or not U.Call(UnitOnTaxi, "player") then return end
   local known = {}
   for k in pairs(ns.char and ns.char.seen and ns.char.seen.zones or {}) do known[k] = true end
-  flying = { from = U.Plain(U.Call(GetRealZoneText)), known = known }
+  flying = { from = (ns.World.Zone()), known = known }
 end)
 ns.On("PLAYER_CONTROL_GAINED", function()
   if not flying then return end
   local f = flying
   flying = nil
-  add({ k = "flight", from = f.from, to = U.Plain(U.Call(GetRealZoneText)) })
+  add({ k = "flight", from = f.from, to = (ns.World.Zone()) })
   J.Zone(f.known, true)
 end)
 

@@ -4,7 +4,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.VERSION = "0.23.0"
+ns.VERSION = "0.24.0"
 
 ---------------------------------------------------------------------------
 -- Events
@@ -269,6 +269,13 @@ function U.Join(list)
   if n == 0 then return "" end
   if n == 1 then return list[1] end
   return table.concat(list, ", ", 1, n - 1) .. " and " .. list[n]
+end
+
+-- "Full of Winter Veil cheer" -> "full of Winter Veil cheer": only the first letter, so
+-- names further on keep their capitals.
+function U.LowerFirst(s)
+  if type(s) ~= "string" then return s end
+  return (s:gsub("^%u", string.lower))
 end
 
 function U.Cap(s)

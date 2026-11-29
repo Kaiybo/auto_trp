@@ -539,7 +539,7 @@ function Compose.LatelyGlance()
   if death and within(death.t, 2 * 86400) then
     local killer = death.killer and (death.common and article(death.killer) or death.killer)
     local tx = "Was badly hurt" .. (killer and (" by " .. killer) or "") .. (death.zone and (" in " .. U.Mid(death.zone)) or "")
-      .. (within(death.t, 3 * 3600) and ", within the last few hours" or ", a day or two ago")
+      .. (within(death.t, 3 * 3600) and ", within the last few hours" or within(death.t, 86400) and ", earlier today" or ", a day or two ago")
     add(death.t, 3, { TI = "Hurt", TX = tx .. ".", IC = "Spell_Holy_Resurrection" })
   end
   local boss = Compose.Bosses(c)[1]
@@ -828,7 +828,7 @@ function Compose.CompanyGlance()
     local f = sd.friends[1]
     local tx
     if f.relationship then
-      tx = U.Pron(say("seenwith_rel", { who = f.name, rel = f.relationship:lower() }, f.name))
+      tx = U.Pron(say("seenwith_rel", { who = f.name, rel = U.LowerFirst(f.relationship) }, f.name))
     else
       local names = {}
       for i = 1, math.min(2, #sd.friends) do names[i] = sd.friends[i].name end
@@ -867,7 +867,7 @@ function Compose.CompanyGlance()
   local town = rpgd and rpgd.towns[1]
   local friend = rpgd and rpgd.friends[1]
   if town and town.value >= 10 then
-    local tx = U.Cap((ns.Sources.RPGD.Tier(town.value).phrase:gsub("{town}", town.name)))
+    local tx = U.Cap((ns.Sources.RPGD.Tier(town.value).phrase:gsub("{town}", U.Mid(town.name))))
     if friend then tx = tx .. ", and " .. say("getson", { who = friend.name }, friend.name) end
     return { TI = "Local Ties", IC = "INV_Misc_Bag_11", TX = tx .. "." }
   end
@@ -1139,7 +1139,8 @@ function Compose.MarksGlance(avoid)
   -- Just out of a hard dungeon or raid run (Runs.lua).
   local rm = ns.Runs and ns.Runs.Mark(c)
   if rm then mark(rm.prio, rm.title, rm.text, rm.icon) end
-  local finest = g.finest or (c.chronicle and c.chronicle.appearance and c.chronicle.appearance.finest)
+  -- Only what's worn now; Chronicle's snapshot only when the game can't say what is.
+  local finest = g.finest or ((g.items or 0) == 0 and c.chronicle and c.chronicle.appearance and c.chronicle.appearance.finest)
   if finest and finest.name and finest.quality >= 4 then
     mark(4, "Remarkable Gear", say("remarkable", { item = finest.name }, finest.name), "INV_Misc_Gem_Pearl_04")
   end
@@ -1683,6 +1684,9 @@ end
 
 -- "Kobold Miner" -> "Kobold Miners", "Wolf" -> "Wolves", "Harpy" -> "Harpies"
 function Compose.Plural(name)
+  -- "Symbol of Kings" -> "Symbols of Kings", "Rune of Portals" -> "Runes of Portals"
+  local before, after = name:match("^(.-)( of .+)$")
+  if before and before ~= "" then return Compose.Plural(before) .. after end
   local last = name:match("(%S+)$") or name
   local head = name:sub(1, #name - #last)
   local p
@@ -2947,7 +2951,7 @@ function Compose.History()
   if sd and ns.db.nameFriends and #sd.friends > 0 then
     local fr = sd.friends[1]
     if fr.relationship then
-      partner = fr.name .. ", {their} " .. fr.relationship:lower() .. (sd.friends[2] and (", and " .. sd.friends[2].name) or "")
+      partner = fr.name .. ", {their} " .. U.LowerFirst(fr.relationship) .. (sd.friends[2] and (", and " .. sd.friends[2].name) or "")
     else
       local names = {}
       for k = 1, math.min(3, #sd.friends) do names[k] = sd.friends[k].name end
@@ -3035,10 +3039,10 @@ function Compose.History()
   if rpgd then
     local good, bad = {}, nil
     for _, t in ipairs(rpgd.towns) do
-      if t.value >= 10 and #good < 2 then good[#good + 1] = (ns.Sources.RPGD.Tier(t.value).phrase:gsub("{town}", t.name)) end
+      if t.value >= 10 and #good < 2 then good[#good + 1] = (ns.Sources.RPGD.Tier(t.value).phrase:gsub("{town}", U.Mid(t.name))) end
     end
     local worst = rpgd.towns[#rpgd.towns]
-    if worst and worst.value <= -20 then bad = (ns.Sources.RPGD.Tier(worst.value).phrase:gsub("{town}", worst.name)) end
+    if worst and worst.value <= -20 then bad = (ns.Sources.RPGD.Tier(worst.value).phrase:gsub("{town}", U.Mid(worst.name))) end
     if #good > 0 then
       standing[#standing + 1] = U.Cap(U.Join(good)) .. (bad and (", but " .. bad) or "")
     elseif bad then
@@ -3525,7 +3529,11 @@ function Compose.Physical()
   local bag = {}
   for i, r in ipairs(world.reagents or {}) do
     if i > 3 then break end
-    bag[#bag + 1] = r.count > 1 and (U.Number(r.count) .. " " .. Compose.Plural(r.name)) or r.name
+    -- Powders, berries and poison are counted out by the pinch, not by number.
+    local last = (r.name:match("(%S+)$") or ""):lower()
+    if W.MASS_NOUN[last] then bag[#bag + 1] = r.name
+    elseif r.count > 1 then bag[#bag + 1] = U.Number(r.count) .. " " .. Compose.Plural(r.name)
+    else bag[#bag + 1] = article(r.name) end
   end
   if #bag > 0 then add("Keeps " .. U.Join(bag) .. " in {their} bags") end
   local band = Compose.WealthBand(world)
@@ -3693,7 +3701,8 @@ end
 local function money(copper)
   local g, sv = math.floor(copper / 10000), math.floor(copper / 100) % 100
   if g > 0 then return (g >= 100 and U.Number(g) or tostring(g)) .. " gold" .. (sv > 0 and (", " .. sv .. " silver") or "") end
-  return sv .. " silver"
+  if sv > 0 then return sv .. " silver" end
+  return math.floor(copper % 100) .. " copper"
 end
 
 local function roadDays(c)
@@ -3904,7 +3913,7 @@ function Compose.FullTitle()
   local best = rpgd and rpgd.towns[1]
   if best then
     local tpl = W.FULLTITLE_TIER[ns.Sources.RPGD.Tier(best.value).name]
-    standing = tpl and (tpl:gsub("{town}", best.name))
+    standing = tpl and (tpl:gsub("{town}", U.Mid(best.name)))
   end
   if align and standing then return align .. ", " .. standing end
   if standing then return standing end

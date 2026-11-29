@@ -83,7 +83,7 @@ end
 -- What the game says this battleground is: its name and kind.
 function War.Where()
   local name, _, _, _, _, _, _, id = U.Call(GetInstanceInfo)
-  name = U.Plain(name) or U.Plain(U.Call(GetRealZoneText))
+  name = U.Plain(name) or (ns.World.Zone())
   return name, War.KIND_BY_ID[tonumber(id) or -1] or (name and War.KIND_BY_NAME[name])
 end
 
@@ -295,7 +295,7 @@ local function hostile(flags) return type(flags) == "number" and math.floor(flag
 function War.OwnTown()
   local W = ns.Words
   local sub = U.Plain(U.Call(GetSubZoneText))
-  local zone = U.Plain(U.Call(GetRealZoneText))
+  local zone = (ns.World.Zone())
   local mine = faction()
   local towns = W.WAR and W.WAR.TOWNS or {}
   local town = sub and ((W.SELF_INN_TOWN or {})[sub] or sub)
@@ -368,7 +368,7 @@ local function whoIs(guid)
   return type(class) == "string" and class or nil, type(race) == "string" and race or nil
 end
 local function here()
-  return U.Plain(U.Call(GetRealZoneText)), U.Call(GetZonePVPInfo)
+  return (ns.World.Zone()), U.Call(GetZonePVPInfo)
 end
 
 function War.Resolve()

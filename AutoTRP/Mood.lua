@@ -227,6 +227,7 @@ function Mood.Scores(world)
     end
     if friends > 0 then add("elated", 15 + 10 * friends, "with friends") end
   end
+  if world.grouped then st.lastSocial = now end
   local lastSocial = st.lastSocial or now
   if not world.grouped and now - lastSocial > 2 * 3600 then
     add("lonely", U.Clamp((now - lastSocial) / 3600 - 2, 0, 1) * 22, "alone a long while")
@@ -381,8 +382,9 @@ function Mood.Current(world)
     for i, v in ipairs(ok) do if v == first then start = i; break end end
     out.also = nil
     for n = 0, #ok - 1 do
-      local cand = (U.Pron(ok[(start - 1 + n) % #ok + 1]) or ""):lower()
-      if cand ~= "" and not clashes(cand) then out.also = cand; break end
+      -- Only the first letter lowered: "full of Winter Veil cheer" keeps its festival's name.
+      local cand = U.LowerFirst(U.Pron(ok[(start - 1 + n) % #ok + 1]) or "")
+      if cand ~= "" and not clashes(cand:lower()) then out.also = cand; break end
     end
     out.alsoKey = second.name
   end
@@ -423,7 +425,7 @@ local function prune(list, seconds)
 end
 
 ns.On("PLAYER_DEAD", function()
-  local zone = U.Plain(U.Call(GetRealZoneText))
+  local zone = (ns.World.Zone())
   Mood.Push("shaken", 70, zone and ("died in " .. zone) or "died")
 end)
 ns.On("PLAYER_LEVEL_UP", function(_, level)
@@ -440,7 +442,7 @@ ns.On("PLAYER_LEVEL_UP", function(_, level)
   ns.char.milestones = ns.char.milestones or {}
   local current = Mood.Current()
   table.insert(ns.char.milestones, {
-    level = level, rank = ranks[band], zone = U.Plain(U.Call(GetRealZoneText)), t = U.Now(),
+    level = level, rank = ranks[band], zone = (ns.World.Zone()), t = U.Now(),
     mood = current and not current.key:find("^calm:") and current.title or nil,
   })
 end)
@@ -529,8 +531,9 @@ ns.On("PLAYER_REGEN_ENABLED", function()
   Mood.Stir()
   Mood.Flush()
 end)
+-- Company: any change to the group (leaving it included) counts as being with people, so
+-- the loneliness clock starts when the group breaks up, not when it formed.
 ns.On("GROUP_ROSTER_UPDATE", function()
-  -- Any change to the group, leaving it included: being alone is counted from the end of it.
   if ns.char then state().lastSocial = U.Now() end
 end)
 
@@ -548,7 +551,7 @@ ns.On("CHAT_MSG_LOOT", function(_, msg)
   if q and q >= 4 and item and ns.char then
     -- Remember the great finds (the last five).
     ns.char.finds = ns.char.finds or {}
-    table.insert(ns.char.finds, { item = item, quality = q, zone = U.Plain(U.Call(GetRealZoneText)), t = U.Now() })
+    table.insert(ns.char.finds, { item = item, quality = q, zone = (ns.World.Zone()), t = U.Now() })
     while #ns.char.finds > 5 do table.remove(ns.char.finds, 1) end
   end
   if q and q >= 4 then Mood.Push("thrilled", 60, item and ("found " .. item) or "a rare find")
@@ -577,7 +580,7 @@ local function standing(msg)
   if not word or not STANDINGS[word] or not ns.char then return false end
   Mood.Push("proud", word == "Exalted" and 50 or 30, word:lower() .. " with " .. faction)
   ns.char.honours = ns.char.honours or {}
-  table.insert(ns.char.honours, { standing = word, faction = faction, t = U.Now(), zone = U.Plain(U.Call(GetRealZoneText)) })
+  table.insert(ns.char.honours, { standing = word, faction = faction, t = U.Now(), zone = (ns.World.Zone()) })
   while #ns.char.honours > 6 do table.remove(ns.char.honours, 1) end
   return true
 end
@@ -633,7 +636,7 @@ end)
 
 ns.On("ZONE_CHANGED_NEW_AREA", function()
   if not ns.char then return end
-  local zone = U.Plain(U.Call(GetRealZoneText))
+  local zone = (ns.World.Zone())
   if not zone then return end
   local seen = ns.char.seen
   seen.zones = seen.zones or {}
@@ -1264,7 +1267,8 @@ end
 ns.Listen("LOGIN", function()
   local st = state()
   st.t = st.t and st.t > 0 and st.t or U.Now()
-  st.lastSocial = st.lastSocial or U.Now()
+  -- Time logged out isn't time spent alone.
+  st.lastSocial = U.Now()
   lastMoney = U.Call(GetMoney)
   Mood.Welcome()
 end)
@@ -1336,7 +1340,7 @@ function Mood.Note(current)
   lastNoteKey, lastNoteAt = current.key, now
   if first then return end   -- not on login
   local why = current.reasons and current.reasons[1]
-  ns.Print("|cffd0d0ffYou feel " .. current.title:lower() .. (why and (": " .. why) or "") .. ".|r")
+  ns.Print("|cffd0d0ffYou feel " .. U.LowerFirst(current.adj or current.title) .. (why and (": " .. why) or "") .. ".|r")
 end
 
 ---------------------------------------------------------------------------

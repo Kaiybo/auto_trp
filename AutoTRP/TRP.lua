@@ -546,6 +546,60 @@ function TRP.Restore()
   return true
 end
 
+-- Moves a glance to another slot (0: none). Whatever was in the target slot swaps into the
+-- old one, and everything Auto TRP knows about each slot's text (what it wrote, what it
+-- wrote before that, whether it's the player's) goes with the text, so the player's words
+-- are never taken for Auto TRP's or the other way round. A glance moved to an empty slot
+-- (or to none) leaves its old slot: hidden if Auto TRP's text was there and sent out, left
+-- alone if it was the player's. Returns the glance that swapped in, if any.
+function TRP.MoveGlance(which, n)
+  local slots = ns.char.glanceSlots
+  local from = slots[which]
+  if from == nil or from == n then return nil end
+  local other
+  for k, v in pairs(slots) do if n > 0 and v == n and k ~= which then other = k end end
+  local id = ns.char.profileID
+  local key = "glance_" .. which
+  if id then
+    local books = { owned(id), released(id), previous(id) }
+    if other then
+      local okey = "glance_" .. other
+      for _, b in ipairs(books) do b[key], b[okey] = b[okey], b[key] end
+    else
+      local profile = TRP.Managed()
+      local mine, theirs, prev = books[1], books[2], books[3]
+      local hidden = type(ns.char.glanceHidden) == "table" and ns.char.glanceHidden or {}
+      ns.char.glanceHidden = hidden
+      if profile and from > 0 and mine[key] ~= nil and not theirs[key] and not U.Call(InCombatLockdown) then
+        local def = TRP.FIELDS[key]
+        local have = def.read(profile)
+        if have ~= "" and (mine[key] == CLAIM or have == mine[key] or have == prev[key]) then
+          local bk = TRP.BackupFor(id)
+          if not bk.fields[key] then bk.fields[key] = { raw = copy(def.raw(profile)), slot = tostring(from) } end
+          prev[key] = have
+          def.write(profile, nil)
+          mine[key] = def.read(profile)
+          bump(sub(profile, "misc"))
+          fire(id, { misc = true })
+        end
+      end
+      if n == 0 then
+        -- Taken off: what Auto TRP knows about the old slot is kept, for when it comes back.
+        hidden[which] = from
+      elseif from == 0 and hidden[which] == n then
+        hidden[which] = nil   -- back where it was
+      else
+        -- Somewhere new: it starts afresh there (the player's words found there stay theirs).
+        for _, b in ipairs(books) do b[key] = nil end
+        hidden[which] = nil
+      end
+    end
+  end
+  if other then slots[other] = from end
+  slots[which] = n
+  return other
+end
+
 -- Auto TRP's own statistics, kept together and in order. Earlier versions added them in no
 -- particular order (and between other entries); when they aren't one ordered run, they're
 -- gathered into one at the end. Only entries Auto TRP owns move; everything else stays put.

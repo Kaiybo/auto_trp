@@ -37,7 +37,7 @@ local function store()
 end
 P.Store = store
 
-local function zone() return U.Plain(U.Call(_G.GetRealZoneText)) end
+local function zone() return (ns.World.Zone()) end
 local function inCombat()
   return U.Call(_G.InCombatLockdown) == true or U.Call(_G.UnitAffectingCombat, "player") == true
 end

@@ -1,13 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.24.0 (2026-11-29): In Its Place
 
-- Fixed: the full title chose the first alignment over 50, not the strongest (light 55 and honesty -90 read *Lightsworn*, now *Silvertongue*).
-- Fixed: leaving a long group made your character lonely at once. Time alone now counts from when the group ends.
+- **Fixed: "about the streets of Scarlet Raven Tavern".** Inside some buildings the game gives the building as the zone. Auto TRP now gets the land from the map, so *Currently* stays at the inn ("staying at the Scarlet Raven Tavern, Duskwood"). The road, the journal and every other record no longer note the tavern as a land of its own.
+- **`/atrp slot` never hides your own words.** Taking a glance you wrote off its slot no longer hides it. Auto TRP's own glance taken off is hidden, and the change is sent to other players. A swap carries over what Auto TRP knows about both slots, so neither glance gets stuck. `/atrp restore` puts a glance back in the slot it came from.
+- **Crafting isn't a spell.** Crafting lasts as long as the crafting window is open, so a long "Create All" no longer counts towards *Most cast spell*, and spells cast after closing it count again.
+- **Reagents are counted as they're used.** Use your last Soul Shard and it's gone from Physical at once, not up to five minutes later. They read right too: "twenty Symbols of Kings, a Symbol of Divinity and Arcane Powder" (not "Symbol of Kingses").
+- **The full title names your strongest leaning.** It used to pick *Lightsworn* first, even for a character far more lawful than good.
+- **Social Diary:** someone you only wrote down as a rival, a debtor or an ex is never named as a friend. An ex-wife, a late husband, a midwife or a glover no longer makes you married or taken.
+- **Not lonely after a long group.** Time logged out, or a three-hour dungeon run, no longer counts as time spent alone.
+- Wording: "The Crossroads" reads "the Crossroads" mid-sentence (and in *Friend of the Crossroads*). A death a few hours old is "earlier today", not "a day or two ago". Festivals keep their capitals ("full of Winter Veil cheer"), as does a relationship ("her wife from Lakeshire"). Very little money reads in copper.
+- *Remarkable Gear* only names what you're wearing now. Chronicle's snapshot is used only when the game can't say.
+- Pausing while out of character holds the *Ambition* glance too. The first-time setup prompt waits out combat instead of being lost. *Write it now* says why when no profile is being written. `/atrp on` and `off` update the mood badge straight away. Another emote ends sitting, sleeping or dancing.
 - Fixed: a friend slipping a point of affinity in RPG Dialogue read as "a falling-out". Now it takes a new rival (and a new friend to cheer up).
 - Fixed: a rare error building the mood when no description fitted.
-- Fixed: `/atrp slot` could hide a glance you wrote yourself, and left whether a glance was yours behind in the old slot. `/atrp restore` now puts each glance back in the slot it was taken from.
-- Fixed: *Ambition* kept updating while *Currently* and the glances were paused out of character.
 - `/atrp release` without a profile says so instead of claiming it worked. The README gives the real update rate (15 seconds).
 - **The statistics move to About.** The counts (deaths, lands, days on the road, kills, names earned, standing, wealth, crafts and the rest) are now set out as **On the Record** at the foot of History: a heading, four groups (*The Road*, *Blood and Battle*, *Name and Fortune*, *Craft and Habit*), one line each with its icon and its value in white. A statistic with nothing to show yet ("None yet") is left out instead of listed. What an earlier version wrote into Additional information is taken down; your own entries there stay.
 - **What stays in Additional information** is what says who the character is at a glance: Nickname, Motto, Faction, Guild, Level, Role and Speciality.

@@ -68,7 +68,7 @@ S.Store = store
 
 local function dt(t) return date and date("*t", t) or nil end
 local function dayKey(t) return date and date("%Y-%m-%d", t) or tostring(math.floor(t / DAY)) end
-local function zone() return U.Plain(U.Call(GetRealZoneText)) end
+local function zone() return (ns.World.Zone()) end
 local function subzone() return U.Plain(U.Call(GetSubZoneText)) end
 local function inCombat() return U.Call(InCombatLockdown) or U.Call(UnitAffectingCombat, "player") end
 local function changed() if ns.Compose then ns.Compose.SourcesChanged() end end

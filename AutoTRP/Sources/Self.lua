@@ -72,7 +72,7 @@ local function isCapital(zone)
 end
 function S.Town()
   if not U.Call(IsResting) then return nil end
-  local zone = U.Plain(U.Call(GetRealZoneText))
+  local zone = (ns.World.Zone())
   local sub = U.Plain(U.Call(GetSubZoneText))
   if not zone then return nil end
   if isCapital(zone) then return zone, zone end
@@ -197,7 +197,7 @@ function S.MetNPC(kind)
   lastNPC, lastNPCAt = name, now
   local s = store()
   if not s then return end
-  local zone = U.Plain(U.Call(GetRealZoneText))
+  local zone = (ns.World.Zone())
   local rec = s.npcs[name]
   if not rec then
     rec = { n = 0, zone = zone, kind = kind }

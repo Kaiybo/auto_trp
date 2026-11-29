@@ -332,6 +332,36 @@ SlashCmdList.AUTOTRP("slot marks 4")
 check(p.misc.PE["4"].TI ~= "Ambition" and p.misc.PE["5"].TI == "Ambition", "glances swap slots")
 check(ns.TRP.Status("glance_marks") == "auto" and ns.TRP.Status("glance_ambition") == "auto", "and neither is given up")
 SlashCmdList.AUTOTRP("slot marks 5")
+-- A glance taken off leaves the player's words alone, and hides only Auto TRP's own.
+do
+  local PE = p.misc.PE
+  PE["5"] = { AC = true, TI = "Scar", TX = "A long scar across one hand." }
+  ns.UI.Update(true)
+  check(ns.TRP.Status("glance_marks") == "yours", "a glance the player wrote is theirs")
+  SlashCmdList.AUTOTRP("slot marks 0")
+  check(PE["5"].AC == true and PE["5"].TX == "A long scar across one hand.", "taking it off doesn't hide the player's words")
+  SlashCmdList.AUTOTRP("slot marks 5")
+  check(PE["5"].TX == "A long scar across one hand." and PE["5"].AC == true, "and putting it back doesn't overwrite them")
+  ns.TRP.Claim("glance_marks"); ns.UI.Update(true)
+  local v, n = p.misc.v, #fired
+  SlashCmdList.AUTOTRP("slot company 0")
+  check(PE["3"].AC == false, "Auto TRP's own glance taken off is hidden")
+  check(p.misc.v ~= v and #fired > n, "and the change is sent out")
+  SlashCmdList.AUTOTRP("slot company 3")
+  check(PE["3"].AC == true and ns.TRP.Status("glance_company") == "auto", "and it comes back")
+  -- Swapping onto the player's glance: their words stay where they are, and the glance
+  -- that moves into Auto TRP's old slot keeps being written.
+  PE["2"] = { AC = true, TI = "Rumour", TX = "Owes money in Booty Bay." }
+  ns.UI.Update(true)
+  check(ns.TRP.Status("glance_lately") == "yours", "the player wrote Lately")
+  SlashCmdList.AUTOTRP("slot mood 2")
+  ns.UI.Update(true)
+  check(PE["2"].TX == "Owes money in Booty Bay.", "their words stay in slot 2")
+  check(ns.TRP.Status("glance_lately") == "auto" and PE["1"].TX ~= nil and PE["1"].AC == true,
+    "and slot 1 is written for the glance now in it: " .. tostring(PE["1"].TX))
+  SlashCmdList.AUTOTRP("slot mood 1")
+  ns.TRP.Claim("glance_lately"); ns.TRP.Claim("glance_mood"); ns.UI.Update(true)
+end
 
 -- Buffs lift the mood
 ns.Compose.SourcesChanged(); ns.Compose.Refresh()
@@ -7163,6 +7193,48 @@ do
   check(a:find("nodding off") or a:find("half asleep") or a:find("dozing"), "away at an inn, they doze: " .. a)
   ns.char.instances, ns.char.battles, ns.char.crafts, ns.char.annals = nil, nil, nil, nil
   C.Refresh()
+end
+
+-- Fixes carried over from review: the tavern given as the zone, the crafting window,
+-- the alignment title, Social Diary, plurals and capitals.
+do
+  local C, R, SD = ns.Compose, ns.Sources.RPGD, ns.Sources.SocialDiary
+  local oz, os_, oinst, omap = state.zone, state.sub, IsInInstance, C_Map
+  IsInInstance = function() return false, "none" end
+  state.zone, state.sub = "Scarlet Raven Tavern", "Scarlet Raven Tavern"
+  C_Map = { GetBestMapForUnit = function() return 1431 end, GetMapInfo = function() return { name = "Duskwood" } end }
+  local z, sub = ns.World.Zone()
+  check(z == "Duskwood" and sub == "Scarlet Raven Tavern", "a tavern given as the zone is a spot in its land: " .. tostring(z) .. " / " .. tostring(sub))
+  local snap = ns.World.Snapshot()
+  check(snap.zone == "Duskwood" and snap.subzone == "Scarlet Raven Tavern", "and the snapshot agrees")
+  C_Map = nil
+  z, sub = ns.World.Zone()
+  check(z == nil and sub == "Scarlet Raven Tavern", "without a map, the tavern still isn't a land")
+  state.zone, state.sub, IsInInstance, C_Map = oz, os_, oinst, omap
+
+  local oldInfo, oldOwn = GetSpellInfo, IsPlayerSpell
+  GetSpellInfo = function(id) return ({ [3275] = "Linen Bandage", [2061] = "Flash Heal" })[id] end
+  IsPlayerSpell = function() return true end
+  local keep = ns.char.casts
+  ns.char.casts = nil
+  event("TRADE_SKILL_SHOW")
+  local realNow = GetServerTime
+  GetServerTime = function() return NOW + 400 end   -- a long Create All, past the usual few minutes
+  event("UNIT_SPELLCAST_SUCCEEDED", "player", "g", 3275)
+  check(not (ns.char.casts and ns.char.casts.n["Linen Bandage"]), "crafting isn't counted while the window is open")
+  event("TRADE_SKILL_CLOSE")
+  event("UNIT_SPELLCAST_SUCCEEDED", "player", "g", 2061)
+  check(ns.char.casts and ns.char.casts.n["Flash Heal"] == 1, "and spells cast after closing it are")
+  GetServerTime, GetSpellInfo, IsPlayerSpell, ns.char.casts = realNow, oldInfo, oldOwn, keep
+
+  check(R.AlignTitle({ light = 55, order = 95, honor = 0 }, "Alliance") ~= R.AlignTitle({ light = 95, order = 55, honor = 0 }, "Alliance"),
+    "the strongest leaning names the alignment title")
+  check(SD.PartnerStatus("Wife") == 3 and SD.PartnerStatus("Fiancée") == 2, "a wife or fiancée is a partner")
+  check(not SD.PartnerStatus("Ex-wife") and not SD.PartnerStatus("late husband") and not SD.PartnerStatus("unmarried")
+    and not SD.PartnerStatus("midwife") and not SD.PartnerStatus("glover"), "a former partner, a midwife or a glover isn't")
+  check(SD.Unfriendly("Rival") and SD.Unfriendly("Owes me money") and not SD.Unfriendly("Sworn sister"), "a rival isn't named as a friend")
+  check(C.Plural("Symbol of Kings") == "Symbols of Kings" and C.Plural("Rune of Portals") == "Runes of Portals", "plurals before 'of'")
+  check(ns.U.LowerFirst("Full of Winter Veil cheer") == "full of Winter Veil cheer", "lowercasing keeps names")
 end
 
 -- SAMPLES=1 lua5.1 tests/run.lua prints a few race/class combinations.

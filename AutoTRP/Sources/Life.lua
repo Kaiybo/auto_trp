@@ -33,7 +33,7 @@ local function store()
 end
 L.Store = store
 
-local function zone() return U.Plain(U.Call(GetRealZoneText)) end
+local function zone() return (ns.World.Zone()) end
 local function settled(d) return U.Now() - (d.since or 0) > L.SETTLE end
 
 -- t[key] += n, keeping at most cap keys: a new key pushes out the least counted one.

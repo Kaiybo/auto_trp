@@ -39,7 +39,7 @@ local function store()
 end
 B.Store = store
 
-local function zone() return U.Plain(U.Call(GetRealZoneText)) end
+local function zone() return (ns.World.Zone()) end
 
 -- Keeps a keyed table to `max` entries, forgetting the least-used, then the oldest.
 local function bound(t, max)
