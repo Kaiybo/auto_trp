@@ -47,7 +47,7 @@ local function store()
 end
 T.Store = store
 
-local function zone() return U.Plain(U.Call(GetRealZoneText)) end
+local function zone() return (ns.World.Zone()) end
 local function changed() if ns.Compose then ns.Compose.SourcesChanged() end end
 
 -- Keep at most `cap` keys in t (a table of counts or of { n = }): the least go first.

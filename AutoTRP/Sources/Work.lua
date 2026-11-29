@@ -50,7 +50,7 @@ Work.Store = store
 local function inCombat()
   return U.Call(InCombatLockdown) or U.Call(UnitAffectingCombat, "player")
 end
-local function zone() return U.Plain(U.Call(GetRealZoneText)) end
+local function zone() return (ns.World.Zone()) end
 local function changed() if ns.Compose then ns.Compose.SourcesChanged() end end
 
 -- Drops the entries with the lowest score while a keyed table has more than `max`.

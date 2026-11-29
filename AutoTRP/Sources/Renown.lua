@@ -64,7 +64,7 @@ local function rec(r, name)
   return f
 end
 
-local function zone() return U.Plain(U.Call(GetRealZoneText)) end
+local function zone() return (ns.World.Zone()) end
 -- The town within the land, when it is one (a camp or a stretch of shore reads as the land).
 local function sub()
   local s = U.Plain(U.Call(GetSubZoneText))

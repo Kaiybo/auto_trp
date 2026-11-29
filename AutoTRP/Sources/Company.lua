@@ -124,7 +124,7 @@ function Co.Entered()
   if not st or inCombat() then return end
   local inside, kind = U.Call(IsInInstance)
   if not inside or kind ~= "party" then st.inside = nil; return end
-  local where = U.Plain(U.Call(GetRealZoneText))
+  local where = (ns.World.Zone())
   if st.inside == where then return end
   st.inside = where
   if not grouped() then

@@ -37,7 +37,7 @@ local function store()
 end
 C.Store = store
 
-local function zone() return U.Plain(U.Call(GetRealZoneText)) end
+local function zone() return (ns.World.Zone()) end
 local function settled(d) return U.Now() - (d.since or 0) > C.SETTLE end
 
 local function bump(key, by)

@@ -61,7 +61,7 @@ end
 
 -- The zone by its English name (from the map ID on any client), and the subzone.
 local function where()
-  local zone = U.Plain(U.Call(GetRealZoneText))
+  local zone = (ns.World.Zone())
   local mapFn = _G.C_Map and _G.C_Map.GetBestMapForUnit
   local mapID = mapFn and U.Call(mapFn, "player")
   local key = (type(mapID) == "number" and W.ZONE_BY_MAP and W.ZONE_BY_MAP[mapID]) or zone
