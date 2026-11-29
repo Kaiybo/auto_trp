@@ -18,6 +18,21 @@
 - **The festive mood keeps two more seasons**, on the same dates as the festivals kept: the Harvest Festival and Children's Week.
 - **Many more words**: four or so new tells and two new ways to say nearly every mood, two more for each calm temperament, two more lines for every land, more travel and time-of-day phrases, dungeon and city lines (eight new city districts), sixty more of your own emotes that count, about seventy places that matter to a race or class, new racial hours, and new tells for every race and class.
 - **Physical keeps to what others would notice.** What a character carries no longer mentions dungeon keys, the hearthstone's town, an unlearned recipe or the biggest stack of goods. That's the game's bookkeeping, not anything to roleplay. Keepsakes, letters, books, pets, toys, a fishing pole, a quiver and how full the pack is all stay.
+- **The road is a story, not a tally.** History's *Road So Far* no longer gives the levels a character was in each land, or how many jobs they did there. It tells the work, where they stayed, what happened and how often they came back. The numbers are still in the statistics. *Friends and Foes* likewise says a town knows their work without counting the jobs.
+- **A proofreading pass.** Lines that came out wrong once filled in:
+  - *"Has a new a … recipe card"*, *"Sold the the …"*.
+  - The pet's falls read as the character's.
+  - *"a Alliance fighter"*, *"passing through in Elwynn Forest"*.
+  - *"the blessing of Warchief's Blessing"*.
+  - *"His journal for on Wednesday begins"*.
+  - *"wondering what she carry"*, *"twice stronger"*, *"Did a good deal of applause"*.
+  - *"aboard a ship on South Seas"*, *"fighting around Blacksmith"*, *"Has been to Red Rocks"*.
+  - Glance lines that lost their subject or got the wrong one (*"Aldric's breath is comes shallow"*, *"Aldric usually found with"*), and festival tells now take the name too.
+  - Forsaken skeletal warhorses and the Stormpike battle ram were described as paladin's mounts.
+  - The Champions' Hall and /pat (a pat on the head) now match the game's own words.
+  - British spellings throughout (*sceptical*, *in two minds*, *towards*).
+  - Lines listed twice in the same pick list.
+  - Fixed: restoring a profile in combat said *"not in combat."*, and `/atrp help` was missing age, eyes, height and build.
 - Fixed: two towns at the same standing repeated the phrase (*"Is well thought of in Menethil Harbor and is well thought of in Auberdine"*). Now: *"Is well thought of in Menethil Harbor and Auberdine."*
 - **True to Classic.** A pass over the words for things that came after Classic or were wrong in it:
   - Brewfest and the Day of the Dead are gone. Neither runs in Classic, but the festive mood, its words and *Festivals kept* still turned up on their dates every year.

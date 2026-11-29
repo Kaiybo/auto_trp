@@ -589,7 +589,7 @@ end
 function TRP.Restore()
   local profile, id = TRP.Managed()
   if not profile then return false, id end
-  if U.Call(InCombatLockdown) then return false, "not in combat." end
+  if U.Call(InCombatLockdown) then return false, "in combat." end
   local b = ns.db.backup and ns.db.backup[id]
   if not b or not next(b.fields) then return false, "there's no backup for this profile (Auto TRP hasn't written to it yet)." end
   local sections = {}

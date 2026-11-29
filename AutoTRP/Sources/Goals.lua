@@ -310,7 +310,7 @@ function G.Gather(world, c)
         kind == "mount" and math.floor(gold / first.gold * 4) or 0)
     elseif level >= swift.level and riding and riding < 150 then
       local gold = money / 10000
-      if gold >= swift.gold then add("swift_ready", "swift", { mount = nouns[2], cost = tostring(swift.gold) })
+      if gold >= swift.gold then add("swift_ready", "swift", { mount = nouns[2], cost = U.Number(swift.gold) })
       elseif gold >= swift.gold / 4 then
         add("swift", "swift", { mount = nouns[2], gold = U.Number(math.floor(gold)), cost = U.Number(swift.gold) },
           math.floor(gold / swift.gold * 4))

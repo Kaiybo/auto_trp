@@ -1971,15 +1971,9 @@ local function roadLine(e, family, used, name, withKind, said)
   end
   local stay = Compose.StayWords(e, ctx)
   ctx = ctx .. " " .. stay
+  -- Levels and counts of jobs are left to the statistics: the road is told as a story,
+  -- with what the work was and where they stayed, not the numbers.
   local clauses = {}
-  if not isCapital(e.name) then
-    local span = e.upLo and e.upHi and (e.upHi - e.upLo + 1) or 0
-    if (e.ups or 0) >= 2 and e.ups >= span * 0.6 then
-      clauses[#clauses + 1] = roadFill(pick("climb"), { a = U.Number(e.upLo - 1), b = U.Number(e.upHi) })
-    elseif e.lvlIn then
-      clauses[#clauses + 1] = roadFill(pick("level"), { a = U.Number(e.lvlIn) })
-    end
-  end
   local work
   if e.story and e.story.n >= 2 then
     local story = e.story.title
@@ -1988,8 +1982,6 @@ local function roadLine(e, family, used, name, withKind, said)
       if story:sub(-#cut) == cut then story = story:sub(1, -#cut - 1) end
     end
     work = roadFill(pick("story"), { story = story })
-  elseif (e.quests or 0) >= 3 then
-    work = roadFill(pick("jobs"), { n = U.Number(e.quests) })
   elseif e.town and not e.town:find(e.name, 1, true) then
     work = roadFill(pick("town"), { town = U.Mid(e.town) })
   elseif e.inn then

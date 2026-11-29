@@ -5737,7 +5737,7 @@ do
   check(elAt and wfAt and elAt < wfAt, "in the order they were reached")
   check(story:find("Defias trouble", 1, true) and not story:find("Defias trouble in Westfall", 1, true), "with the storyline worked on there")
   check(story:find("Aldric", 1, true) and (story:find("twice", 1, true)), "and how often they fell there")
-  check(story:find("ten to seventeen", 1, true) or story:find("level ten", 1, true), "and the levels while there")
+  check(not story:find("level ", 1, true) and not story:find(" jobs", 1, true), "levels and job counts are left to the statistics")
   check(story:find("Deadmines", 1, true) and story:find("Edwin VanCleef", 1, true), "and the dungeon and master")
   check(not story:find("Wetlands", 1, true), "four lands leave room for only two more lines (the land left at once goes first)")
   do

@@ -326,7 +326,12 @@ end
 -- Lands whose names take "the" mid-sentence though the game leaves it off: "in the
 -- Wetlands", never "in Wetlands".
 U.TAKES_THE = { ["Wetlands"] = true, ["Eastern Plaguelands"] = true, ["Western Plaguelands"] = true, ["Badlands"] = true,
-  ["Blasted Lands"] = true, ["Burning Steppes"] = true, ["Searing Gorge"] = true, ["Swamp of Sorrows"] = true }
+  ["Blasted Lands"] = true, ["Burning Steppes"] = true, ["Searing Gorge"] = true, ["Swamp of Sorrows"] = true,
+  ["South Seas"] = true, ["Forbidding Sea"] = true, ["Red Rocks"] = true, ["Scarlet Monastery"] = true,
+  ["Echo Isles"] = true, ["Gurubashi Arena"] = true, ["Mage Quarter"] = true, ["Wizard's Sanctum"] = true,
+  ["Cenarion Enclave"] = true, ["Cleft of Shadow"] = true,
+  -- Arathi Basin's bases.
+  ["Stables"] = true, ["Blacksmith"] = true, ["Farm"] = true, ["Gold Mine"] = true, ["Lumber Mill"] = true }
 function U.Mid(name)
   if type(name) ~= "string" then return name end
   if U.TAKES_THE[name] then return "the " .. name end
