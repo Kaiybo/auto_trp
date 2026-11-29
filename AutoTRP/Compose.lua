@@ -3090,9 +3090,22 @@ function Compose.History()
   local standing = {}
   if rpgd then
     local good, bad = {}, nil
+    -- Two towns at the same standing share one phrase ("is well thought of in Menethil
+    -- Harbor and Auberdine"), not the phrase twice over.
+    local goodTowns, byPhrase = 0, {}
     for _, t in ipairs(rpgd.towns) do
-      if t.value >= 10 and #good < 2 then good[#good + 1] = (ns.Sources.RPGD.Tier(t.value).phrase:gsub("{town}", U.Mid(t.name))) end
+      if t.value >= 10 and goodTowns < 2 then
+        goodTowns = goodTowns + 1
+        local phrase = ns.Sources.RPGD.Tier(t.value).phrase
+        if byPhrase[phrase] then
+          table.insert(byPhrase[phrase], U.Mid(t.name))
+        else
+          byPhrase[phrase] = { U.Mid(t.name) }
+          good[#good + 1] = phrase
+        end
+      end
     end
+    for i, phrase in ipairs(good) do good[i] = (phrase:gsub("{town}", U.Join(byPhrase[phrase]))) end
     local worst = rpgd.towns[#rpgd.towns]
     if worst and worst.value <= -20 then bad = (ns.Sources.RPGD.Tier(worst.value).phrase:gsub("{town}", U.Mid(worst.name))) end
     if #good > 0 then
