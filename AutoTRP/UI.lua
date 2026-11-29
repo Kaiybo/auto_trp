@@ -87,10 +87,7 @@ function UI.Update(force, fresh, mood)
   UI.LogWrite(changed, diff, sheet.mood)
   if force then
     if #changed > 0 then
-      local names = {}
-      for i, k in ipairs(changed) do names[i] = TRP.LABELS[k] or k end
-      table.sort(names)
-      ns.Print("Updated: " .. table.concat(names, ", ") .. ".")
+      ns.Print("Updated " .. TRP.Describe(changed) .. ".")
     else
       ns.Print("Your profile is already up to date.")
     end
@@ -387,7 +384,8 @@ end
 -- Total RP 3's colour markup shown as the game's, or taken out for copying.
 local function shown(text)
   if type(text) ~= "string" then return text end
-  text = text:gsub("{icon:([^:}]+):(%d+)}", "|TInterface\\Icons\\%1:%2:%2|t"):gsub("{/?h%d[^}]*}", "")
+  text = text:gsub("{icon:([^:}]+):(%d+)}", "|TInterface\\Icons\\%1:%2:%2|t")
+  text = text:gsub("{h%d[^}]*}(.-){/h%d}", "|cffffd100%1|r")   -- headings, in gold
   return (text:gsub("{col:(%x%x%x%x%x%x)}", "|cff%1"):gsub("{/col}", "|r"))
 end
 local function plainCopy(text)
@@ -768,7 +766,7 @@ local OPTIONS = {
   { path = { "diaryExcerpt" }, label = "Quote your latest diary entry in History" },
   { path = { "journalInProfile" }, label = "Quote your Auto TRP journal in History and Lately when nothing's fresher (/atrp journal)" },
   { path = { "timeNotes" }, label = "Anniversaries, festivals kept and returns from time away, in History and Lately" },
-  { path = { "richText" }, label = "Colour quotes and item names on the About page" },
+  { path = { "richText" }, label = "Colour quotes and item names, and head History's paragraphs, on the About page" },
   { path = { "chronicleGoals" }, label = "Share your open Chronicle goal as an ambition" },
   { path = { "nameFriends" }, label = "Name the players you marked as friends in Social Diary" },
   { path = { "pauseOOC" }, label = "Pause Currently and glances while out of character" },
@@ -863,7 +861,7 @@ UI.TIPS = {
   ["timeNotes"] = "The shape of your time: the hours you keep, a year on the road, a month since a new rank, the festivals you took part in, coming back after days away. Off, History and Lately leave them out.",
   ["fields.stat_since"] = "The \"On the road since\" statistic: the first day on record (when Auto TRP first saw you, or the earliest any addon has). Off, Auto TRP takes down what it wrote there.",
   ["fields.stat_festivals"] = "The \"Festivals kept\" statistic: the festivals you took part in (a holiday buff, quest, item or place seen while it was on) and your days at the Darkmoon Faire. Off, Auto TRP takes down what it wrote there.",
-  ["richText"] = "Uses Total RP 3's colour markup: quotes in cream, items in their quality colour.",
+  ["richText"] = "Uses Total RP 3's markup: quotes in cream, items in their quality colour, and a small heading over each part of History.",
   ["chronicleGoals"] = "Your open Chronicle goal becomes the Ambition glance.",
   ["nameFriends"] = "Friends you marked in Social Diary are named on your profile. Off, they're left out.",
   ["pauseOOC"] = "While Total RP 3 shows you out of character, Currently and the glances stay as they are.",

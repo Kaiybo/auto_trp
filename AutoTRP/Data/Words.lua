@@ -4456,7 +4456,7 @@ W.RACE_CLASS_TEMPER = {
       "Polite to the city watch, and relieved when it passes.",
       "Knows that in the human kingdoms a kind word and ready coin open most doors." },
     PRIEST = { "Speaks of the Light in the plain words of a village chapel, not a cathedral.",
-      "Believes in second chances, and offers them freely.",
+      "Believes in second chances, and in giving them freely.",
       "Takes the Holy Light's teaching as practical advice: tend the sick, feed the hungry, bury the dead." },
     MAGE = { "Has the confidence of someone taught that Dalaran's ways are the proper ones.",
       "Curious and careful, and inclined to mention where {they} studied.",
@@ -4878,7 +4878,7 @@ W.WAR = {
   -- After a battle in the news: ", carrying the flag home twice".
   B_FLAGS = { "carrying the flag home {times}", "bringing the flag home {times}", "and carried the flag home {times}",
     "running the flag home {times}" },
-  B_TOOK = { "taking {count} along the way", "and took {count}", "capturing {count}", "having taken {count}" },
+  B_TOOK = { "taking {count} along the way", "capturing {count}", "having taken {count}" },
   -- Lately glance, back from a battleground.
   L_HELD = { "Back from {place}, where the {side} held {count}.", "Has just come back from {place}, where the {side} ended holding {count}.",
     "Fought in {place} lately; the {side} held {count} by the end.", "Back from {place}: the {side} held {count} when it was over.",

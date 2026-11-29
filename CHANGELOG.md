@@ -27,6 +27,13 @@
 - Fixed: logging out in your capital and back in there days later read as a homecoming.
 - Fixed: one Reincarnation could be counted twice.
 - The journal no longer leaves a stray space or a lone full stop where a place or hour isn't known ("Paused at Goldshire , ...", "Fell .").
+- **History under headings.** Each part of History sits under a small heading (*Beginnings*, *The Road So Far*, *Deeds*, *Lately*, *Friends and Foes*, *These Days*), so a reader can find the part they want on a long page. A part with nothing to say has no heading. Switching off coloured text in the settings leaves them out as well. The preview shows them in gold.
+- **Said once.** Personality no longer picks a line about your race or class that names what your beliefs already name (*"Speaks of the Light in the plain words of a village chapel"* and then *"keep faith in the Light"*).
+- **Back on their feet.** A day or two after a death, *Lately* says the character is back on their feet (*"Was badly hurt by Hogger in Elwynn Forest a day or two ago, but is back on his feet now."*), which matches what Currently and the mood show.
+- **Plainer chat lines.** *"Updated Currently, About: History, all five glances and forty-four statistics."* instead of sixty fields in alphabetical order; a few statistics are named (*"two statistics (deaths and wealth)"*). The fields left alone because they're yours read the same way.
+- **On the Record says a thing once.** With three factions or fewer, *Standing* names them (*"Revered with Stormwind, Honored with the Argent Dawn"*) rather than counting them (*"Revered with 1 faction, Honored with 1"*), and then *Best standing*, which it already says, is left off the record.
+- Fixed: *"They believe in second chances, and offers them freely."*
+- Fixed: *"came back from Arathi Basin with a win, and took two bases, and earned exalted standing"*; it now reads *"...with a win, capturing two bases, and earned..."*.
 
 ## 0.24.0 (2026-11-29): In Its Place
 
