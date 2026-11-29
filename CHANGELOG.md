@@ -8,6 +8,16 @@
 - **Spells with a feeling**: taming a beast, reviving a pet, Divine Intervention, Lay on Hands, Reincarnation, Enslave Demon, the group blessings and more now move the mood as well as being counted.
 - **The festive mood keeps three more seasons**, on the same dates as the festivals kept: the Harvest Festival, Children's Week and the Day of the Dead.
 - **Many more words**: four or so new tells and two new ways to say nearly every mood, two more for each calm temperament, two more lines for every land, more travel and time-of-day phrases, dungeon and city lines (eight new city districts), sixty more of your own emotes that count, about seventy places that matter to a race or class, new racial hours, and new tells for every race and class.
+- Fixed: killing one kind of creature in a seventh land broke Auto TRP's tidying of its bestiary for good (an error on every trim, and nothing kept small after that). Rares and world bosses you've killed are now kept over ones you only glimpsed.
+- Fixed: once you'd met 40 people or rested in 30 towns, every new one was forgotten the moment it was met.
+- Fixed: festivals forgot the land you'd spent the most time in, and an anniversary could be told (and lift the mood) again on every login once there were more than thirty.
+- Fixed: the *Deepest run* statistic errored for a place in wings (the Scarlet Monastery, Blackrock Spire).
+- Fixed: logging out and back in in the same land counted the days away as time spent there.
+- Fixed: a /reload in a group counted it as a new group, and the time a level took could include the night you were logged out.
+- Fixed: a run of days could break overnight when the clocks change.
+- Fixed: logging out in your capital and back in there days later read as a homecoming.
+- Fixed: one Reincarnation could be counted twice.
+- The journal no longer leaves a stray space or a lone full stop where a place or hour isn't known ("Paused at Goldshire , ...", "Fell .").
 
 ## 0.24.0 (2026-11-29): In Its Place
 

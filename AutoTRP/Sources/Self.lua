@@ -52,10 +52,12 @@ end
 S.Bump = bump
 
 -- Keeps a keyed table to `max` entries, forgetting the least-used (then the oldest).
-local function bound(t, max)
+-- keep: the key just added, never the one forgotten (it has no count yet).
+local function bound(t, max, keep)
   local count, worst, wk = 0, nil, nil
   for k, v in pairs(t) do
     count = count + 1
+    if k == keep then v = { n = math.huge } end
     local score = (tonumber(v.n) or 0) * 1e10 + (tonumber(v.last) or 0)
     if not worst or score < worst then worst, wk = score, k end
   end
@@ -88,7 +90,7 @@ local function townRec(name, zone)
   if not t then
     t = { min = 0, quests = 0, zone = zone, n = 0 }
     s.towns[name] = t
-    bound(s.towns, S.KEEP_TOWNS)
+    bound(s.towns, S.KEEP_TOWNS, name)
   end
   return t
 end
@@ -202,7 +204,7 @@ function S.MetNPC(kind)
   if not rec then
     rec = { n = 0, zone = zone, kind = kind }
     s.npcs[name] = rec
-    bound(s.npcs, S.KEEP_NPCS)
+    bound(s.npcs, S.KEEP_NPCS, name)
   end
   rec.n, rec.last, rec.zone = rec.n + 1, now, zone or rec.zone
   if kind == "trainer" then rec.kind = "trainer" end

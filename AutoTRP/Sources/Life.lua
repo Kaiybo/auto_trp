@@ -232,9 +232,11 @@ function L.Level(level)
   if not d or not level then return end
   local e = { t = U.Now(), zone = zone() }
   local pl = d.played
-  if pl and pl.lvl == level - 1 and tonumber(pl.level) then e.played = pl.level + (U.Now() - (pl.t or U.Now())) end
+  -- Only a reading from this session: time logged out isn't time spent on the level.
+  if pl and pl.lvl == level - 1 and tonumber(pl.level) and (pl.t or 0) >= L.sessionStart then e.played = pl.level + (U.Now() - (pl.t or U.Now())) end
   d.levels[level] = e
 end
+L.sessionStart = U.Now()   -- this file loads at login (and /reload, when /played is asked again)
 function L.Played(total, thisLevel)
   local d = store()
   if not d or not tonumber(total) then return end
@@ -249,13 +251,15 @@ function L.Emote(verb)
 end
 
 -- The people in a group, by name: each counted once per group, kept only as a number.
-local inGroup = {}
+-- The group being counted is saved (as hashes), so a /reload mid-group isn't a new group.
 function L.Group(names)
   local d = store()
   if not d then return end
   local co = d.company
   co.people = co.people or {}
-  if #names == 0 then inGroup = {}; return end
+  if type(co.cur) ~= "table" then co.cur = {} end
+  local inGroup = co.cur
+  if #names == 0 then co.cur = {}; return end
   if next(inGroup) == nil then co.groups = (co.groups or 0) + 1 end
   for _, n in ipairs(names) do
     local h = U.Hash(n)

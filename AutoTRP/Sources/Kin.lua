@@ -130,8 +130,12 @@ function K.Tick()
   local r = race()
   local kind = K.Kind(key, r)
   if kind == "capital" then
-    if d.lastCapital and now - d.lastCapital >= K.VISIT_GAP then K.Homecoming(now - d.lastCapital) end
-    d.lastCapital = now
+    -- Only after really being away: logging out in the capital and back in there days later
+    -- is no homecoming.
+    if d.leftCapital and d.lastCapital and now - d.lastCapital >= K.VISIT_GAP then K.Homecoming(now - d.lastCapital) end
+    d.lastCapital, d.leftCapital = now, nil
+  elseif key and d.lastCapital then
+    d.leftCapital = true
   end
   if kind == "capital" or kind == "home" then d.lastHome = now end
   if sub then K.Place(sub) end

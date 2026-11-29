@@ -142,7 +142,9 @@ function R.Arrive(name, t)
   name = U.Plain(name)
   if not d or not name then return false end
   t = t or now()
-  if d.cur and d.cur.zone == name then return false end
+  -- Still here, unless the clock stopped (logged out and back in the same land): then the
+  -- old stay ended at its last look, and this is a new one.
+  if d.cur and d.cur.zone == name and t - (d.cur.tick or t) <= R.GAP then return false end
   -- Logged out somewhere else: the stay there ended at the last look at the clock.
   if d.cur then R.Leave((t - (d.cur.tick or t) > R.GAP) and d.cur.tick or t) end
   local z = record(d, name, t)
