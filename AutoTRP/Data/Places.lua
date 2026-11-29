@@ -241,7 +241,7 @@ W.SUBZONE_FLAVOR = {
   ["Go'Shek Farm"] = { "at Go'Shek Farm", "among the orc fields of Go'Shek Farm", "by the barns of Go'Shek Farm" },
   ["Witherbark Village"] = { "near Witherbark Village", "among the troll huts of Witherbark", "on the edge of the Witherbark lands" },
   ["Faldir's Cove"] = { "at Faldir's Cove", "on the rocky beach of Faldir's Cove", "by the wrecks in Faldir's Cove" },
-  ["Northfold Manor"] = { "at Northfold Manor", "among the ruins of Northfold Manor", "near the ogre-held Northfold Manor" },
+  ["Northfold Manor"] = { "at Northfold Manor", "among the ruins of Northfold Manor", "near the Syndicate-held Northfold Manor" },
   -- Hillsbrad Foothills
   ["Southshore"] = { "in the seaside town of Southshore", "on the docks of Southshore", "among the houses of Southshore" },
   ["Tarren Mill"] = { "in Tarren Mill", "among the Forsaken of Tarren Mill", "under the old church of Tarren Mill" },
@@ -302,7 +302,7 @@ W.SUBZONE_FLAVOR = {
   ["Light's Hope Chapel"] = { "at Light's Hope Chapel", "on the holy ground of Light's Hope Chapel", "among the Argent Dawn at Light's Hope" },
   ["Stratholme"] = { "before the gates of Stratholme", "outside the burnt city of Stratholme", "under the walls of Stratholme" },
   ["Tyr's Hand"] = { "near the Scarlet city of Tyr's Hand", "below the walls of Tyr's Hand", "within sight of Tyr's Hand" },
-  ["Corin's Crossing"] = { "at Corin's Crossing", "in the ruined crossing of Corin's", "among the plague cauldrons of Corin's Crossing" },
+  ["Corin's Crossing"] = { "at Corin's Crossing", "in the ruined crossing of Corin's", "among the Scourge-haunted ruins of Corin's Crossing" },
   ["Darrowshire"] = { "in the ruins of Darrowshire", "among the ghosts of Darrowshire", "on the burnt streets of Darrowshire" },
   ["Plaguewood"] = { "in the Plaguewood", "among the blighted trees of the Plaguewood", "beneath the floating shadow of Naxxramas" },
   ["Terrordale"] = { "in Terrordale", "among the dead houses of Terrordale", "on the haunted ground of Terrordale" },
@@ -693,7 +693,6 @@ W.FESTIVAL_TOWN = {
   hallowsend = { "{where} is decked out for Hallow's End.", "Hallow's End has reached {where}." },
   love = { "{where} is decked in hearts for Love is in the Air." },
   midsummer = { "Midsummer fires burn near {where}." },
-  brewfest = { "Brewfest has come to {where}." },
   lunar = { "{where} is hung with lanterns for the Lunar Festival." },
   noblegarden = { "Noblegarden has come to {where}." },
 }

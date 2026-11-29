@@ -32,7 +32,7 @@ S.FESTIVALS = {
   { key = "winterveil", name = "Winter Veil", from = { 12, 15 }, to = { 1, 2 },
     signs = { "Winter Veil", "Greatfather Winter", "Smokywood", "Mistletoe", "Snowball", "Gingerbread", "Holly", "Winter's Kiss" } },
   { key = "lunar", name = "the Lunar Festival", from = { 1, 20 }, to = { 2, 3 },
-    signs = { "Lunar", "Elder", "Ancestry", "Festival Firecracker", "Red Envelope", "Moonglade" } },
+    signs = { "Lunar", "the Elder", "Ancestry", "Festival Firecracker", "Red Envelope", "Moonglade" } },
   { key = "love", name = "Love is in the Air", from = { 2, 7 }, to = { 2, 20 },
     signs = { "Love is in the Air", "Love Token", "Lovely", "Adoration", "Amorous", "Cologne", "Perfume", "Bouquet" } },
   { key = "noblegarden", name = "Noblegarden", from = { 4, 1 }, to = { 4, 14 },
@@ -43,12 +43,8 @@ S.FESTIVALS = {
     signs = { "Midsummer", "Bonfire", "Fire Festival", "Ribbon Pole", "Ribbon Dance", "Festival of Fire", "Flame Warden", "Flame Keeper" } },
   { key = "harvest", name = "the Harvest Festival", from = { 9, 12 }, to = { 9, 19 },
     signs = { "Harvest Festival", "Harvest Fruit", "Harvest Boar", "Harvest Fish", "Harvest Bread", "Harvest Nectar" } },
-  { key = "brewfest", name = "Brewfest", from = { 9, 20 }, to = { 10, 4 },
-    signs = { "Brewfest", "Brewmaster", "Ram Racing", "Brew of the Month" } },
   { key = "hallowsend", name = "Hallow's End", from = { 10, 18 }, to = { 11, 1 },
     signs = { "Hallow", "Wickerman", "Pumpkin", "Tricked or Treated", "Treat Bag", "Costume", "Candy", "Jack-o'-Lantern" } },
-  { key = "dead", name = "the Day of the Dead", from = { 11, 1 }, to = { 11, 2 },
-    signs = { "Day of the Dead", "Marigold", "Catrina", "Spirit of Remembrance", "Bread of the Dead", "Grim Visage" } },
 }
 S.BY_KEY = {}
 for _, f in ipairs(S.FESTIVALS) do S.BY_KEY[f.key] = f end

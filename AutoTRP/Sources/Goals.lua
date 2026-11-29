@@ -108,7 +108,7 @@ function G.Skills()
       name = U.Plain(name)
       if name and not header then
         out.names[name] = tonumber(rank) or 0
-        if name:find("Riding") then out.riding = math.max(out.riding or 0, tonumber(rank) or 0) end
+        if name:find("Riding") or name == "Undead Horsemanship" or name == "Mechanostrider Piloting" then out.riding = math.max(out.riding or 0, tonumber(rank) or 0) end
         if W.GOAL_PROFS[name] and type(rank) == "number" and rank > 0 then
           out.list[#out.list + 1] = { name = name, rank = rank, max = tonumber(maxRank) }
         end

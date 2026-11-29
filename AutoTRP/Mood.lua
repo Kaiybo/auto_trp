@@ -195,7 +195,7 @@ function Mood.Scores(world)
   if auras.resSick then add("drained", 50, "resurrection sickness") end
 
   -- What's on them: blessings lift, sickness drags.
-  if (auras.worldBuffs or 0) > 0 then add("glorious", 45 + 15 * auras.worldBuffs, "a city's blessing") end
+  if (auras.worldBuffs or 0) > 0 then add("glorious", 45 + 15 * auras.worldBuffs, "a great blessing") end
   if (auras.buffs or 0) >= 3 then add("bolstered", math.min(60, 8 + 8 * auras.buffs), auras.buffs .. " blessings and wards") end
   if auras.wellFed then add("fed", 22, "a good meal") end
   if auras.eating or auras.drinking then add("ease", 12, "eating"); add("fed", 15) end

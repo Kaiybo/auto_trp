@@ -15,8 +15,16 @@
 - **Wistful at the start.** A character of thirty or more back in the land where their people start out is **wistful** (a new mood), more so the longer the road has been.
 - **More small moments** (new `Sources/Triggers.lua`): a whisper or a group invitation lifts the mood (at most every few minutes), the group parting leaves you a little alone, post waiting brings news, a full pack is a burden, talent points spent a satisfaction. *Currently* now knows a battlemaster, a charter to sign, a summons, a campfire's warmth (which also puts you at ease), Levitate, Water Walking, Find Treasure, First Aid and the far-seeing spells (Eye of Kilrogg, Mind Vision, Far Sight).
 - **Spells with a feeling**: taming a beast, reviving a pet, Divine Intervention, Lay on Hands, Reincarnation, Enslave Demon, the group blessings and more now move the mood as well as being counted.
-- **The festive mood keeps three more seasons**, on the same dates as the festivals kept: the Harvest Festival, Children's Week and the Day of the Dead.
+- **The festive mood keeps two more seasons**, on the same dates as the festivals kept: the Harvest Festival and Children's Week.
 - **Many more words**: four or so new tells and two new ways to say nearly every mood, two more for each calm temperament, two more lines for every land, more travel and time-of-day phrases, dungeon and city lines (eight new city districts), sixty more of your own emotes that count, about seventy places that matter to a race or class, new racial hours, and new tells for every race and class.
+- **True to Classic.** A pass over the words for things that came after Classic or were wrong in it:
+  - Brewfest and the Day of the Dead are gone. Neither runs in Classic, but the festive mood, its words and *Festivals kept* still turned up on their dates every year.
+  - A Horde character who leans toward the Light was *Sunwalker-hearted*. Sunwalkers came later, so it's now *Ancestor-blessed*.
+  - The Blackfathom altar's buff is *Blessing of Blackfathom* in Classic (*Boon* is Season of Discovery's), so it's now known as one of the great blessings and isn't mistaken for a paladin's. Those buffs show as *A Great Blessing* rather than *A City's Blessing*, since most of them (Songflower, Dire Maul, Zandalar) don't come from a city.
+  - Forsaken and gnomes have their own riding skills (*Undead Horsemanship*, *Mechanostrider Piloting*). Auto TRP didn't read them, so the swift-mount goal never cleared for them.
+  - Jaedenar's Shadow Council and its demons were counted as satyrs. The Hatefury of Desolace and the Legashi of Azshara are counted now.
+  - Northfold Manor is held by the Syndicate, not ogres, and Corin's Crossing no longer has the Western Plaguelands' cauldrons.
+  - A beast called *Elder* (an Elder Crag Boar, say) no longer counts as keeping the Lunar Festival.
 - Fixed: a druid in travel form was called a stag; in Classic the form is a cheetah, and now reads that way (*"in the shape of a running cheetah"*, *Cheetah-Shaped*).
 - Fixed: killing one kind of creature in a seventh land broke Auto TRP's tidying of its bestiary for good (an error on every trim, and nothing kept small after that). Rares and world bosses you've killed are now kept over ones you only glimpsed.
 - Fixed: once you'd met 40 people or rested in 30 towns, every new one was forgotten the moment it was met.

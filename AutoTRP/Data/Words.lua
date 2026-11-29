@@ -329,7 +329,7 @@ W.MOODS = {
     tells = {
       "Carries the blessing of a whole city's victory and walks like it.",
       "Stands taller for the blessing, and knows it won't last.",
-      "Glowing with a city's blessing, chin high.",
+      "Glowing with a great blessing, chin high.",
       "Walks as if the whole city were still cheering.",
     },
   },
@@ -615,7 +615,7 @@ W.AXIS_BARS = {
 
 -- RPG Dialogue's alignment titles (Effects.TITLES), by faction.
 W.ALIGN_TITLES = {
-  { id = "lightsworn", axis = "light", sign = 1, Alliance = "Lightsworn", Horde = "Sunwalker-hearted" },
+  { id = "lightsworn", axis = "light", sign = 1, Alliance = "Lightsworn", Horde = "Ancestor-blessed" },
   { id = "shadowed", axis = "light", sign = -1, Alliance = "Shadowed", Horde = "Shadow-touched" },
   { id = "lawkeeper", axis = "order", sign = 1, Alliance = "Lawkeeper", Horde = "Loyal Blade" },
   { id = "wildborn", axis = "order", sign = -1, Alliance = "Wild Heart", Horde = "Spirit-walker" },
@@ -1390,8 +1390,6 @@ W.FESTIVALS = {
     tells = { "A soft look about {them}, and a mind somewhere else." } },
   midsummer = { title = "Sun-Warmed", adj = { "Sun-warmed and cheerful", "Full of summer" },
     tells = { "Sun-warmed and slow to stop smiling." } },
-  brewfest = { title = "Brewfest Spirit", adj = { "In the Brewfest spirit", "Ale-happy" },
-    tells = { "Wears {their} {head} at a festive angle and smiles at everyone.", "In the mood for a drink and a song." } },
   lunar = { title = "Honouring Elders", adj = { "Thoughtful, as the old year turns" },
     tells = { "Quiet, with a thought for those who came before." } },
   noblegarden = { title = "Springtime", adj = { "Full of spring" },
@@ -2582,13 +2580,13 @@ W.AURA_LOOK = {
   { names = { "Stoneskin" }, prio = 4.3, glance = "Stoneskin", icon = "Spell_Nature_StoneSkinTotem",
     text = { "{their} skin has the hard grey look of stone", "Looks hard as stone, by a shaman's grace" } },
   { names = { "Rallying Cry of the Dragonslayer", "Songflower Serenade", "Spirit of Zandalar", "Warchief's Blessing",
-    "Fengus' Ferocity", "Mol'dar's Moxie", "Slip'kik's Savvy", "Boon of Blackfathom" }, prio = 3.6, glance = "A City's Blessing", icon = "Spell_Holy_PrayerOfHealing",
+    "Fengus' Ferocity", "Mol'dar's Moxie", "Slip'kik's Savvy", "Blessing of Blackfathom", "Boon of Blackfathom" }, prio = 3.6, glance = "A Great Blessing", icon = "Spell_Holy_PrayerOfHealing",
     text = { "Still carries the blessing of {aura}", "{aura} is still on {them}" } },
   { names = { "Well Fed" }, prefix = "Well Fed", prio = 2, glance = "Well Fed", icon = "Spell_Misc_Food",
     text = { "Has eaten well, and looks it", "Well fed, and the better for it" } },
   { names = { "Mark of the Wild", "Gift of the Wild" }, prio = 1.5, icon = "Spell_Nature_Regeneration",
     text = { "Carries a druid's blessing, the Mark of the Wild" } },
-  { prefix = "Blessing of", prio = 1.5, icon = "Spell_Holy_FistOfJustice", text = { "Carries a paladin's blessing" } },
+  { prefix = "Blessing of", except = { ["Blessing of Blackfathom"] = true }, prio = 1.5, icon = "Spell_Holy_FistOfJustice", text = { "Carries a paladin's blessing" } },
   { prefix = "Greater Blessing of", prio = 1.5, icon = "Spell_Holy_FistOfJustice", text = { "Carries a paladin's blessing" } },
   { names = { "Power Word: Fortitude", "Prayer of Fortitude" }, prio = 1.4, icon = "Spell_Holy_WordFortitude",
     text = { "Stands steadier for a priest's blessing of fortitude" } },
@@ -3080,7 +3078,6 @@ local FESTIVAL_MORE = {
   hallowsend = { adj = { "Mischievous" }, tells = { "Grinning wickedly, as if planning a trick." } },
   love = { adj = { "Starry-eyed" }, tells = { "Smiling softly at nothing." } },
   midsummer = { adj = { "Sunny and warm" }, tells = { "Warm-faced and cheerful." } },
-  brewfest = { adj = { "Ruddy and cheerful" }, tells = { "Ruddy-cheeked and laughing." } },
   lunar = { adj = { "Reflective" }, tells = { "Thoughtful, with a quiet respect for those who came before." } },
   noblegarden = { adj = { "Light-hearted" }, tells = { "Light-hearted and cheerful." } },
 }
@@ -4083,7 +4080,6 @@ W.FESTIVAL_MOODS = {
   hallowsend = { { "uneasy", 10, "Hallow's End after dark", when = "night" } },
   love = { { "lonely", 12, "the season for sweethearts", when = "alone" } },
   midsummer = { { "cheerful", 12, "the long summer days" } },
-  brewfest = { { "merry", 8, "Brewfest" } },
   lunar = { { "homesick", 10, "the old year turning" } },
   noblegarden = { { "cheerful", 10, "spring" } },
 }
@@ -4814,7 +4810,6 @@ for k, more in pairs({
   hallowsend = { adj = { "Ghoulishly cheerful" }, tells = { "Grinning like someone in on a joke.", "Delighted by anything spooky." } },
   love = { adj = { "Sweet-tempered" }, tells = { "Softer in manner than usual.", "Smiles a beat too long at people." } },
   midsummer = { adj = { "Bright and easy" }, tells = { "Easy-going and warm, like the long days.", "Squinting cheerfully into the light." } },
-  brewfest = { tells = { "Cheerful, loud and in no hurry to be anywhere." } },
   lunar = { adj = { "Respectful of the old year", "Mindful of the elders" },
     tells = { "Speaks of absent friends with warmth.", "Calm and respectful, the old year on {their} mind." } },
   noblegarden = { adj = { "Sunny", "Spring-hearted" },
@@ -5166,12 +5161,12 @@ W.WORK = {
     slaying = { "kill", "slay", "slain", "destroy", "cull", "thin their", "thin out", "wipe out", "put down", "exterminate" },
     gathering = { "collect", "gather", "bring me", "recover", "retrieve", "fetch", "samples", "harvest" },
     holiday = { "winter veil", "lunar festival", "hallow's end", "midsummer", "love is in the air", "harvest festival",
-      "children's week", "noblegarden", "brewfest" },
+      "children's week", "noblegarden" },
   },
   -- Quest log headers that say what a job is.
   HOLIDAY = { seasonal = true, ["lunar festival"] = true, ["feast of winter veil"] = true, ["winter veil"] = true,
     ["hallow's end"] = true, ["midsummer fire festival"] = true, ["love is in the air"] = true, ["harvest festival"] = true,
-    ["children's week"] = true, noblegarden = true, brewfest = true },
+    ["children's week"] = true, noblegarden = true },
   CLASS_HEADERS = { warrior = true, paladin = true, hunter = true, rogue = true, priest = true, shaman = true, mage = true,
     warlock = true, druid = true },
   PROF_HEADERS = { fishing = true, cooking = true, ["first aid"] = true, alchemy = true, blacksmithing = true,
@@ -6002,19 +5997,16 @@ local MORE_CALM = {
 for k, lines in pairs(MORE_CALM) do if W.CALM[k] then addUnique(W.CALM[k].tells, lines) end end
 
 -- More seasons (World.Festival, on Sources/Seasons.lua's dates): the Harvest Festival,
--- Children's Week, the Day of the Dead.
+-- Children's Week.
 W.FESTIVALS.harvest = { title = "Thankful", adj = { "Thankful for the harvest", "Mindful of the fallen", "Grateful for the year" },
   tells = { "Quiet and thankful, with a thought for those who fell.", "Calm and grateful, as the year's work comes in." } }
 W.FESTIVALS.children = { title = "Young at Heart", adj = { "Young at heart", "Playful", "Soft-hearted" },
   tells = { "Softer than usual, with a smile for every child in sight.", "Playful, as if remembering being small." } }
-W.FESTIVALS.dead = { title = "Remembering", adj = { "Remembering the dead", "Wistful and merry", "Fond of absent friends" },
-  tells = { "Merry and sad at once, as the dead are remembered.", "Has a thought for old friends gone, and a smile for them anyway." } }
 for k, m in pairs({
   winterveil = { adj = { "Full of good cheer" }, tells = { "Wishes everyone a merry Winter Veil, strangers included." } },
   hallowsend = { adj = { "Ghoulishly cheerful" }, tells = { "Grins in a way that's meant to be frightening, and isn't." } },
   love = { adj = { "Sweet on someone" }, tells = { "Has a dreamy, faraway smile." } },
   midsummer = { adj = { "Full of the long days" }, tells = { "Sun-browned and easy, in no hurry for the day to end." } },
-  brewfest = { adj = { "Merry with the season's ale" }, tells = { "Talks about ale with the seriousness others save for war." } },
   lunar = { adj = { "Mindful of the elders" }, tells = { "Respectful and quiet, as the old year passes." } },
   noblegarden = { adj = { "Springlike" }, tells = { "Light-footed and cheerful, to match the season." } },
 }) do

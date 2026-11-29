@@ -3543,7 +3543,9 @@ function Compose.NowMarks(c)
     local hit
     for _, n in ipairs(e.names or {}) do if names[n] then hit = n; break end end
     if not hit and e.prefix then
-      for n in pairs(names) do if n:sub(1, #e.prefix) == e.prefix then hit = n; break end end
+      for n in pairs(names) do
+        if n:sub(1, #e.prefix) == e.prefix and not (e.except and e.except[n]) then hit = n; break end
+      end
     end
     if hit and (e.glance or not quiet) then
       if not e.glance then quiet = true end

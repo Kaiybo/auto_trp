@@ -7748,10 +7748,15 @@ do
 
   -- More seasons, on the same dates as Sources/Seasons.lua.
   local oldDate = date
-  for _, c in ipairs({ { 5, 3, "children" }, { 11, 2, "dead" }, { 9, 14, "harvest" } }) do
+  for _, c in ipairs({ { 5, 3, "children" }, { 9, 14, "harvest" } }) do
     date = function(fmt, t) if fmt == "*t" then return { month = c[1], day = c[2] } end return oldDate(fmt, t) end
     local f = ns.World.Festival()
     check(f == c[3] and W.FESTIVALS[f] ~= nil, "the festive mood knows " .. c[3])
+  end
+  -- Brewfest and the Day of the Dead came after Classic: no festive mood on their dates.
+  for _, c in ipairs({ { 9, 25 }, { 11, 2 } }) do
+    date = function(fmt, t) if fmt == "*t" then return { month = c[1], day = c[2] } end return oldDate(fmt, t) end
+    check(ns.World.Festival() == nil, "no festival on " .. c[1] .. "/" .. c[2])
   end
   date = oldDate
 

@@ -159,11 +159,11 @@ local function aura(unit, i, filter)
   return nil
 end
 
--- Big buffs worth remembering: the kind a whole city cheers for.
+-- Big buffs worth remembering: the kind a whole land talks of.
 local WORLD_BUFFS = {
   ["Rallying Cry of the Dragonslayer"] = true, ["Songflower Serenade"] = true, ["Spirit of Zandalar"] = true,
   ["Warchief's Blessing"] = true, ["Fengus' Ferocity"] = true, ["Mol'dar's Moxie"] = true,
-  ["Slip'kik's Savvy"] = true, ["Sayge's Dark Fortune of Damage"] = true, ["Boon of Blackfathom"] = true,
+  ["Slip'kik's Savvy"] = true, ["Sayge's Dark Fortune of Damage"] = true, ["Blessing of Blackfathom"] = true, ["Boon of Blackfathom"] = true,
 }
 
 function World.Auras()
@@ -432,11 +432,9 @@ function World.Festival()
   if m == 10 and day >= 18 or (m == 11 and day <= 1) then return "hallowsend" end
   if m == 2 and day >= 7 and day <= 20 then return "love" end
   if (m == 6 and day >= 21) or (m == 7 and day <= 5) then return "midsummer" end
-  if m == 9 and day >= 20 or (m == 10 and day <= 4) then return "brewfest" end
   if m == 1 and day >= 20 or (m == 2 and day <= 3) then return "lunar" end
   if m == 4 and day >= 1 and day <= 14 then return "noblegarden" end
   -- The same dates as Sources/Seasons.lua keeps them.
-  if m == 11 and day == 2 then return "dead" end
   if m == 5 and day >= 1 and day <= 7 then return "children" end
   if m == 9 and day >= 12 and day <= 19 then return "harvest" end
   return nil
