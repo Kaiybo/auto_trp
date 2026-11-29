@@ -6710,7 +6710,8 @@ do
 
   -- The statistic, and the Full title from real standing.
   local stat = C.Stats().renown
-  check(stat == "Revered with 1 faction, Honored with 1, out of favour with 1", "the Standing statistic: " .. tostring(stat))
+  check(stat == "Revered with Stormwind, Honored with the Argent Dawn, out of favour with 1", "the Standing statistic names a few factions: " .. tostring(stat))
+  check(not (C.Record(C.Stats()) or ""):find("Best standing", 1, true), "and Best standing, which it already says, is left off the record")
   check(ns.TRP.FIELDS.stat_renown ~= nil and ns.db.fields.stat_renown == true, "the Standing statistic has its own switch, on by default")
   local tip = ns.UI.TipFor({ path = { "fields", "stat_renown" } })
   check(tip and tip:find("Standing", 1, true), "and a tooltip: " .. tostring(tip))

@@ -4876,7 +4876,7 @@ W.WAR = {
   -- After a battle in the news: ", carrying the flag home twice".
   B_FLAGS = { "carrying the flag home {times}", "bringing the flag home {times}", "and carried the flag home {times}",
     "running the flag home {times}" },
-  B_TOOK = { "taking {count} along the way", "and took {count}", "capturing {count}", "having taken {count}" },
+  B_TOOK = { "taking {count} along the way", "capturing {count}", "having taken {count}" },
   -- Lately glance, back from a battleground.
   L_HELD = { "Back from {place}, where the {side} held {count}.", "Has just come back from {place}, where the {side} ended holding {count}.",
     "Fought in {place} lately; the {side} held {count} by the end.", "Back from {place}: the {side} held {count} when it was over.",

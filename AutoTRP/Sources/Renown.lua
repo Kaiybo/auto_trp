@@ -574,12 +574,23 @@ end
 -- The "Standing" statistic: "Exalted with 1, Revered with 3, Honored with 2", and how many
 -- they've fallen out of favour with (only those Auto TRP saw them lose standing with).
 function R.Stat(world, rn)
-  local count = {}
+  local count, names, total = {}, {}, 0
   for _, f in ipairs(world and world.factions or {}) do
-    if f.word then count[f.word] = (count[f.word] or 0) + 1 end
+    if f.word then
+      count[f.word] = (count[f.word] or 0) + 1
+      names[f.word] = names[f.word] or {}
+      table.insert(names[f.word], ns.Words.FactionName(f.name))
+      if f.word == "Exalted" or f.word == "Revered" or f.word == "Honored" then total = total + 1 end
+    end
   end
   local parts = {}
+  -- A few factions are named ("Revered with Stormwind, Honored with the Argent Dawn"); more
+  -- are counted.
+  local named = total > 0 and total <= 3
   for _, w in ipairs({ "Exalted", "Revered", "Honored" }) do
+    if named and names[w] then parts[#parts + 1] = w .. " with " .. U.Join(names[w]) end
+  end
+  for _, w in ipairs(named and {} or { "Exalted", "Revered", "Honored" }) do
     -- "Revered with 2 factions, Honored with 3": the noun once, on the first.
     if count[w] then parts[#parts + 1] = w .. " with " .. count[w] .. (#parts == 0 and (" " .. U.Plural(count[w], "faction")) or "") end
   end
@@ -589,5 +600,5 @@ function R.Stat(world, rn)
   end
   if cold > 0 then parts[#parts + 1] = (#parts > 0 and ("out of favour with " .. cold) or ("Out of favour with " .. cold .. " " .. U.Plural(cold, "faction"))) end
   if #parts == 0 then return nil end
-  return table.concat(parts, ", ")
+  return table.concat(parts, ", "), named
 end

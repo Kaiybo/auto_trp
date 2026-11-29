@@ -1869,7 +1869,8 @@ local function joinRun(list)
   local n = #list
   if n < 2 then return U.Join(list) end
   for _, x in ipairs(list) do
-    if x:find(" and ", 1, true) then return table.concat(list, ", ", 1, n - 1) .. ", and " .. list[n] end
+    -- A part that already has its own "and" or comma takes a comma before the last "and".
+    if x:find(" and ", 1, true) or x:find(",", 1, true) then return table.concat(list, ", ", 1, n - 1) .. ", and " .. list[n] end
   end
   return U.Join(list)
 end
@@ -3708,6 +3709,8 @@ function Compose.Record(stats, on)
     if not st or st.info or st.retired or (on and not on(key)) then return nil end
     v = type(v) == "string" and U.Plain(v) or nil
     if not v or v == "None yet" then return nil end
+    -- Best standing, when the Standing line already says it word for word, isn't told twice.
+    if key == "standing" and type(stats.renown) == "string" and stats.renown:find(v, 1, true) then return nil end
     return st, v
   end
   local function line(st, v)
@@ -3806,7 +3809,8 @@ function Compose.Stats()
   if top and top.word then out.standing = top.word .. " with " .. W.FactionName(top.name) end
   local books = #Compose.Books()
   if books > 0 then out.books = figure(books) end
-  out.renown = ns.Sources.Renown and ns.Sources.Renown.Stat(world, c.renown) or nil
+  local named
+  if ns.Sources.Renown then out.renown, named = ns.Sources.Renown.Stat(world, c.renown) end
   -- Auto TRP's own record of life on the road.
   local life = c.life
   if life then
