@@ -1478,6 +1478,7 @@ local HELP = {
   { "/atrp journal today", "today's entry, in your own chat (never sent to anyone)" },
   { "/atrp log [n]", "the last writes to your profile: what changed, from what to what, and why" },
   { "/atrp spells", "the spells and abilities you cast most" },
+  { "/atrp record", "what Auto TRP has seen for itself (lands, dungeons, deaths, rares, kills, books, home, companions, duels, fish, flights) and since when" },
   { "/atrp names", "every name you've earned, what for, and which one you wear, plus the ones within reach in your quest log" },
   { "/atrp name <number|auto>", "wear one of your earned names (auto: the greatest deed's)" },
   { "/atrp slot <glance> <1-5|0>", "move a glance (mood, lately, company, ambition, marks) to another slot, or 0 to drop it" },
@@ -1621,6 +1622,62 @@ function UI.ChooseName(arg)
 end
 
 -- The mood journal: the last week, a line a day.
+-- What Auto TRP has seen for itself, from the game alone (Sources/Deeds.lua, Life.lua and
+-- Bestiary.lua): the same facts the profile is written from when the other addons aren't
+-- there, and since when they've been kept.
+function UI.ListRecord()
+  local S = ns.Sources
+  local deeds, life = S.Deeds.Read(), S.Life and S.Life.Read()
+  local beasts = S.Bestiary and S.Bestiary.Read()
+  if not deeds or not life then ns.Print("Nothing recorded yet.") return end
+  local function n(x)   -- figures, with thousands marked ("1,240")
+    local s = tostring(math.floor(tonumber(x) or 0))
+    while true do local k; s, k = s:gsub("^(%d+)(%d%d%d)", "%1,%2"); if k == 0 then return s end end
+  end
+  local function article(word) return (word:lower():match("^[aeiou]") and "an " or "a ") .. word end
+  local since = math.min(deeds.since or math.huge, life.since or math.huge, beasts and beasts.since or math.huge)
+  local began = since < math.huge and since > 1 and date and date("%d %b %Y", since):gsub("^0", "") or nil
+  ns.Print("What Auto TRP has seen for itself" .. (began and (" since " .. began) or "") .. ":")
+  local latest
+  for _, z in ipairs(deeds.zones) do if z.t > 1 and (not latest or z.t > latest.t) then latest = z end end
+  ns.Print("  Lands: " .. n(deeds.lands or #deeds.zones)
+    .. ((deeds.explored or 0) > 0 and (" (" .. n(deeds.explored) .. " from the world map)") or "")
+    .. (latest and (", the latest " .. latest.name) or ""))
+  local inside
+  for _, i in ipairs(deeds.instances) do
+    if (i.kind == "party" or i.kind == "raid") and (not inside or i.last > inside.last) then inside = i end
+  end
+  ns.Print("  Dungeons and raids entered: " .. n(deeds.dungeons) .. (inside and (", the latest " .. U.Mid(inside.name)) or ""))
+  local d = deeds.deaths[#deeds.deaths]
+  local killer = d and d.killer and (d.common and article(d.killer) or d.killer)
+  ns.Print("  Deaths: " .. n(deeds.deathCount) .. (d and (", the last" .. (killer and (" to " .. killer) or "")
+    .. (d.zone and (" in " .. d.zone) or "")) or ""))
+  local rares = 0
+  for _, b in ipairs(beasts and beasts.seen or {}) do
+    if (b.class == "rare" or b.class == "rareelite") and (b.killed or 0) > 0 then rares = rares + 1 end
+  end
+  ns.Print("  Rare beasts brought down: " .. n(rares))
+  local most, mostN
+  for name, k in pairs(deeds.killsByName or {}) do
+    if not mostN or k > mostN or (k == mostN and name < most) then most, mostN = name, k end
+  end
+  ns.Print("  Creatures slain: " .. n(deeds.kills) .. (most and (", most often " .. most .. " (" .. n(mostN) .. ")") or ""))
+  if #life.books > 0 then
+    local titles = {}
+    for i = 1, math.min(3, #life.books) do titles[i] = "\"" .. life.books[i].name .. "\"" end
+    ns.Print("  Books read: " .. n(#life.books) .. ", among them " .. table.concat(titles, ", "))
+  end
+  local home = U.Plain(U.Call(_G.GetBindLocation))
+  if home then ns.Print("  Home (your hearthstone): " .. home) end
+  if life.people > 0 then
+    ns.Print("  Companions: grouped with " .. n(life.people) .. (life.people == 1 and " other" or " others")
+      .. (life.groups > 0 and (" in " .. n(life.groups) .. (life.groups == 1 and " group" or " groups")) or "") .. " (counted, never named)")
+  end
+  if life.duelsWon + life.duelsLost > 0 then ns.Print("  Duels: " .. n(life.duelsWon) .. " won, " .. n(life.duelsLost) .. " lost") end
+  if life.fish > 0 then ns.Print("  Fish caught: " .. n(life.fish)) end
+  if (deeds.flights or 0) > 0 then ns.Print("  Flights taken: " .. n(deeds.flights)) end
+end
+
 function UI.ListDays()
   local days = ns.Mood.RecentDays(7)
   if #days == 0 then
@@ -1735,6 +1792,8 @@ SlashCmdList.AUTOTRP = function(msg)
     ns.Print(UI.StatusLine())
   elseif cmd == "names" then
     UI.ListNames()
+  elseif cmd == "record" then
+    UI.ListRecord()
   elseif cmd == "spells" then
     local top = ns.Compose.TopSpells(5)
     if #top == 0 then

@@ -3816,7 +3816,7 @@ function Compose.Stats()
     out.deaths = figure(deaths) .. (killer and ((deaths == 1 and ", to " or ", the first to ") .. killer) or "")
   end
   local own = c.deeds or {}
-  local lands = math.max(rpgd and #rpgd.zones or 0, chron and chron.zones or 0, own.zones and #own.zones or 0)
+  local lands = math.max(rpgd and #rpgd.zones or 0, chron and chron.zones or 0, own.lands or (own.zones and #own.zones) or 0)
   if lands > 0 then out.lands = figure(lands) end
   local days = roadDays(c)
   if days and days > 0 then out.road = figure(days) end
