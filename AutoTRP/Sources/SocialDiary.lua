@@ -38,7 +38,6 @@ local function hasTag(entry, tag)
   return false
 end
 
-
 -- A relationship written down for someone who isn't a friend ("Rival", "Owes me money",
 -- "Ex-wife"): they're never named as one.
 local UNFRIENDLY = { "rival", "enemy", "nemesis", "foe", "owes", "debt", "grudge", "traitor", "ex", "former", "estranged",
