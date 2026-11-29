@@ -4,7 +4,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.VERSION = "0.24.0"
+ns.VERSION = "0.25.0"
 
 ---------------------------------------------------------------------------
 -- Events

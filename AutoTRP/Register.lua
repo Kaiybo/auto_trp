@@ -101,7 +101,7 @@ function Compose.Stats()
     local word = roles and ns.Words.STYLE.ROLE[roles[habit.index]]
     if word then out.role = word .. ", by the spells most cast" end
   end
-  -- No statistic left blank (0.24.0): one with nothing to say yet says so.
+  -- No statistic left blank (0.25.0): one with nothing to say yet says so.
   for _, st in ipairs(Compose.STATS) do
     if not st.retired and out[st.key] == nil then out[st.key] = st.key == "guild" and "None" or "None yet" end
   end
@@ -177,7 +177,7 @@ local function musicID(name)
 end
 
 -- Returns the file ID and the music's name, or nil. Where your hearthstone is, else where
--- you are, else (0.24.0, so the field is never left empty) your people's capital and
+-- you are, else (0.25.0, so the field is never left empty) your people's capital and
 -- homeland, else the music of the first lands most travellers know.
 More.MUSIC_LAST = { "Elwynn Forest", "Durotar", "Stormwind City", "Orgrimmar" }
 function More.Music(world)

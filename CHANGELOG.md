@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.25.0 (2026-11-29): Who's There
 
 - **Every glance says who.** The five *At first glance* lines were notes with no subject (*"Smiles easily and lets the world go by."*, *"Was badly hurt by Hogger..."*, *"Jaw clenched, hand on his Mace"*). Each sentence now has one, so a glance reads on its own when someone hovers it:
   - a verb takes the name: *"Aldric smiles easily and lets the world go by."*, *"Aldric was badly hurt by Hogger in Elwynn Forest, a day or two ago."*
