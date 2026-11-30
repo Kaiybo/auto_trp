@@ -8435,5 +8435,14 @@ do
     and E({ loot = { { name = "Cruel Barb" } } }), "a run is worth telling once a boss, wipe, death or find is in it")
 end
 
+-- No runs and no places: no tales, and an uneventful run alone tells nothing either.
+do
+  local R = ns.Runs
+  check(R.Tales(nil, "Aldric") == nil and R.Tales({}, "Aldric") == nil
+    and R.Tales({ delves = { runs = {}, places = {} } }, "Aldric") == nil, "no runs and no places: no tales")
+  local t = R.Tales({ delves = { runs = { { place = "The Deadmines", start = NOW - 7200, stop = NOW - 3600, others = 4 } }, places = {} } }, "Aldric")
+  check(t == nil or #t == 0, "an uneventful run tells nothing")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
