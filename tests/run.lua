@@ -8810,15 +8810,18 @@ do
   end
   table.sort(names)
   local broke = {}
-  for _, e in ipairs(names) do
-    for _, f in ipairs(frames) do
-      if f.events[e] and f.scripts.OnEvent then
-        local ok, err = pcall(f.scripts.OnEvent, f, e)
-        if not ok then broke[#broke + 1] = e .. ": " .. tostring(err) end
+  -- No arguments, then arguments of the wrong kinds.
+  for _, args in ipairs({ {}, { "junk", "junk", "junk" }, { 1, 2, 3 }, { true, {}, -1 } }) do
+    for _, e in ipairs(names) do
+      for _, f in ipairs(frames) do
+        if f.events[e] and f.scripts.OnEvent then
+          local ok, err = pcall(f.scripts.OnEvent, f, e, unpack(args))
+          if not ok then broke[#broke + 1] = e .. "(" .. tostring(args[1]) .. "): " .. tostring(err) end
+        end
       end
     end
   end
-  check(#names > 20 and #broke == 0, "all " .. #names .. " events are handled with no arguments: " .. table.concat(broke, " | "))
+  check(#names > 20 and #broke == 0, "all " .. #names .. " events are handled with no arguments or the wrong kinds: " .. table.concat(broke, " | "))
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))

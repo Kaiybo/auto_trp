@@ -3,7 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
-- Test: every one of the 131 registered events fired with no arguments; none throws.
+- Test: every one of the 131 registered events fired with no arguments and with junk (strings, numbers, booleans, tables); none throws.
 - Test: smoke test running every /atrp command (none throw); on/off toggle.
 - Test: Calling.SpellAction sorting by spell name.
 - Test: Goals.Reputations through C_Reputation.
