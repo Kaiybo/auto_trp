@@ -15,3 +15,9 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 
 ## Not touched
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.
+
+## Audits (no change needed)
+- Every global the addon reads is a real game, TRP3 or Lua API. The ones the offline mock does not define
+  (C_Container, C_GuildInfo, C_Item, C_Reputation, C_UnitAuras, UnitReaction, GetAbandonQuestName,
+  hooksecurefunc, InterfaceOptions*, TRP3_IconUtil, chat fonts) are all reached through U.Call, pcall or a
+  type check, so a client without them is safe. Mocking them would let the tests reach those paths.
