@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Seasons.DateWords ordinals (1st, 2nd, 12th, 13th, 21st, 23rd, 31st).
 - Test: Winter Veil date boundaries across the new year.
 - Test: Life.Inn (a new stay only after an hour away; least-visited inn dropped past forty).
 - Test: Bestiary.Look (players and pets skipped, level gap, skull as far beyond).
