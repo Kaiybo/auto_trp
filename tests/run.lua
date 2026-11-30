@@ -6132,6 +6132,11 @@ do
   S.Store().first = NOW
   check(S.FestivalsOn(at(2025, 10, 25))[1].key == "hallowsend" and #S.FestivalsOn(at(2025, 11, 18)) == 0, "seasons: Hallow's End by the date, none in mid-November")
   check(S.FestivalsOn(at(2026, 1, 1))[1].key == "winterveil" and S.FestivalsOn(at(2026, 1, 1))[1].year == 2025, "seasons: Winter Veil across the new year belongs to its December")
+  do
+    local function wv(y, m, d) for _, f in ipairs(S.FestivalsOn(at(y, m, d, 12))) do if f.key == "winterveil" then return f.year end end end
+    check(wv(2025, 12, 14) == nil and wv(2025, 12, 15) == 2025 and wv(2025, 12, 31) == 2025 and wv(2026, 1, 2) == 2025
+      and wv(2026, 1, 3) == nil, "seasons: Winter Veil runs the 15th of December to the 2nd of January, its first and last days included")
+  end
   check(S.DateWords(at(2025, 3, 3), false) == "the 3rd of March" and S.DateWords(at(2025, 3, 22), true) == "the 22nd of March, 2025"
     and S.DateWords(at(2025, 3, 11), false) == "the 11th of March", "seasons: dates in words: " .. S.DateWords(at(2025, 3, 3), false))
   check(S.Span(11 * 86400) == "eleven days" and S.Span(21 * 86400) == "three weeks" and S.Span(400 * 86400) == "a year", "seasons: spans in words")
