@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Kin.Homecoming counts every return and keeps only the last six.
 - Test: Goals.ClassQuest picks the first class quest the level allows and the spell is missing.
 - Test: Data/Delves.lua integrity (aliases resolve, masters and lines present, no duplicates); Delves.Place by alias.
 - Test: Delves.Judge (wings, full clears, first master standing, unknown places).
