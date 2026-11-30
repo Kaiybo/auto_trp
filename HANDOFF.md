@@ -5,7 +5,8 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 ## Done
 - Test: critters, raids on the other side, fair PvP fights and fights in town are counted.
 - Test: own yells, /e and whispers counted; a name that only starts like yours is not.
-- Still untested Self counters: coinGiven, auctions, spent, holyCasts, groupedMin, soloMin, quietHours, unsmilingHours, quests, abandoned, pickpockets, talks, minutes.
+- Test: holy casts and picked pockets are sorted from spell names.
+- Still untested Self counters: coinGiven, auctions, spent, groupedMin, soloMin, quietHours, unsmilingHours, quests, abandoned, talks, minutes.
 - Test: grey foes count as easy fights, grey neutral ones also as greyNeutral (UnitReaction now mocked there).
 - tools/check.sh checks the version matches across the TOC, Core.lua and CHANGELOG.
 - tools/check.sh fails if an /atrp command is missing from the in-game help.
