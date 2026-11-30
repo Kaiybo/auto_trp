@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- FIX (from memory of the emote texts, worth checking in game): /chicken ("With arms flapping, you strut around...") and /train ("You let off a train whistle...") never matched "^you chicken"/"^you train", and /chicken was dropped for not starting "You". Now "cluck" and "train whistle", and the chicken line is accepted as the player's own.
 - Test: Pack.Kind for mounts, pets, recipes, poles, keys and trade goods.
 - FIX: World.IsInn matched "Hall" and "Rest" anywhere, so the Hall of Explorers, Hall of Champions and Valor's Rest were taken for inns (no town recorded there; Life logged them as inns). Now whole words only, without Hall/Rest.
 - FIX: named Deathguards who give quests (Deathguard Simmer, Dillinger...) were skipped as guards in the people dealt with; only "Deathguard Elite" is skipped now, as "Guard Thomas" already counted. Renown.GUARDS left as is. Worth a CHANGELOG line.
@@ -54,7 +55,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   escaped, letters-only, or plain-text finds; no magic-character bugs found. Short unanchored name patterns were the
   real risk (pronouns, Deathguard) and are fixed.
 - Releases: the release workflow publishes when the TOC version changes on main, so the loop never bumps the
-  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (next).
+  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (#62), /chicken and /train as playful (next).
 - Scanned the full test-run output for typographical glitches (double spaces, space before punctuation, "nil",
   a/an, doubled words). The only hits are deliberate dumps of text before pronoun tags are filled ({their},
   stripped tags in the rumour test); nothing reaches a written field.

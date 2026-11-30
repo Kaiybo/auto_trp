@@ -1994,6 +1994,14 @@ do
   event("CHAT_MSG_TEXT_EMOTE", "Kestrel dances.")
   check(n.says == 20 and n.prayers == 3 and n.playful == 4, "your own /say, prayers and dances are counted, no one else's")
   do
+    local pl, em = n.playful, n.emotes
+    event("CHAT_MSG_TEXT_EMOTE", "With arms flapping, you strut around. Cluck, Cluck, Chicken!")
+    event("CHAT_MSG_TEXT_EMOTE", "You let off a train whistle. Choo Choo!")
+    event("CHAT_MSG_TEXT_EMOTE", "Kestrel lets off a train whistle. Choo Choo!")
+    check(n.playful - pl == 2 and n.emotes - em == 2, "your own /chicken and /train are playful; someone else's aren't")
+    n.playful, n.emotes = pl, em
+  end
+  do
     local says, emotes, whispers = n.says, n.emotes or 0, n.whispers or 0
     event("CHAT_MSG_YELL", "for the Alliance", "Aldric-Silvermoon")
     event("CHAT_MSG_YELL", "for the Horde", "Aldricson")
