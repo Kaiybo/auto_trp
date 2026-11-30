@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: smoke test running every /atrp command (none throw); on/off toggle.
 - Test: Calling.SpellAction sorting by spell name.
 - Test: Goals.Reputations through C_Reputation.
 - Test: Goals.Reputations (headers, header with rep, progress share, zero-width bar).
