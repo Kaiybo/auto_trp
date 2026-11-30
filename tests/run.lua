@@ -8261,5 +8261,15 @@ do
     "generic guards are skipped, named ones who give jobs are people: " .. table.concat(got, "|"))
 end
 
+-- Inns by a whole word in the name; a hall, a library or a graveyard outpost isn't one.
+do
+  local IsInn = ns.World.IsInn
+  local got = {}
+  for _, n in ipairs({ "Lion's Pride Inn", "Shady Rest Inn", "Gallows' End Tavern", "The Farstrider Lodge", "Inner Sanctum",
+    "Hall of Explorers", "Hall of Champions", "Valor's Rest", "Tavernkeep's Cellar" }) do got[#got + 1] = IsInn(n) and "inn" or "-" end
+  check(table.concat(got, ",") == "inn,inn,inn,inn,-,-,-,-,-",
+    "an inn is told by a whole word in its name, not a hall or a graveyard: " .. table.concat(got, ","))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)

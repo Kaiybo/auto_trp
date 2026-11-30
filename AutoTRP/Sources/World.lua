@@ -715,11 +715,12 @@ ns.OnUnit("UNIT_SPELLCAST_SUCCEEDED", "player", function(_, _, _, spellID)
   if def.context and ns.UI then ns.UI.Poke(false) end
 end)
 
--- Inns and taverns, by the words in their names.
-local INN_WORDS = { "Inn", "Tavern", "Rest", "Lodge", "Hall", "Barracks", "Hostel", "Brewery" }
+-- Inns and taverns, by a whole word in their names. Not "Hall" or "Rest": the Hall of
+-- Explorers, the Hall of Champions and Valor's Rest aren't inns (Shady Rest Inn has its Inn).
+local INN_WORDS = { "Inn", "Tavern", "Lodge", "Barracks", "Hostel", "Brewery" }
 function World.IsInn(sub)
   if type(sub) ~= "string" then return false end
-  for _, w in ipairs(INN_WORDS) do if sub:find(w) then return true end end
+  for _, w in ipairs(INN_WORDS) do if sub:find("%f[%a]" .. w .. "%f[%A]") then return true end end
   return false
 end
 
