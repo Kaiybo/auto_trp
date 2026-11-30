@@ -8244,5 +8244,22 @@ do
     "pronouns are read by the first whole word, so her/hers is she: " .. table.concat(got, ","))
 end
 
+-- The people dealt with: a town's generic guards are skipped, a named one who gives jobs isn't.
+do
+  local S = ns.Sources.Self
+  local kGUID, kName, kPlayer = UnitGUID, UnitName, UnitIsPlayer
+  local who
+  UnitGUID = function(u) if u == "npc" then return "Creature-0-1-" .. who end return kGUID(u) end
+  UnitName = function(u) if u == "npc" then return who end return kName(u) end
+  UnitIsPlayer = function(u) if u == "npc" then return false end return kPlayer(u) end
+  local got = {}
+  for _, n in ipairs({ "Deathguard Simmer", "Deathguard Elite", "Guard Thomas", "Stormwind City Guard", "Orgrimmar Grunt" }) do
+    who = n; got[#got + 1] = tostring(S.NPCName())
+  end
+  UnitGUID, UnitName, UnitIsPlayer = kGUID, kName, kPlayer
+  check(table.concat(got, "|") == "Deathguard Simmer|nil|Guard Thomas|nil|nil",
+    "generic guards are skipped, named ones who give jobs are people: " .. table.concat(got, "|"))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)

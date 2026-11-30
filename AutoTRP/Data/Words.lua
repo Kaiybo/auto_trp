@@ -3280,7 +3280,9 @@ W.SELF_INN_TOWN = {
 }
 
 -- NPCs who are part of the scenery, not people one gets to know.
-W.SELF_NPC_SKIP = { "Guard$", "Guardian$", "Patroller$", "Grunt$", "Sentinel$", "Deathguard", "Protector$", "Bruiser$" }
+-- The generic town guards, by the end of their name. A named guard who gives jobs (Deathguard
+-- Simmer, Guard Thomas) is one of the people dealt with like any other.
+W.SELF_NPC_SKIP = { "Guard$", "Guardian$", "Patroller$", "Grunt$", "Sentinel$", "^Deathguard Elite$", "Protector$", "Bruiser$" }
 
 -- Spells that are holy work (prayer, the Light, the spirits and the Earthmother's gifts).
 W.SELF_HOLY = { "^Holy ", "^Flash of Light", "^Flash Heal", "^Heal$", "^Greater Heal", "^Lesser Heal", "^Renew",

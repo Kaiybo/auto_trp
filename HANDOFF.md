@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- FIX: named Deathguards who give quests (Deathguard Simmer, Dillinger...) were skipped as guards in the people dealt with; only "Deathguard Elite" is skipped now, as "Guard Thomas" already counted. Renown.GUARDS left as is. Worth a CHANGELOG line.
 - FIX: U.Pronouns read custom pronouns "her/hers" as he/him (matched "^he"); now matched by whole word, and "hero"/"shell" fall back to they. Test added. Worth a CHANGELOG line at the next release.
 - Test: Core word helpers (Join, Humanize, Truncate, Plural, Number, Roughly, Clamp).
 - Test: Kin.Days wording.
