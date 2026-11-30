@@ -8802,5 +8802,24 @@ do
   check(off == false and on == true, "/atrp off pauses and /atrp on resumes")
 end
 
+-- Every game event the addon listens to, fired with no arguments, is handled without an error.
+do
+  local names, seen = {}, {}
+  for _, f in ipairs(frames) do
+    for e in pairs(f.events) do if not seen[e] then seen[e] = true; names[#names + 1] = e end end
+  end
+  table.sort(names)
+  local broke = {}
+  for _, e in ipairs(names) do
+    for _, f in ipairs(frames) do
+      if f.events[e] and f.scripts.OnEvent then
+        local ok, err = pcall(f.scripts.OnEvent, f, e)
+        if not ok then broke[#broke + 1] = e .. ": " .. tostring(err) end
+      end
+    end
+  end
+  check(#names > 20 and #broke == 0, "all " .. #names .. " events are handled with no arguments: " .. table.concat(broke, " | "))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
