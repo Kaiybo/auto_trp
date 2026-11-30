@@ -8508,5 +8508,31 @@ do
   days[key] = keep
 end
 
+-- Guild changes in the journal: the first look only remembers; then a join, a promotion (not a
+-- demotion) and leaving are written. A note already in the day isn't written twice.
+do
+  local J, key = ns.Journal, ns.Mood.Day()
+  local j = ns.char.journal
+  local keepDay, keepGuild = j.days[key], j.guild
+  local kInfo, kIn = GetGuildInfo, IsInGuild
+  j.days[key], j.guild = nil, nil
+  local g = {}
+  GetGuildInfo = function() return g.name, g.rank, g.index end
+  IsInGuild = function() return g.name ~= nil end
+  J.Guild()                                                        -- no guild, first look
+  g = { name = "Silver Lanterns", rank = "Initiate", index = 4 }; J.Guild()   -- joined
+  g.rank, g.index = "Member", 3; J.Guild()                         -- promoted
+  g.rank, g.index = "Initiate", 4; J.Guild()                       -- demoted: not written
+  g = {}; J.Guild()                                                -- left
+  local what = {}
+  for _, e in ipairs(j.days[key] and j.days[key].ev or {}) do if e.k == "guild" then what[#what + 1] = e.what end end
+  local first = J.Note({ k = "test", text = "Same thing" })
+  local again = J.Note({ k = "test", text = "Same thing" })
+  GetGuildInfo, IsInGuild = kInfo, kIn
+  j.days[key], j.guild = keepDay, keepGuild
+  check(table.concat(what, ",") == "join,rank,left", "guild changes in the journal: join, promotion, leaving: " .. table.concat(what, ","))
+  check(first ~= nil and again == nil, "a note already in the day isn't written twice")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
