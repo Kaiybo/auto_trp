@@ -8057,5 +8057,14 @@ do
   d.flights = f0
 end
 
+-- How much a beast counts: its level over yours plus its kind; and which jobs earn a name.
+do
+  local B, D = ns.Sources.Bestiary, ns.Sources.Deeds
+  check(B.Weight("normal", 2) == 2 and B.Weight("elite", 0) == 6 and B.Weight("rare", -1) == 2 and B.Weight("worldboss", 10) == 30
+    and B.Weight(nil, nil) == 0, "a beast counts for its level over yours and its kind")
+  check(D.EarnsName("Princess Must Die!") and D.EarnsName("Wanted: \"Hogger\"") and not D.EarnsName("Wanted: Syndicate Personnel")
+    and not D.EarnsName("The Killing Fields") and not D.EarnsName(nil), "a famous job or a bounty on someone earns a name; a plain job doesn't")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)

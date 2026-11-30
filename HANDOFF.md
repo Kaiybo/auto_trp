@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Bestiary.Weight and Deeds.EarnsName.
 - Test: flights counted once per taxi, never for a stun.
 - Test: Company.Span at each boundary (a few minutes ... more than a year).
 - Test: Company.Solitude (share grouped after 3 hours, time alone, companions met again and this week).
@@ -23,7 +24,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 
 ## Next ideas
 
-- Untested by name (many reached through events): Calling, Company, Delves, Goals, Kin handlers; Bestiary.Weight; Deeds.EarnsName (one line, covered through BountyTarget).
+- Untested by name (many reached through events): Calling, Company, Delves, Goals, Kin handlers. (Kills, pets and players are already covered by PARTY_KILL tests.)
 
 ## Not touched
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.
