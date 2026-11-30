@@ -2076,8 +2076,14 @@ do
   check(n.gifts == 1, "a gift in a trade is counted")
 
   -- Five hours resting in Goldshire, the last of them in company.
+  local m0, g0, s0, q0, u0 = n.minutes, n.groupedMin, n.soloMin, n.quietHours, n.unsmilingHours
   for i = 1, 300 do state.grouped = i > 240; Self.Tick(60) end
   state.grouped = false
+  -- The first hour had words and dances in it; the next three were silent; the last was in company.
+  check(n.minutes - m0 == 300 and n.groupedMin - g0 == 60 and n.soloMin - s0 == 240
+    and n.quietHours - q0 == 3 and n.unsmilingHours - u0 == 4,
+    "minutes are counted alone or in company, and an hour with no word, emote or company is a quiet one: "
+    .. (n.minutes - m0) .. "/" .. (n.groupedMin - g0) .. "/" .. (n.soloMin - s0) .. "/" .. (n.quietHours - q0) .. "/" .. (n.unsmilingHours - u0))
   check(ns.char.self.towns["Goldshire"] and ns.char.self.towns["Goldshire"].min >= 300 and ns.char.self.towns["Goldshire"].quests == 7,
     "time and jobs in Goldshire count for Goldshire, inn and all")
 

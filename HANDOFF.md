@@ -9,7 +9,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Test: coin spent at merchants, coin given in trades, auctions posted.
 - Test: one talk per NPC visit (players, guards skipped), quests turned in counted.
 - Test harness mocks hooksecurefunc and AbandonQuest; a job given up on is counted.
-- Still untested Self counters: groupedMin, soloMin, quietHours, unsmilingHours, minutes.
+- Test: minutes alone and in company, quiet hours and unsmiling hours. Every Self counter now has a test.
 - Test: grey foes count as easy fights, grey neutral ones also as greyNeutral (UnitReaction now mocked there).
 - tools/check.sh checks the version matches across the TOC, Core.lua and CHANGELOG.
 - tools/check.sh fails if an /atrp command is missing from the in-game help.
