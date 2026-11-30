@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Company.Span at each boundary (a few minutes ... more than a year).
 - Test: Company.Solitude (share grouped after 3 hours, time alone, companions met again and this week).
 - Test: the kill tally (Deeds.TrimKills) keeps the 300 most-killed once past cap + slack.
 - Test: critters, raids on the other side, fair PvP fights and fights in town are counted.

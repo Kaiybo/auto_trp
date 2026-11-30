@@ -8026,5 +8026,19 @@ do
   ns.char.company, state.grouped = keep, keepGrouped
 end
 
+-- A stretch of time as a person says it, at each boundary.
+do
+  local Span = ns.Sources.Company.Span
+  local cases = { { -1, nil }, { "x", nil }, { 0, "a few minutes" }, { 19 * 60, "a few minutes" }, { 20 * 60, "half an hour" },
+    { 45 * 60, "an hour or so" }, { 2 * 3600, "a couple of hours" }, { 5 * 3600, "some hours" }, { 86400, "a day" },
+    { 3 * 86400, "three days" }, { 7 * 86400, "a week" }, { 14 * 86400, "a fortnight" }, { 21 * 86400, "three weeks" },
+    { 30 * 86400, "a month" }, { 90 * 86400, "three months" }, { 400 * 86400, "more than a year" } }
+  local bad = {}
+  for _, c in ipairs(cases) do
+    if Span(c[1]) ~= c[2] then bad[#bad + 1] = tostring(c[1]) .. "=" .. tostring(Span(c[1])) end
+  end
+  check(#bad == 0, "a stretch of time reads as a person says it: " .. table.concat(bad, ", "))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
