@@ -16,4 +16,9 @@ for t in $toc; do [ -f "AutoTRP/$t" ] || { echo "toc lists missing file: $t"; ba
 for f in $(cd AutoTRP && find . -name '*.lua' | sed 's|^\./||'); do
   grep -qxF "$f" <<<"$toc" || { echo "not in toc: $f"; bad=1; }
 done
+# Every /atrp command is in the in-game help (aliases of the settings window excepted)
+for c in $(grep -o 'cmd == "[a-z]*"' AutoTRP/UI.lua | sed 's/.*"\(.*\)"/\1/' | sort -u); do
+  case $c in settings|config) continue;; esac
+  grep -q "/atrp $c" AutoTRP/UI.lua || { echo "/atrp $c is not in the help"; bad=1; }
+done
 [ $bad = 0 ] && echo "check: ok" || { echo "check: FAILED"; exit 1; }
