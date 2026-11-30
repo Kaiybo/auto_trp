@@ -8082,5 +8082,28 @@ do
   check(j.got == 2 and j.of == nil and j.full == nil, "a place not on the list: only how many fell")
 end
 
+-- The dungeon list holds together: every alias leads to a place, every place has masters and
+-- lines, and no master is listed twice in one place.
+do
+  local W, Dv = ns.Words, ns.Sources.Delves
+  local bad = {}
+  for alias, to in pairs(W.DELVE_ALIAS) do if not W.DELVES[to] then bad[#bad + 1] = "alias " .. alias end end
+  for name, e in pairs(W.DELVES) do
+    local wings = e.wings or { { bosses = e.bosses } }
+    local seen = {}
+    for _, w in ipairs(wings) do
+      if type(w.bosses) ~= "table" or #w.bosses == 0 then bad[#bad + 1] = name .. " has a wing with no masters" end
+      for _, b in ipairs(w.bosses or {}) do
+        if seen[b] then bad[#bad + 1] = name .. " lists " .. b .. " twice" end
+        seen[b] = true
+      end
+    end
+    if type(e.lines) ~= "table" or #e.lines == 0 then bad[#bad + 1] = name .. " has no lines" end
+  end
+  check(#bad == 0, "the dungeon list holds together: " .. table.concat(bad, "; "))
+  check(Dv.Place("Stockade") == W.DELVES["The Stockade"] and Dv.Place("Nowhere") == nil and Dv.Place(nil) == nil,
+    "a place is found by any of its names")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
