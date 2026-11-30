@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Delves.Judge (wings, full clears, first master standing, unknown places).
 - Test: Bestiary.Weight and Deeds.EarnsName.
 - Test: flights counted once per taxi, never for a stun.
 - Test: Company.Span at each boundary (a few minutes ... more than a year).

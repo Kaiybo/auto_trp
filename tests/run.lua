@@ -8066,5 +8066,21 @@ do
     and not D.EarnsName("The Killing Fields") and not D.EarnsName(nil), "a famous job or a bounty on someone earns a name; a plain job doesn't")
 end
 
+-- How a run is judged against the place's masters: the wing, a full clear, who's left standing.
+do
+  local Dv = ns.Sources.Delves
+  local function run(place, ...) local b = {}; for _, n in ipairs({ ... }) do b[#b + 1] = { name = n } end return { place = place, bosses = b } end
+  local j = Dv.Judge(run("Scarlet Monastery", "Houndmaster Loksey", "Arcanist Doan", "Arcanist Doan"))
+  check(j.wing == "the Library" and j.full and j.got == 2 and j.of == 2 and j.standing == nil,
+    "a run is judged by its wing, and a master killed twice counts once")
+  j = Dv.Judge(run("Scarlet Monastery", "High Inquisitor Fairbanks"))
+  check(j.wing == "the Cathedral" and not j.full and j.got == 1 and j.of == 3 and j.standing == "Scarlet Commander Mograine",
+    "a wing left half done names the first master still standing")
+  j = Dv.Judge(run("The Deadmines", "Rhahk'Zor", "Sneed", "Gilnid", "Mr. Smite", "Captain Greenskin", "Edwin VanCleef"))
+  check(j.full and j.got == 6 and j.of == 6, "a place without wings: every master down is a full clear")
+  j = Dv.Judge(run("Nowhere Known", "Someone", "Someone Else"))
+  check(j.got == 2 and j.of == nil and j.full == nil, "a place not on the list: only how many fell")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
