@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: grey foes count as easy fights, grey neutral ones also as greyNeutral (UnitReaction now mocked there).
 - tools/check.sh checks the version matches across the TOC, Core.lua and CHANGELOG.
 - tools/check.sh fails if an /atrp command is missing from the in-game help.
 - tools/check.sh also checks the TOC against the files on disk.
