@@ -8007,5 +8007,24 @@ do
   ns.char.deeds = keep
 end
 
+-- Solitude: no share until three hours are counted; how long alone, and companions met again.
+do
+  local Co = ns.Sources.Company
+  local keep, keepGrouped = ns.char.company, state.grouped
+  state.grouped = false
+  ns.char.company = { since = NOW - 86400, time = { group = 3600, alone = 3600 }, companions = {
+    a = { n = 3, last = NOW - 86400 }, b = { n = 1, last = NOW - 30 * 86400 }, c = { n = 2, last = NOW - 20 * 86400 } } }
+  local sol = Co.Solitude()
+  check(sol.share == nil and sol.neverGrouped and sol.aloneFor == 86400 and sol.recurring == 2 and sol.week == 1 and sol.known == 3,
+    "solitude: no share under three hours, alone since the start, companions met again and this week counted")
+  ns.char.company.time.alone, ns.char.company.lastGrouped = 3 * 3600, NOW - 600
+  sol = Co.Solitude()
+  check(sol.share == 0.25 and sol.aloneFor == 600 and not sol.neverGrouped, "solitude: the share grouped, and time since the last group")
+  state.grouped = true
+  sol = Co.Solitude()
+  check(sol.aloneFor == nil, "solitude: no time alone while in a group")
+  ns.char.company, state.grouped = keep, keepGrouped
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
