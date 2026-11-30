@@ -218,7 +218,7 @@ Copy the `AutoTRP` folder into `World of Warcraft/<your Forever folder>/Interfac
 | `/atrp release <field\|all>` | take a field back |
 | `/atrp mood` (or `/atrp why`) | how your character feels, and why |
 | `/atrp feel <mood>` | choose a mood for the next hour (`/atrp feel` lists them, `/atrp feel clear` lets it go) |
-| `/atrp intent <text>` | add what you're up to to Currently for two hours (*"Looking for passage to Theramore."*) |
+| `/atrp intent <text>` | add your plans to Currently for two hours (*"Looking for passage to Theramore."*) |
 | `/atrp days` | the mood journal: the last week of feelings and places |
 | `/atrp journal` | your character's journal, a day's entry for each day you played, newest first |
 | `/atrp journal today` | today's entry, in your own chat (never sent to anyone) |
