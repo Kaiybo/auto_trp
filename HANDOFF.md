@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- FIX: U.Roughly(100) said "more than a hundred" and U.Roughly(1000) "well over a thousand"; exact values now read "a hundred" and "a thousand".
 - Test: Seasons.DateWords ordinals (1st, 2nd, 12th, 13th, 21st, 23rd, 31st).
 - Test: Winter Veil date boundaries across the new year.
 - Test: Life.Inn (a new stay only after an hour away; least-visited inn dropped past forty).
@@ -61,7 +62,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   escaped, letters-only, or plain-text finds; no magic-character bugs found. Short unanchored name patterns were the
   real risk (pronouns, Deathguard) and are fixed.
 - Releases: the release workflow publishes when the TOC version changes on main, so the loop never bumps the
-  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (#62), /chicken and /train as playful (next).
+  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (#62), /chicken and /train as playful (#65), exactly 100 or 1000 read as "a hundred"/"a thousand" (next).
 - Scanned the full test-run output for typographical glitches (double spaces, space before punctuation, "nil",
   a/an, doubled words). The only hits are deliberate dumps of text before pronoun tags are filled ({their},
   stripped tags in the rumour test); nothing reaches a written field.
