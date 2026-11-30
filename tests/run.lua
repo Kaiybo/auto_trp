@@ -8478,5 +8478,21 @@ do
   days[key] = keep
 end
 
+-- A day's list of kinds stops at its cap; kinds already on it still count up.
+do
+  local J, key = ns.Journal, ns.Mood.Day()
+  local days = ns.char.journal.days
+  local keep = days[key]
+  days[key] = nil
+  for i = 1, J.KINDS + 5 do J.Fish("Fish " .. i, 1, 1) end
+  J.Fish("Fish 1", 4, 1)
+  local f = days[key].fish
+  local kinds = 0
+  for _ in pairs(f.kinds) do kinds = kinds + 1 end
+  check(kinds == J.KINDS and f.kinds["Fish 1"] == 5 and f.n == J.KINDS + 9,
+    "a day's kinds stop at the cap, every fish still counted: " .. kinds .. "/" .. f.n)
+  days[key] = keep
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
