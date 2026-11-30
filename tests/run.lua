@@ -8397,5 +8397,23 @@ do
   check(a == 1 and b == 0 and c == 1, "grey at 45 is 35 and below by the classic rule, or by the game's green range when it has one")
 end
 
+-- Who a run was with: alone, a raid by its size, a handful of others, or friends by name only
+-- when the player lets friends be named and Social Diary knows them.
+do
+  local R = ns.Runs
+  local keepName, keepSd = ns.db.nameFriends, ns.cache.sd
+  local raid = R.Company({ start = NOW, others = 14, kind = "raid" })
+  local few = R.Company({ start = NOW + 1, others = 2, kind = "party" })
+  ns.db.nameFriends, ns.cache.sd = true, { friends = { { name = "Mirelle" } } }
+  local named = R.Company({ start = NOW, others = 3, kind = "party", friends = { "Mirelle", "Stranger" } })
+  ns.db.nameFriends = false
+  local unnamed = R.Company({ start = NOW, others = 3, kind = "party", friends = { "Mirelle" } })
+  ns.db.nameFriends, ns.cache.sd = keepName, keepSd
+  check(raid:find("fifteen") or raid:find("fourteen others"), "a raid by its size: " .. raid)
+  check(few:find("^ with ") and not few:find("Mirelle"), "a party: a few others or their classes: " .. few)
+  check(named == " with Mirelle and two others", "a known friend is named, a stranger never: " .. named)
+  check(not unnamed:find("Mirelle"), "no friend is named unless the player allows it: " .. unnamed)
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
