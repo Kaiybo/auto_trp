@@ -8554,5 +8554,25 @@ do
     "zones in the journal: new ground, nothing for staying put, a return is again: " .. table.concat(zs, ","))
 end
 
+-- Loot in a run: only rare or better, each piece once; past six, the plainest makes room.
+do
+  local Dv = ns.Sources.Delves
+  local d = Dv.Store()
+  local keep = d.cur
+  d.cur = { loot = {} }
+  Dv.Loot("Cruel Barb", 3); Dv.Loot("Cruel Barb", 3); Dv.Loot("Linen Cloth", 1); Dv.Loot("Smite's Mighty Hammer", 3)
+  for i = 1, 4 do Dv.Loot("Blue " .. i, 3) end
+  Dv.Loot("Purple Prize", 4)
+  local names = {}
+  for _, l in ipairs(d.cur.loot) do names[l.name] = l.q end
+  local n = 0
+  for _ in pairs(names) do n = n + 1 end
+  check(n == 6 and names["Purple Prize"] == 4 and not names["Linen Cloth"],
+    "a run keeps six fine pieces at most, each once, the plainest making room for an epic")
+  d.cur.out = true; Dv.Loot("After the run", 4)
+  check(not names["After the run"] and #d.cur.loot == 6, "nothing is taken in once the run is over")
+  d.cur = keep
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
