@@ -432,8 +432,9 @@ function U.Pronouns()
   local p = ns.TRP and ns.TRP.CustomPronouns and ns.TRP.CustomPronouns()
   if type(p) == "string" then
     local l = p:lower()
-    if l:find("^she") then return { sub = "she", obj = "her", pos = "her", be = "is", has = "has", does = "does", s = "s" } end
-    if l:find("^he") then return { sub = "he", obj = "him", pos = "his", be = "is", has = "has", does = "does", s = "s" } end
+    -- A whole word, so "her/hers" reads as she and "hey" or "hero" as nothing.
+    if l:find("^she%f[%A]") or l:find("^her%f[%A]") then return { sub = "she", obj = "her", pos = "her", be = "is", has = "has", does = "does", s = "s" } end
+    if l:find("^he%f[%A]") or l:find("^him%f[%A]") then return { sub = "he", obj = "him", pos = "his", be = "is", has = "has", does = "does", s = "s" } end
   end
   return { sub = "they", obj = "them", pos = "their", be = "are", has = "have", does = "do", s = "" }
 end

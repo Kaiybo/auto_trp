@@ -8233,5 +8233,16 @@ do
   check(#bad == 0, "Core's word helpers (join, humanize, truncate, plural, numbers, roughly, clamp): " .. table.concat(bad, ", "))
 end
 
+-- Pronouns from the profile, by the first whole word.
+do
+  local U, keep = ns.U, ns.TRP.CustomPronouns
+  local function sub(p) ns.TRP.CustomPronouns = function() return p end; return U.Pronouns().sub end
+  local got = { sub("she/her"), sub("She"), sub("her/hers"), sub("he/him"), sub("He/They"), sub("him"), sub("they/them"),
+    sub("hero"), sub("shell"), sub(nil) }
+  ns.TRP.CustomPronouns = keep
+  check(table.concat(got, ",") == "she,she,she,he,he,he,they,they,they,they",
+    "pronouns are read by the first whole word, so her/hers is she: " .. table.concat(got, ","))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
