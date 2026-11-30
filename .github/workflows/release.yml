@@ -46,7 +46,7 @@ jobs:
       - name: Check
         if: steps.released.outputs.skip != 'true'
         run: |
-          for f in $(find AutoTRP -name '*.lua'); do luac5.1 -p "$f"; done
+          tools/check.sh
           lua5.1 tests/run.lua
       - name: Build zip
         if: steps.released.outputs.skip != 'true'
