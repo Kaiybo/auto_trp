@@ -1998,6 +1998,21 @@ do
       "your own yells (realm and all), /e and whispers are counted, never a name that only starts like yours")
     n.says, n.emotes, n.whispers = says, emotes ~= 0 and emotes or nil, whispers ~= 0 and whispers or nil
   end
+  -- Spells sorted by name, once each: holy work and picked pockets; anything else is nothing.
+  do
+    local holy, pp = n.holyCasts or 0, n.pickpockets or 0
+    local keepSpell = C_Spell
+    C_Spell = { GetSpellName = function(id)
+      return ({ [990001] = "Flash Heal", [990002] = "Pick Pocket", [990003] = "Frostbolt", [990004] = "Seal of Righteousness" })[id]
+    end }
+    for _, id in ipairs({ 990001, 990001, 990002, 990003, 990004 }) do event("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", id) end
+    event("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", "not a number")
+    C_Spell = keepSpell
+    check((n.holyCasts or 0) - holy == 3 and (n.pickpockets or 0) - pp == 1,
+      "holy spells and picked pockets are counted by name, other spells aren't: "
+      .. ((n.holyCasts or 0) - holy) .. "/" .. ((n.pickpockets or 0) - pp))
+    n.holyCasts, n.pickpockets = holy ~= 0 and holy or nil, pp ~= 0 and pp or nil
+  end
   ItemTextGetItem = function() return "The Kaldorei and the Well of Eternity" end
   ItemTextGetCreator = function() return nil end
   event("ITEM_TEXT_BEGIN")
