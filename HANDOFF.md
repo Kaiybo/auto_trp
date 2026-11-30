@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Runs.Eventful.
 - Test: Runs.Setback (boss tried most, worst loss, own fall, nothing).
 - Test: Runs.Company (raid size, a few others, friends named only when allowed and known; strangers never).
 - README numbers checked against code: Work caps (30 givers, 30 lands, 40 open jobs) and the 15-second Currently gap match.

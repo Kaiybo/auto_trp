@@ -8428,5 +8428,12 @@ do
     "a setback names the boss that beat them back most, else the worst loss, else their own fall, else nothing")
 end
 
+-- A run worth telling: anything at all happened in it (a boss, a wipe, a death, loot).
+do
+  local E = ns.Runs.Eventful
+  check(not E({}) and E({ bosses = { { name = "Sneed" } } }) and E({ wipes = 1 }) and E({ deaths = 1 }) and E({ mine = 1 })
+    and E({ loot = { { name = "Cruel Barb" } } }), "a run is worth telling once a boss, wipe, death or find is in it")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
