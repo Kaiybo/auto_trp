@@ -8861,5 +8861,32 @@ do
     .. table.concat(broke, " | "))
 end
 
+-- The other addons' saved data may change shape between their versions: any of their top-level
+-- fields holding the wrong kind of value leaves the profile still written.
+do
+  local C = ns.Compose
+  local broke, tried = {}, 0
+  for _, g in ipairs({ "RPGDialogueCharDB", "SocialDiaryCharDB", "ChronicleCharDB" }) do
+    local db = _G[g]
+    if type(db) == "table" then
+      local keys = {}
+      for k in pairs(db) do if type(k) == "string" then keys[#keys + 1] = k end end
+      for _, k in ipairs(keys) do
+        for _, junk in ipairs({ "junk", 5, true }) do
+          local keep = db[k]
+          db[k] = junk
+          tried = tried + 1
+          local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet() end)
+          db[k] = keep
+          if not ok then broke[#broke + 1] = g .. "." .. k .. "=" .. tostring(junk) .. ": " .. tostring(err) end
+        end
+      end
+    end
+  end
+  C.SourcesChanged()
+  check(tried > 10 and #broke == 0, "the other addons' data in an unexpected shape doesn't stop the profile (" .. tried .. " tried): "
+    .. table.concat(broke, " | "))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
