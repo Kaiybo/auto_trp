@@ -8415,5 +8415,18 @@ do
   check(not unnamed:find("Mirelle"), "no friend is named unless the player allows it: " .. unnamed)
 end
 
+-- A run's setback: the boss that beat them back most, else the group's losses, else their own falls.
+do
+  local R = ns.Runs
+  local _, b1 = R.Setback({ start = NOW, others = 0, tries = { ["Rhahk'Zor"] = 2 } }, "Aldric")
+  local t2, b2 = R.Setback({ start = NOW, others = 4, tries = { Sneed = 1, ["Mr. Smite"] = 3 } }, "Aldric")
+  local t3, b3 = R.Setback({ start = NOW, others = 4, tries = {}, bosses = { { name = "Gilnid", lost = 1 }, { name = "Sneed", lost = 2 } } }, "Aldric")
+  local t4 = R.Setback({ start = NOW, others = 0, tries = {}, mine = 1 }, "Aldric")
+  local t5 = R.Setback({ start = NOW, others = 0, tries = {} }, "Aldric")
+  check(b1 == "Rhahk'Zor" and b2 == "Mr. Smite" and t2:find("Mr. Smite") and b3 == "Sneed" and t3:find("Sneed")
+    and type(t4) == "string" and t5 == nil,
+    "a setback names the boss that beat them back most, else the worst loss, else their own fall, else nothing")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
