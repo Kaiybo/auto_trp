@@ -8534,5 +8534,25 @@ do
   check(first ~= nil and again == nil, "a note already in the day isn't written twice")
 end
 
+-- Zones in the journal: a new land is new ground; staying put writes nothing; going back is "again".
+do
+  local J, key = ns.Journal, ns.Mood.Day()
+  local days = ns.char.journal.days
+  local keep, kZone, kInst = days[key], state.zone, IsInInstance
+  IsInInstance = function() return false, "none" end
+  days[key] = nil
+  state.zone = "Elwynn Forest"; J.Zone({})
+  state.zone = "Westfall"; J.Zone({ ["Elwynn Forest"] = true })
+  J.Zone({ ["Elwynn Forest"] = true })
+  state.zone = "Elwynn Forest"; J.Zone({ ["Elwynn Forest"] = true, Westfall = true })
+  local zs = {}
+  for _, e in ipairs(days[key].ev) do
+    if e.k == "zone" then zs[#zs + 1] = e.zone .. (e.first and "+new" or "") .. (e.again and "+again" or "") end
+  end
+  days[key], state.zone, IsInInstance = keep, kZone, kInst
+  check(table.concat(zs, ",") == "Westfall+new,Elwynn Forest+again",
+    "zones in the journal: new ground, nothing for staying put, a return is again: " .. table.concat(zs, ","))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
