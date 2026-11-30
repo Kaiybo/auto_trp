@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: deaths capped at twenty, the first always kept, every one counted. (All saved lists checked: each has a cap.)
 - Test: Style sorts physical shots and throws as ranged, other physical strikes as melee, magic as spell.
 - FIX (from memory of the emote texts, worth checking in game): /chicken ("With arms flapping, you strut around...") and /train ("You let off a train whistle...") never matched "^you chicken"/"^you train", and /chicken was dropped for not starting "You". Now "cluck" and "train whistle", and the chicken line is accepted as the player's own.
 - Test: Pack.Kind for mounts, pets, recipes, poles, keys and trade goods.

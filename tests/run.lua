@@ -8298,5 +8298,18 @@ do
     "carried things are told apart by name and type: " .. table.concat(got, ","))
 end
 
+-- Deaths: the last twenty are kept, and the very first one always (for "the first to...").
+do
+  local D = ns.Sources.Deeds
+  local keep = ns.char.deeds
+  ns.char.deeds = nil
+  D.Read()
+  for i = 1, 25 do D.Death("Killer " .. i, true) end
+  local d = ns.char.deeds
+  check(#d.deaths == 20 and d.deaths[1].killer == "Killer 1" and d.deaths[2].killer == "Killer 7" and d.deaths[20].killer == "Killer 25"
+    and d.deathCount == 25, "deaths: twenty kept, the first always among them, every one counted")
+  ns.char.deeds = keep
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
