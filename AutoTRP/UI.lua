@@ -1439,7 +1439,7 @@ local HELP = {
   { "/atrp release <field|all>", "take a field back" },
   { "/atrp mood", "how your character feels, and why (also /atrp why)" },
   { "/atrp feel <mood>", "choose a mood for the next hour (/atrp feel lists them, /atrp feel clear lets it go)" },
-  { "/atrp intent <text>", "add what you're up to to Currently for two hours (/atrp intent alone clears it)" },
+  { "/atrp intent <text>", "add your plans to Currently for two hours (/atrp intent alone clears it)" },
   { "/atrp days", "the mood journal: the last week of feelings and places" },
   { "/atrp journal", "your character's journal, a day's entry for each day you played, newest first" },
   { "/atrp journal today", "today's entry, in your own chat (never sent to anyone)" },
