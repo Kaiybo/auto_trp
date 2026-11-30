@@ -7985,5 +7985,27 @@ do
   ns.TRP.CustomPronouns = oldPron
 end
 
+-- The kill tally keeps only the creatures killed most once it grows past its cap (and some slack).
+do
+  local D = ns.Sources.Deeds
+  local keep = ns.char.deeds
+  ns.char.deeds = nil
+  D.Read()
+  local d = ns.char.deeds
+  local cap = D.KEEP_KILL_NAMES
+  d.kills = d.kills or {}
+  d.kills.byName, d.kills.names = {}, cap + 100
+  for i = 1, cap + 100 do d.kills.byName["Beast " .. i] = i end
+  D.TrimKills()
+  check(d.kills.names == cap + 100, "the kill tally isn't trimmed until it's past its cap and slack")
+  d.kills.byName["Beast 0"], d.kills.names = 0, cap + 101
+  D.TrimKills()
+  local count = 0
+  for _ in pairs(d.kills.byName) do count = count + 1 end
+  check(count == cap and d.kills.names == cap and d.kills.byName["Beast " .. (cap + 100)] and not d.kills.byName["Beast 100"]
+    and not d.kills.byName["Beast 0"], "past its cap, the kill tally keeps the creatures killed most: " .. count)
+  ns.char.deeds = keep
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)

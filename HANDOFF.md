@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: the kill tally (Deeds.TrimKills) keeps the 300 most-killed once past cap + slack.
 - Test: critters, raids on the other side, fair PvP fights and fights in town are counted.
 - Test: own yells, /e and whispers counted; a name that only starts like yours is not.
 - Test: holy casts and picked pockets are sorted from spell names.
@@ -19,7 +20,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 
 ## Next ideas
 
-- Look for small correctness gaps the tests don't cover yet.
+- Untested by name (many reached through events): Calling, Company, Delves, Goals, Kin handlers; Bestiary.Weight; Deeds.EarnsName, Flight, Instance.
 
 ## Not touched
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.
