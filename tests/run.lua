@@ -8752,5 +8752,23 @@ do
     "reputations: plain headers and empty bars skipped, a header with a standing kept, progress as a share")
 end
 
+-- Reputations on clients with C_Reputation: the same rules from its tables.
+do
+  local G = ns.Sources.Goals
+  local kC = C_Reputation
+  local rows = {
+    { name = "Alliance", isHeader = true, isHeaderWithRep = false },
+    { name = "Darnassus", reaction = 6, currentReactionThreshold = 9000, nextReactionThreshold = 21000, currentStanding = 12000 },
+    "not a table",
+  }
+  C_Reputation = { GetNumFactions = function() return #rows end, GetFactionDataByIndex = function(i) return rows[i] end }
+  G.Invalidate()
+  local r = G.Reputations()
+  C_Reputation = kC
+  G.Invalidate()
+  check(#r == 1 and r[1].name == "Darnassus" and r[1].standing == 6 and r[1].frac == 0.25,
+    "reputations through C_Reputation: header and bad rows skipped, progress as a share")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
