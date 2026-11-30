@@ -211,10 +211,25 @@ end
 -- Saved fields that must be tables (or absent), and seedName a string. Anything else (an older
 -- version's leftovers, a damaged file) is dropped and refilled rather than break the profile.
 ns.CHAR_TABLES = { "mood", "seen", "casts", "changes", "days", "finds", "honours", "lastFight", "milestones", "watched" }
+ns.CHAR_SHAPES = {
+  mood = { emo = "table", why = "table", fights = "table", quests = "table", t = "number", awayPlayed = "number",
+    lastSocial = "number", road = "number", session = "number", stirred = "number", afk = "number" },
+  casts = { n = "table" },
+  company = { lastGrouped = "number" },
+  kin = { lastCapital = "number" },
+  watched = { wealth = "number" },
+}
 function ns.SanitizeChar(c)
   if type(c) ~= "table" then c = {} end
   for _, k in ipairs(ns.CHAR_TABLES) do if c[k] ~= nil and type(c[k]) ~= "table" then c[k] = nil end end
   if c.seedName ~= nil and type(c.seedName) ~= "string" then c.seedName = nil end
+  -- Fields inside the records, by the kind each must be when present.
+  for rec, fields in pairs(ns.CHAR_SHAPES) do
+    local t = c[rec]
+    if type(t) == "table" then
+      for k, kind in pairs(fields) do if t[k] ~= nil and type(t[k]) ~= kind then t[k] = nil end end
+    end
+  end
   return fill(c, ns.CHAR_DEFAULTS)
 end
 

@@ -4953,6 +4953,18 @@ do
   local keepAPI = { UnitRace = UnitRace, UnitClass = UnitClass, GetGameTime = GetGameTime, IsInGroup = IsInGroup,
     GetNumGroupMembers = GetNumGroupMembers, UnitHealth = UnitHealth }
   local keepState = { zone = state.zone, sub = state.sub, resting = state.resting, debuffs = state.debuffs }
+  for rec, fields in pairs(ns.CHAR_SHAPES) do
+    for k in pairs(fields) do
+      if type(ns.char[rec]) == "table" then
+        local keep = ns.char[rec][k]
+        ns.char[rec][k] = "junk"
+        ns.SanitizeChar(ns.char)
+        local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet() end)
+        if not ok then broke[#broke + 1] = rec .. "." .. k .. ": " .. tostring(err) end
+        ns.char[rec][k] = keep
+      end
+    end
+  end
   local keepSeed = ns.char.seedName
   local moods = {}
   for k in pairs(W.MOODS) do moods[#moods + 1] = k end
