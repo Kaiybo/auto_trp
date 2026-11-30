@@ -8,7 +8,8 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Test: holy casts and picked pockets are sorted from spell names.
 - Test: coin spent at merchants, coin given in trades, auctions posted.
 - Test: one talk per NPC visit (players, guards skipped), quests turned in counted.
-- Still untested Self counters: groupedMin, soloMin, quietHours, unsmilingHours, abandoned, minutes.
+- Test harness mocks hooksecurefunc and AbandonQuest; a job given up on is counted.
+- Still untested Self counters: groupedMin, soloMin, quietHours, unsmilingHours, minutes.
 - Test: grey foes count as easy fights, grey neutral ones also as greyNeutral (UnitReaction now mocked there).
 - tools/check.sh checks the version matches across the TOC, Core.lua and CHANGELOG.
 - tools/check.sh fails if an /atrp command is missing from the in-game help.
@@ -25,6 +26,6 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 
 ## Audits (no change needed)
 - Every global the addon reads is a real game, TRP3 or Lua API. The ones the offline mock does not define
-  (C_Container, C_GuildInfo, C_Item, C_Reputation, C_UnitAuras, UnitReaction, GetAbandonQuestName,
-  hooksecurefunc, InterfaceOptions*, TRP3_IconUtil, chat fonts) are all reached through U.Call, pcall or a
+  (C_Container, C_GuildInfo, C_Item, C_Reputation, C_UnitAuras,
+  InterfaceOptions*, TRP3_IconUtil, chat fonts) are all reached through U.Call, pcall or a
   type check, so a client without them is safe. Mocking them would let the tests reach those paths.

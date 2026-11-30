@@ -169,6 +169,12 @@ ChronicleCharDB = {
 ---------------------------------------------------------------------------
 -- Load Auto TRP in TOC order
 ---------------------------------------------------------------------------
+-- hooksecurefunc as the game has it: the original runs, then each hook, with the same arguments.
+hooksecurefunc = function(name, hook)
+  local orig = _G[name]
+  _G[name] = function(...) local r = { orig(...) }; hook(...); return unpack(r) end
+end
+AbandonQuest = function() end
 local ns = {}
 for line in io.lines("AutoTRP/AutoTRP.toc") do
   if line:match("%.lua$") then
@@ -2045,6 +2051,16 @@ do
     check(quests == 9, "each quest turned in is counted: " .. quests)
     n.talks = talks ~= 0 and talks or nil
     ns.char.self.npcs["Smith Argus"] = nil
+  end
+  -- A job given up on (through the game's own AbandonQuest, hooked) is counted, and humbles.
+  do
+    local ab = n.abandoned or 0
+    local keepName = GetAbandonQuestName
+    GetAbandonQuestName = function() return "Lost in the Woods" end
+    AbandonQuest()
+    GetAbandonQuestName = keepName
+    check((n.abandoned or 0) - ab == 1, "a job given up on is counted once: " .. ((n.abandoned or 0) - ab))
+    n.abandoned = ab ~= 0 and ab or nil
   end
   ItemTextGetItem = function() return "The Kaldorei and the Well of Eternity" end
   ItemTextGetCreator = function() return nil end
