@@ -208,12 +208,22 @@ local function fill(db, defaults)
   return db
 end
 
+-- Saved fields that must be tables (or absent), and seedName a string. Anything else (an older
+-- version's leftovers, a damaged file) is dropped and refilled rather than break the profile.
+ns.CHAR_TABLES = { "mood", "seen", "casts", "changes", "days", "finds", "honours", "lastFight", "milestones", "watched" }
+function ns.SanitizeChar(c)
+  if type(c) ~= "table" then c = {} end
+  for _, k in ipairs(ns.CHAR_TABLES) do if c[k] ~= nil and type(c[k]) ~= "table" then c[k] = nil end end
+  if c.seedName ~= nil and type(c.seedName) ~= "string" then c.seedName = nil end
+  return fill(c, ns.CHAR_DEFAULTS)
+end
+
 ns.On("ADDON_LOADED", function(_, loaded)
   if loaded ~= addonName then return end
   AutoTRPDB = fill(type(AutoTRPDB) == "table" and AutoTRPDB or {}, ns.DEFAULTS)
   -- 0.4.0: reactive by default (was 90 seconds).
   if AutoTRPDB.currentlyEvery == 90 then AutoTRPDB.currentlyEvery = 15 end
-  AutoTRPCharDB = fill(type(AutoTRPCharDB) == "table" and AutoTRPCharDB or {}, ns.CHAR_DEFAULTS)
+  AutoTRPCharDB = ns.SanitizeChar(AutoTRPCharDB)
   ns.db, ns.char = AutoTRPDB, AutoTRPCharDB
   -- 0.5.0: who wrote what is kept per profile for the whole account (two characters can
   -- share a profile), and each character has its own glance slots.

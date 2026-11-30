@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- FIX (robustness): a damaged saved field (mood, seen, casts, changes, days, finds, honours, lastFight, milestones, watched holding a non-table, or seedName a non-string) broke rebuilding the profile. ns.SanitizeChar drops such fields on load (Core.lua); a test damages each one three ways.
 - Test: every one of the 131 registered events fired with no arguments and with junk (strings, numbers, booleans, tables); none throws.
 - Test: smoke test running every /atrp command (none throw); on/off toggle.
 - Test: Calling.SpellAction sorting by spell name.
@@ -91,7 +92,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   escaped, letters-only, or plain-text finds; no magic-character bugs found. Short unanchored name patterns were the
   real risk (pronouns, Deathguard) and are fixed.
 - Releases: the release workflow publishes when the TOC version changes on main, so the loop never bumps the
-  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (#62), /chicken and /train as playful (#65), exactly 100 or 1000 read as "a hundred"/"a thousand" (next).
+  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (#62), /chicken and /train as playful (#65), "a hundred"/"a thousand" (#72), damaged saved data no longer breaks the profile (next).
 - Scanned the full test-run output for typographical glitches (double spaces, space before punctuation, "nil",
   a/an, doubled words). The only hits are deliberate dumps of text before pronoun tags are filled ({their},
   stripped tags in the rumour test); nothing reaches a written field.

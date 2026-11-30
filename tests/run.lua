@@ -8824,5 +8824,30 @@ do
   check(#names > 20 and #broke == 0, "all " .. #names .. " events are handled with no arguments or the wrong kinds: " .. table.concat(broke, " | "))
 end
 
+-- Damaged saved data: any field that should be a table (or seedName a string) holding something
+-- else is dropped when the character's data loads, and the profile is still written.
+do
+  local C = ns.Compose
+  local broke = {}
+  for _, k in ipairs(ns.CHAR_TABLES) do
+    for _, junk in ipairs({ "junk", 5, true }) do
+      local keep = ns.char[k]
+      ns.char[k] = junk
+      ns.SanitizeChar(ns.char)
+      local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet() end)
+      if not ok then broke[#broke + 1] = k .. "=" .. tostring(junk) .. ": " .. tostring(err) end
+      ns.char[k] = keep
+    end
+  end
+  local keepSeed = ns.char.seedName
+  ns.char.seedName = true
+  ns.SanitizeChar(ns.char)
+  local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet() end)
+  if not ok then broke[#broke + 1] = "seedName: " .. tostring(err) end
+  ns.char.seedName = keepSeed
+  check(#broke == 0 and type(ns.SanitizeChar(nil)) == "table", "damaged saved fields are dropped on load and the profile is still written: "
+    .. table.concat(broke, " | "))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
