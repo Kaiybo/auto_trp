@@ -6139,6 +6139,11 @@ do
   end
   check(S.DateWords(at(2025, 3, 3), false) == "the 3rd of March" and S.DateWords(at(2025, 3, 22), true) == "the 22nd of March, 2025"
     and S.DateWords(at(2025, 3, 11), false) == "the 11th of March", "seasons: dates in words: " .. S.DateWords(at(2025, 3, 3), false))
+  do
+    local got = {}
+    for _, d in ipairs({ 1, 2, 12, 13, 21, 23, 31 }) do got[#got + 1] = S.DateWords(at(2025, 1, d), false):match("the (%d+%a+)") end
+    check(table.concat(got, ",") == "1st,2nd,12th,13th,21st,23rd,31st", "seasons: every ordinal reads right: " .. table.concat(got, ","))
+  end
   check(S.Span(11 * 86400) == "eleven days" and S.Span(21 * 86400) == "three weeks" and S.Span(400 * 86400) == "a year", "seasons: spans in words")
   -- Twelve days running, by night, the last week of them in Undercity at Hallow's End
   -- with the festival's debuff on.
