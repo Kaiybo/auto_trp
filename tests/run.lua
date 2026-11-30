@@ -8785,5 +8785,22 @@ do
     "class spells are sorted by what they do: portals, teleports, conjuring, polymorph, traps, poisons, tracking, healthstones")
 end
 
+-- Every /atrp command runs without an error; on and off do what they say.
+do
+  local enabled = ns.db.enabled
+  local broke = {}
+  for _, c in ipairs({ "", "settings", "config", "help", "welcome", "preview", "update", "setup", "use", "off", "on", "mood", "why",
+    "feel", "feel weary", "feel", "intent Looking for passage to Theramore.", "intent", "badge", "status", "log", "days", "journal",
+    "names", "spells", "all on", "all off", "nonsense" }) do
+    local ok, err = pcall(SlashCmdList.AUTOTRP, c)
+    if not ok then broke[#broke + 1] = "/atrp " .. c .. ": " .. tostring(err) end
+  end
+  SlashCmdList.AUTOTRP("off"); local off = ns.db.enabled
+  SlashCmdList.AUTOTRP("on"); local on = ns.db.enabled
+  ns.db.enabled = enabled
+  check(#broke == 0, "every /atrp command runs without an error: " .. table.concat(broke, " | "))
+  check(off == false and on == true, "/atrp off pauses and /atrp on resumes")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
