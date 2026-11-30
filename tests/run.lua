@@ -8730,5 +8730,27 @@ do
     "a quest's kind is read from its tag text, group size, or the game's tag id or name: " .. table.concat(tags, ","))
 end
 
+-- Reputations: plain headers skipped (a header with its own standing kept), how far to the next
+-- standing as a share, and a bar with no width left out.
+do
+  local G = ns.Sources.Goals
+  local kN, kI, kC = GetNumFactions, GetFactionInfo, C_Reputation
+  local f = {
+    { "Alliance", nil, nil, nil, nil, nil, nil, nil, true, nil, false },
+    { "Stormwind", nil, 5, 3000, 9000, 7500, nil, nil, false, nil, false },
+    { "Alliance Forces", nil, 4, 0, 3000, 1500, nil, nil, true, nil, true },
+    { "Broken", nil, 4, 100, 100, 100, nil, nil, false, nil, false },
+  }
+  C_Reputation = nil
+  GetNumFactions = function() return #f end
+  GetFactionInfo = function(i) return unpack(f[i], 1, 11) end
+  G.Invalidate()
+  local r = G.Reputations()
+  GetNumFactions, GetFactionInfo, C_Reputation = kN, kI, kC
+  G.Invalidate()
+  check(#r == 2 and r[1].name == "Stormwind" and r[1].frac == 0.75 and r[1].standing == 5 and r[2].name == "Alliance Forces" and r[2].frac == 0.5,
+    "reputations: plain headers and empty bars skipped, a header with a standing kept, progress as a share")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
