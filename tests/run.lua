@@ -1872,7 +1872,7 @@ do
   local keepZones = ns.char.seen.zones
   local apiNames = { "UnitGUID", "UnitName", "UnitLevel", "UnitIsPlayer", "UnitExists", "UnitCanAttack", "UnitClassification",
     "GetTitleText", "GetQuestID", "ItemTextGetItem", "ItemTextGetCreator", "CombatLogGetCurrentEventInfo", "GetPlayerTradeMoney",
-    "GetTargetTradeMoney" }
+    "GetTargetTradeMoney", "UnitReaction" }
   local keepAPI = {}
   for _, k in ipairs(apiNames) do keepAPI[k] = _G[k] end
   local keepState = { zone = state.zone, sub = state.sub, resting = state.resting, grouped = state.grouped }
@@ -1943,6 +1943,21 @@ do
   target = {}
   state.resting = true
   check(n.hardFights == 30 and n.ganks == 1, "fights are read by who they're against: " .. n.hardFights .. "/" .. n.ganks)
+  -- A grey foe is an easy fight; a grey one that wasn't hostile (a neutral beast) is a little cruel too.
+  do
+    local e0, g0 = n.easyFights or 0, n.greyNeutral or 0
+    state.resting = false
+    UnitReaction = function() return target.reaction end
+    target = { name = "Mangy Wolf", level = 5, reaction = 2 }; event("PLAYER_REGEN_DISABLED")
+    target = { name = "Young Stag", level = 5, reaction = 4 }; event("PLAYER_REGEN_DISABLED")
+    target = { name = "Kobold Miner", level = 21, reaction = 4 }; event("PLAYER_REGEN_DISABLED")
+    target = {}
+    state.resting = true
+    check((n.easyFights or 0) - e0 == 2 and (n.greyNeutral or 0) - g0 == 1,
+      "a grey foe is an easy fight, and a grey neutral one is counted apart: "
+      .. ((n.easyFights or 0) - e0) .. "/" .. ((n.greyNeutral or 0) - g0))
+    n.easyFights, n.greyNeutral = e0 ~= 0 and e0 or nil, g0 ~= 0 and g0 or nil
+  end
 
   -- Words and gestures, counted (whose, not what); a book, and a player's letter left out.
   for _ = 1, 20 do event("CHAT_MSG_SAY", "well met", "Aldric") end
