@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- FIX: World.IsInn matched "Hall" and "Rest" anywhere, so the Hall of Explorers, Hall of Champions and Valor's Rest were taken for inns (no town recorded there; Life logged them as inns). Now whole words only, without Hall/Rest.
 - FIX: named Deathguards who give quests (Deathguard Simmer, Dillinger...) were skipped as guards in the people dealt with; only "Deathguard Elite" is skipped now, as "Guard Thomas" already counted. Renown.GUARDS left as is. Worth a CHANGELOG line.
 - FIX: U.Pronouns read custom pronouns "her/hers" as he/him (matched "^he"); now matched by whole word, and "hero"/"shell" fall back to they. Test added. Worth a CHANGELOG line at the next release.
 - Test: Core word helpers (Join, Humanize, Truncate, Plural, Number, Roughly, Clamp).
@@ -52,4 +53,4 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   escaped, letters-only, or plain-text finds; no magic-character bugs found. Short unanchored name patterns were the
   real risk (pronouns, Deathguard) and are fixed.
 - Releases: the release workflow publishes when the TOC version changes on main, so the loop never bumps the
-  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59) and named Deathguards (#60).
+  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (next).
