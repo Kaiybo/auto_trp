@@ -8040,5 +8040,22 @@ do
   check(#bad == 0, "a stretch of time reads as a person says it: " .. table.concat(bad, ", "))
 end
 
+-- Flights: one per time control is lost to a taxi, not for a stun, not twice in one flight.
+do
+  local D = ns.Sources.Deeds
+  D.Read()
+  local d = ns.char.deeds
+  local f0, keepTaxi, onTaxi = d.flights, UnitOnTaxi, false
+  UnitOnTaxi = function() return onTaxi end
+  event("PLAYER_CONTROL_LOST"); event("PLAYER_CONTROL_GAINED")            -- a stun
+  onTaxi = true
+  event("PLAYER_CONTROL_LOST"); event("PLAYER_CONTROL_LOST")              -- one flight
+  event("PLAYER_CONTROL_GAINED"); event("PLAYER_CONTROL_LOST")            -- and another
+  onTaxi = false; event("PLAYER_CONTROL_GAINED")
+  UnitOnTaxi = keepTaxi
+  check(d.flights - f0 == 2, "a flight is counted once each time, a stun isn't: " .. (d.flights - f0))
+  d.flights = f0
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
