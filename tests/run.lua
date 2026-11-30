@@ -8648,5 +8648,20 @@ do
   check(same and fresh and other, "a run survives a short step outside; a long absence or another place starts a new one")
 end
 
+-- Deaths in a run: the player's own apart from the group's; any during a boss fight are lost to that boss.
+do
+  local Dv = ns.Sources.Delves
+  local d = Dv.Store()
+  local keep = d.cur
+  d.cur = { bosses = {}, tries = {}, wipes = 0, deaths = 0, mine = 0, loot = {} }
+  Dv.Died(false)
+  Dv.EncounterStart("Sneed"); Dv.Died(true); Dv.Died(false); Dv.EncounterEnd("Sneed", 0)
+  local r = d.cur
+  check(r.mine == 1 and r.deaths == 2 and r.lostTo.Sneed == 2, "deaths in a run: own apart, and those in a boss fight lost to it")
+  d.cur = nil; Dv.Died(true)
+  check(d.cur == nil, "a death outside a run isn't counted in one")
+  d.cur = keep
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
