@@ -8157,5 +8157,26 @@ do
     "a racial matters when health is low, when mending is needed, or in a fight: " .. table.concat(r, ","))
 end
 
+-- Quests taken: when the list passes forty, only the ones still in the log are kept (and the new one).
+do
+  local G = ns.Sources.Goals
+  local kN, kT, kTaken = GetNumQuestLogEntries, GetQuestLogTitle, ns.char.questsTaken
+  local open = { "The Fargodeep Mine", "Red Linen Goods" }
+  GetNumQuestLogEntries = function() return #open end
+  GetQuestLogTitle = function(i) return open[i], 10, nil, false, nil, 0, nil, 100 + i end
+  G.Invalidate(); G.Log()
+  ns.char.questsTaken = {}
+  for i = 1, 40 do ns.char.questsTaken["Old Job " .. i] = NOW - i end
+  for _, t in ipairs(open) do ns.char.questsTaken[t] = NOW - 100 end
+  G.Taken("A Fresh Start")
+  local left = {}
+  for k in pairs(ns.char.questsTaken) do left[#left + 1] = k end
+  table.sort(left)
+  check(table.concat(left, "|") == "A Fresh Start|Red Linen Goods|The Fargodeep Mine",
+    "past forty quests taken, only those still in the log are kept: " .. table.concat(left, "|"))
+  GetNumQuestLogEntries, GetQuestLogTitle, ns.char.questsTaken = kN, kT, kTaken
+  G.Invalidate()
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
