@@ -97,3 +97,15 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Scanned the full test-run output for typographical glitches (double spaces, space before punctuation, "nil",
   a/an, doubled words). The only hits are deliberate dumps of text before pronoun tags are filled ({their},
   stripped tags in the rumour test); nothing reaches a written field.
+
+## Open: deeper damaged-data robustness (for a decision, not patched)
+- A fuzz that damages saved fields two or three levels down (e.g. road.cur, life.duels.won, kin.rep.id,
+  seasons.streak, pack.snap, work.run, war.last, mood.manual) still finds ~39 distinct errors, across most
+  records (life, kin, road, pack, work, seasons, mood, war, company, delves, self). Only a corrupted or very old
+  SavedVariables file would hold these. The top level and the fields listed in ns.CHAR_SHAPES are already safe.
+- Options: (a) extend ns.CHAR_SHAPES record by record; (b) have each source's store() validate its own fields;
+  (c) wrap each source's read in Compose with pcall so one damaged record degrades to "nothing to say" instead
+  of stopping the whole profile. (c) is the smallest change with the widest cover, but it would also hide real
+  bugs in-game unless the error is still reported (e.g. via geterrorhandler()).
+- The fuzz script: damage each nested string-keyed field to "junk" (and each first-level field to 5 and true),
+  run ns.SanitizeChar, then C.SourcesChanged(); C.Refresh(); C.Sheet() under pcall.
