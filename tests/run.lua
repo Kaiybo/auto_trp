@@ -8770,5 +8770,20 @@ do
     "reputations through C_Reputation: header and bad rows skipped, progress as a share")
 end
 
+-- Class spells sorted into what they do, by name.
+do
+  local C = ns.Sources.Calling
+  local keep = C_Spell
+  local names = { [880001] = "Portal: Ironforge", [880002] = "Teleport: Darnassus", [880003] = "Conjure Water", [880004] = "Polymorph: Pig",
+    [880005] = "Freezing Trap", [880006] = "Instant Poison II", [880007] = "Track Beasts", [880008] = "Fireball", [880009] = "Create Healthstone (Major)" }
+  C_Spell = { GetSpellName = function(id) return names[id] end }
+  local function a(id) return C.SpellAction(id) end
+  local r = { a(880001), a(880002), a(880003), a(880004), a(880005), a(880006), a(880007), a(880008), a(880009) }
+  C_Spell = keep
+  check(r[1].portal == "Ironforge" and r[2].teleport == "Darnassus" and r[3].k == "conjured" and r[4].k == "polymorph"
+    and r[5].k == "traps" and r[6].k == "poisons" and r[7].track == "Beasts" and r[8] == false and r[9].k == "healthstones",
+    "class spells are sorted by what they do: portals, teleports, conjuring, polymorph, traps, poisons, tracking, healthstones")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
