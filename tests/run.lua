@@ -8616,5 +8616,20 @@ do
   d.cur, d.runs, d.places = keepCur, keepRuns, keepPlaces
 end
 
+-- Boss fights in a run: a wipe counts a try and who was lost to it; the kill records the tries before it.
+do
+  local Dv = ns.Sources.Delves
+  local d = Dv.Store()
+  local keep = d.cur
+  d.cur = { bosses = {}, tries = {}, wipes = 0, deaths = 0, mine = 0, loot = {} }
+  Dv.EncounterStart("Mr. Smite"); d.cur.fight.lost = 2; Dv.EncounterEnd("Mr. Smite", 0)
+  Dv.EncounterStart("Mr. Smite"); Dv.EncounterEnd("Mr. Smite", 1)
+  local r = d.cur
+  check(r.wipes == 1 and r.tries["Mr. Smite"] == 1 and r.lostTo["Mr. Smite"] == 2 and #r.bosses == 1
+    and r.bosses[1].tries == 1 and r.bosses[1].lost == 0 and r.fight == nil,
+    "a wipe counts a try and who was lost; the kill notes the tries it took")
+  d.cur = keep
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
