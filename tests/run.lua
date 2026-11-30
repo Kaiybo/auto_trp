@@ -8683,5 +8683,29 @@ do
     "skills: headers skipped, the best riding kept, only trades with a rank listed: " .. table.concat(listed, ","))
 end
 
+-- Quest progress from the log: counted objectives by their numbers ("7/15", even "7 / 15"),
+-- the rest one each; headers skipped; a finished quest marked complete.
+do
+  local G = ns.Sources.Goals
+  local names = { "GetNumQuestLogEntries", "GetQuestLogTitle", "GetNumQuestLeaderBoards", "GetQuestLogLeaderBoard", "IsQuestWatched" }
+  local keep = {}
+  for _, k in ipairs(names) do keep[k] = _G[k] end
+  local log = {
+    { "Elwynn Forest", 0, nil, true },
+    { "The Defias Brotherhood", 18, nil, false, nil, 0, nil, 65, { { "Defias Pillager slain: 7 / 15", false }, { "Find the letter", true } } },
+    { "Red Linen Goods", 10, nil, false, nil, 1, nil, 66, { { "Red Linen Bandana: 6/6", true } } },
+  }
+  GetNumQuestLogEntries = function() return #log end
+  GetQuestLogTitle = function(i) return unpack(log[i], 1, 8) end
+  GetNumQuestLeaderBoards = function(i) return #(log[i][9] or {}) end
+  GetQuestLogLeaderBoard = function(j, i) local o = log[i][9][j]; return o[1], nil, o[2] end
+  IsQuestWatched = function() return false end
+  local out = G.ReadLog()
+  for _, k in ipairs(names) do _G[k] = keep[k] end
+  local q1, q2 = out.quests[1], out.quests[2]
+  check(out.n == 2 and q1.header == "Elwynn Forest" and q1.have == 8 and q1.need == 16 and q1.finished == 1 and not q1.complete
+    and q2.complete and q2.progress == 1, "quest progress is read from the log's objectives, headers skipped")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
