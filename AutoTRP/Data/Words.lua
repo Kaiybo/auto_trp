@@ -3290,7 +3290,7 @@ W.SELF_HOLY = { "^Holy ", "^Flash of Light", "^Flash Heal", "^Heal$", "^Greater 
   "^Healing Wave", "^Lesser Healing Wave", "^Rejuvenation", "^Healing Touch", "^Power Word: Fortitude", "^Inner Fire" }
 -- Your own emotes that are in fun ("You dance", "You tell a joke"...), and toys.
 W.SELF_PLAYFUL_EMOTES = { "^you dance", "^you burst into dance", "joke", "silly", "^you giggle", "^you laugh", "^you tickle",
-  "^you flex", "^you chicken", "^you cackle", "^you wink", "^you moo", "^you train" }
+  "^you flex", "cluck", "^you cackle", "^you wink", "^you moo", "train whistle" }
 W.SELF_PLAYFUL_SPELLS = { ["Snowball"] = true, ["Fireworks"] = true, ["Blue Firework"] = true, ["Green Firework"] = true,
   ["Red Firework"] = true, ["Rocket"] = true, ["Toasting Goblet"] = true, ["Party Grenade"] = true, ["Noggenfogger Elixir"] = true }
 -- Text items that aren't books.
