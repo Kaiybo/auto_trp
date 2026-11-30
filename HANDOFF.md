@@ -3,7 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
-- Test: RPG Dialogue, Social Diary and Chronicle saved data with any top-level field in the wrong form (87 cases) never stops the profile. No fix needed.
+- Test: RPG Dialogue, Social Diary and Chronicle saved data with any field (three levels deep, 402 cases) in the wrong form never stops the profile. No fix needed.
 - FIX (robustness): 13 fields inside the saved records (mood.emo/fights/quests/t/session/..., casts.n, company.lastGrouped, kin.lastCapital, watched.wealth) also broke the profile when damaged; ns.CHAR_SHAPES now lists their kinds and SanitizeChar drops mismatches. A fuzz over every nested field finds nothing left.
 - FIX (robustness): a damaged saved field (mood, seen, casts, changes, days, finds, honours, lastFight, milestones, watched holding a non-table, or seedName a non-string) broke rebuilding the profile. ns.SanitizeChar drops such fields on load (Core.lua); a test damages each one three ways.
 - Test: every one of the 131 registered events fired with no arguments and with junk (strings, numbers, booleans, tables); none throws.

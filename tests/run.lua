@@ -8871,16 +8871,23 @@ do
     if type(db) == "table" then
       local keys = {}
       for k in pairs(db) do if type(k) == "string" then keys[#keys + 1] = k end end
-      for _, k in ipairs(keys) do
-        for _, junk in ipairs({ "junk", 5, true }) do
-          local keep = db[k]
-          db[k] = junk
-          tried = tried + 1
-          local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet() end)
-          db[k] = keep
-          if not ok then broke[#broke + 1] = g .. "." .. k .. "=" .. tostring(junk) .. ": " .. tostring(err) end
+      -- Each field, and the fields inside it two levels down.
+      local function walk(t, path, depth)
+        local ks = {}
+        for k in pairs(t) do ks[#ks + 1] = k end
+        for _, k in ipairs(ks) do
+          local keep = t[k]
+          for _, junk in ipairs({ "junk", 5, true }) do
+            t[k] = junk
+            tried = tried + 1
+            local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet() end)
+            t[k] = keep
+            if not ok then broke[#broke + 1] = path .. "." .. tostring(k) .. "=" .. tostring(junk) .. ": " .. tostring(err) end
+          end
+          if type(keep) == "table" and depth < 3 then walk(keep, path .. "." .. tostring(k), depth + 1) end
         end
       end
+      walk(db, g, 1)
     end
   end
   C.SourcesChanged()
