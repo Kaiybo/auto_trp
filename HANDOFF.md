@@ -48,3 +48,8 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   (C_Container, C_GuildInfo, C_Item, C_Reputation, C_UnitAuras,
   InterfaceOptions*, TRP3_IconUtil, chat fonts) are all reached through U.Call, pcall or a
   type check, so a client without them is safe. Mocking them would let the tests reach those paths.
+- Patterns built from game or player text (War.lua's own name, Compose's belief topics, Self's chat senders) are all
+  escaped, letters-only, or plain-text finds; no magic-character bugs found. Short unanchored name patterns were the
+  real risk (pronouns, Deathguard) and are fixed.
+- Releases: the release workflow publishes when the TOC version changes on main, so the loop never bumps the
+  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59) and named Deathguards (#60).
