@@ -8190,5 +8190,21 @@ do
   ns.char.company = keep
 end
 
+-- The guild: how many others are about (not counting yourself), and since when, only for the same guild.
+do
+  local Co = ns.Sources.Company
+  local keep, kNum = ns.char.company, GetNumGuildMembers
+  ns.char.company = { guild = { name = "Silver Lanterns", since = NOW - 86400 } }
+  GetNumGuildMembers = function() return 40, 40, 6 end
+  local g = Co.Guild({ guild = "Silver Lanterns", guildRank = "Member" })
+  check(g.total == 40 and g.online == 5 and g.since == NOW - 86400 and g.rank == "Member",
+    "the guild: members, others about (yourself not counted), and since when")
+  GetNumGuildMembers = function() return 40, 40, 1 end
+  g = Co.Guild({ guild = "Another Guild" })
+  check(g.online == nil and g.since == nil, "alone online, nobody is about; another guild has no 'since'")
+  check(Co.Guild({}) == nil and Co.Guild(nil) == nil, "no guild, nothing")
+  ns.char.company, GetNumGuildMembers = keep, kNum
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
