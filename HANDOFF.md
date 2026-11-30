@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Winter Veil date boundaries across the new year.
 - Test: Life.Inn (a new stay only after an hour away; least-visited inn dropped past forty).
 - Test: Bestiary.Look (players and pets skipped, level gap, skull as far beyond).
 - Test: deaths capped at twenty, the first always kept, every one counted. (All saved lists checked: each has a cap.)
