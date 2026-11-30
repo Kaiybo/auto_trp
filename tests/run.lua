@@ -8631,5 +8631,22 @@ do
   d.cur = keep
 end
 
+-- Stepping out and back in soon is the same run; coming back late, or to another place, starts a new one.
+do
+  local Dv = ns.Sources.Delves
+  local d = Dv.Store()
+  local keepCur, keepRuns, keepPlaces, keepNow = d.cur, d.runs, d.places, NOW
+  d.cur, d.runs, d.places = nil, {}, {}
+  Dv.Enter("The Deadmines", "party"); local first = d.cur
+  Dv.Leave(); NOW = NOW + 60; Dv.Enter("The Deadmines", "party")
+  local same = d.cur == first and d.cur.out == nil
+  Dv.Leave(); NOW = NOW + Dv.AWAY + 60; Dv.Enter("The Deadmines", "party")
+  local fresh = d.cur ~= first and #d.runs == 1
+  Dv.Enter("Shadowfang Keep", "party")
+  local other = d.cur.place == "Shadowfang Keep" and #d.runs == 2
+  d.cur, d.runs, d.places, NOW = keepCur, keepRuns, keepPlaces, keepNow
+  check(same and fresh and other, "a run survives a short step outside; a long absence or another place starts a new one")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
