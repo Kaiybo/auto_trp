@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- tools/check.sh also fails if an /atrp command is missing from the README.
 - FIX: U.Roughly(100) said "more than a hundred" and U.Roughly(1000) "well over a thousand"; exact values now read "a hundred" and "a thousand".
 - Test: Seasons.DateWords ordinals (1st, 2nd, 12th, 13th, 21st, 23rd, 31st).
 - Test: Winter Veil date boundaries across the new year.
