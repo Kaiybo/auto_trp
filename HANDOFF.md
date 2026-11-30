@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Company.Guild (others online, since when, same guild only).
 - Test: Company.Pets ordering and damaged entries skipped.
 - Test: Goals.Taken prunes quests taken to the ones still in the log once past forty.
 - CI: the existing checks.yml now runs tools/check.sh (in place of its plain syntax check) and the offline test. A duplicate test.yml added by mistake in #51 was removed.
