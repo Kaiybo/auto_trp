@@ -2013,6 +2013,27 @@ do
       .. ((n.holyCasts or 0) - holy) .. "/" .. ((n.pickpockets or 0) - pp))
     n.holyCasts, n.pickpockets = holy ~= 0 and holy or nil, pp ~= 0 and pp or nil
   end
+  -- Coin: spent at a merchant (not sales, not elsewhere), given in a trade, auctions posted.
+  do
+    local spent, given, auc = n.spent or 0, n.coinGiven or 0, n.auctions or 0
+    local keepMoney, money = GetMoney, 1000
+    GetMoney = function() return money end
+    event("PLAYER_MONEY")
+    event("MERCHANT_SHOW"); money = 800; event("PLAYER_MONEY"); money = 900; event("PLAYER_MONEY"); event("MERCHANT_CLOSED")
+    money = 500; event("PLAYER_MONEY")
+    GetMoney = keepMoney
+    GetPlayerTradeMoney, GetTargetTradeMoney = function() return 3000 end, function() return 1000 end
+    event("TRADE_ACCEPT_UPDATE", 1, 0)
+    event("TRADE_ACCEPT_UPDATE", 1, 1)
+    local keepErr = ERR_AUCTION_STARTED
+    ERR_AUCTION_STARTED = "Auction created."
+    event("CHAT_MSG_SYSTEM", "Auction created.")
+    ERR_AUCTION_STARTED = keepErr
+    check((n.spent or 0) - spent == 200 and (n.coinGiven or 0) - given == 2000 and (n.auctions or 0) - auc == 1,
+      "coin spent at a merchant, coin given in a trade both accepted, and auctions are counted: "
+      .. ((n.spent or 0) - spent) .. "/" .. ((n.coinGiven or 0) - given) .. "/" .. ((n.auctions or 0) - auc))
+    n.spent, n.coinGiven, n.auctions = spent ~= 0 and spent or nil, given ~= 0 and given or nil, auc ~= 0 and auc or nil
+  end
   ItemTextGetItem = function() return "The Kaldorei and the Well of Eternity" end
   ItemTextGetCreator = function() return nil end
   event("ITEM_TEXT_BEGIN")
