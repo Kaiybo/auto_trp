@@ -8105,5 +8105,22 @@ do
     "a place is found by any of its names")
 end
 
+-- A class's own quest: the first one their level allows and they haven't done.
+do
+  local G = ns.Sources.Goals
+  local keep, known = IsPlayerSpell, {}
+  IsPlayerSpell = function(id) return known[id] == true end
+  local function goal(level) local g = G.ClassQuest({ class = "WARLOCK", level = level }); return g and g.key end
+  known[697] = true
+  local a, b = goal(9), goal(25)
+  known[712] = true
+  local c = goal(25)
+  known = {}
+  local d = goal(25)
+  IsPlayerSpell = keep
+  check(a == nil and b == "succubus" and c == nil and d == "voidwalker",
+    "a class quest is the first their level allows and they haven't done: " .. table.concat({ tostring(a), tostring(b), tostring(c), tostring(d) }, "/"))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
