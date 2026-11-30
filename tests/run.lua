@@ -8574,5 +8574,31 @@ do
   d.cur = keep
 end
 
+-- Finishing a run: it's judged, its stop is when they left, the place's totals grow, and the
+-- first full clear is marked once.
+do
+  local Dv = ns.Sources.Delves
+  local d = Dv.Store()
+  local keepCur, keepRuns, keepPlaces = d.cur, d.runs, d.places
+  d.runs, d.places = {}, {}
+  local function run(stopAt)
+    d.cur = { place = "The Deadmines", kind = "party", start = stopAt - 3600, others = 4, wipes = 1, deaths = 2, mine = 0,
+      tries = { Sneed = 2 }, loot = {}, bosses = {} }
+    for _, n in ipairs({ "Rhahk'Zor", "Sneed", "Gilnid", "Mr. Smite", "Captain Greenskin", "Edwin VanCleef" }) do
+      d.cur.bosses[#d.cur.bosses + 1] = { name = n }
+    end
+    d.cur.out = stopAt
+    return Dv.Finish()
+  end
+  local a = run(NOW - 7200)
+  local b = run(NOW - 60)
+  local p = d.places["The Deadmines"]
+  check(a.full and a.firstClear and not b.firstClear and b.stop == NOW - 60 and d.cur == nil,
+    "a finished run is judged, stops when they left, and only the first full clear is marked as such")
+  check(p.runs == 2 and p.clears == 2 and p.wipes == 2 and p.deaths == 4 and p.tries.Sneed == 4 and #d.runs == 2,
+    "the place keeps totals over its runs")
+  d.cur, d.runs, d.places = keepCur, keepRuns, keepPlaces
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)

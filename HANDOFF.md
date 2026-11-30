@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Delves.Finish (judged, stop time, first clear once, place totals).
 - Test: Delves.Loot (rare or better, once each, six kept with the plainest dropped, nothing after the run).
 - Test: Journal.Zone (new ground, staying put, a return marked again).
 - Test: Journal.Guild (join, promotion not demotion, leaving) and Journal.Note de-duplication.
