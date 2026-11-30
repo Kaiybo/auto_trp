@@ -8139,5 +8139,23 @@ do
   end
 end
 
+-- When a racial mattered, by health and combat: low for the desperate ones, mending, a fight.
+do
+  local K = ns.Sources.Kin
+  local kHP, kMax, kLock, kCombat = UnitHealth, UnitHealthMax, InCombatLockdown, UnitAffectingCombat
+  local hp, fighting = 100, false
+  UnitHealth, UnitHealthMax = function() return hp end, function() return 100 end
+  InCombatLockdown, UnitAffectingCombat = function() return fighting end, function() return fighting end
+  local r = {}
+  hp = 30; r[#r + 1] = tostring(K.Mattered("Blood Fury")); r[#r + 1] = tostring(K.Mattered("Cannibalize"))
+  hp = 50; r[#r + 1] = tostring(K.Mattered("Blood Fury")); r[#r + 1] = tostring(K.Mattered("Cannibalize"))
+  hp = 90; r[#r + 1] = tostring(K.Mattered("Cannibalize"))
+  r[#r + 1] = tostring(K.Mattered("Shadowmeld")); fighting = true; r[#r + 1] = tostring(K.Mattered("Shadowmeld"))
+  r[#r + 1] = tostring(K.Mattered("Not A Racial"))
+  UnitHealth, UnitHealthMax, InCombatLockdown, UnitAffectingCombat = kHP, kMax, kLock, kCombat
+  check(table.concat(r, ",") == "low,mend,nil,mend,nil,nil,fight,nil",
+    "a racial matters when health is low, when mending is needed, or in a fight: " .. table.concat(r, ","))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
