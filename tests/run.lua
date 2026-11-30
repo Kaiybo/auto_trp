@@ -2034,6 +2034,18 @@ do
       .. ((n.spent or 0) - spent) .. "/" .. ((n.coinGiven or 0) - given) .. "/" .. ((n.auctions or 0) - auc))
     n.spent, n.coinGiven, n.auctions = spent ~= 0 and spent or nil, given ~= 0 and given or nil, auc ~= 0 and auc or nil
   end
+  -- Talks: one per visit however many windows open, never a player or a guard; quests turned in.
+  do
+    local talks, quests = n.talks or 0, n.quests or 0
+    visit("GOSSIP_SHOW", "Smith Argus"); visit("MERCHANT_SHOW", "Smith Argus"); event("MERCHANT_CLOSED")
+    visit("GOSSIP_SHOW", "Stormwind City Guard")
+    npc.player = true; visit("GOSSIP_SHOW", "Kestrel", "Player-9-0010"); npc.player = false
+    check((n.talks or 0) - talks == 1,
+      "a visit is one talk however many windows it opens, and players and guards aren't counted: " .. ((n.talks or 0) - talks))
+    check(quests == 9, "each quest turned in is counted: " .. quests)
+    n.talks = talks ~= 0 and talks or nil
+    ns.char.self.npcs["Smith Argus"] = nil
+  end
   ItemTextGetItem = function() return "The Kaldorei and the Well of Eternity" end
   ItemTextGetCreator = function() return nil end
   event("ITEM_TEXT_BEGIN")
