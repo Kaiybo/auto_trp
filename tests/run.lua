@@ -1872,7 +1872,7 @@ do
   local keepZones = ns.char.seen.zones
   local apiNames = { "UnitGUID", "UnitName", "UnitLevel", "UnitIsPlayer", "UnitExists", "UnitCanAttack", "UnitClassification",
     "GetTitleText", "GetQuestID", "ItemTextGetItem", "ItemTextGetCreator", "CombatLogGetCurrentEventInfo", "GetPlayerTradeMoney",
-    "GetTargetTradeMoney", "UnitReaction" }
+    "GetTargetTradeMoney", "UnitReaction", "UnitFactionGroup", "UnitCreatureType" }
   local keepAPI = {}
   for _, k in ipairs(apiNames) do keepAPI[k] = _G[k] end
   local keepState = { zone = state.zone, sub = state.sub, resting = state.resting, grouped = state.grouped }
@@ -1957,6 +1957,27 @@ do
       "a grey foe is an easy fight, and a grey neutral one is counted apart: "
       .. ((n.easyFights or 0) - e0) .. "/" .. ((n.greyNeutral or 0) - g0))
     n.easyFights, n.greyNeutral = e0 ~= 0 and e0 or nil, g0 ~= 0 and g0 or nil
+  end
+  -- A critter, the other side's people, a fair duel with a player, and a fight in town.
+  do
+    local keys = { "critters", "raids", "pvpFights", "guarding", "hardFights", "easyFights" }
+    local before = {}
+    for _, k in ipairs(keys) do before[k] = n[k] or 0 end
+    UnitFactionGroup = function(u) if u == "target" then return target.faction end return "Alliance" end
+    UnitCreatureType = function() return target.ctype end
+    state.resting = false
+    target = { name = "Squirrel", level = 1, ctype = "Critter" }; event("PLAYER_REGEN_DISABLED")
+    target = { name = "Kor'kron Scout", level = 22, faction = "Horde" }; event("PLAYER_REGEN_DISABLED")
+    target = { name = "Thrall's Envoy", level = 20, faction = "Horde", player = true }; event("PLAYER_REGEN_DISABLED")
+    state.resting = true
+    target = { name = "Defias Thug", level = 22 }; event("PLAYER_REGEN_DISABLED")
+    target = {}
+    local d = {}
+    for _, k in ipairs(keys) do d[k] = (n[k] or 0) - before[k] end
+    check(d.critters == 1 and d.raids == 1 and d.pvpFights == 1 and d.guarding == 1 and d.hardFights == 0 and d.easyFights == 0,
+      "a critter, an enemy of the other side, a fair fight with a player and a fight in town are each counted: "
+      .. d.critters .. "/" .. d.raids .. "/" .. d.pvpFights .. "/" .. d.guarding)
+    for _, k in ipairs(keys) do n[k] = before[k] ~= 0 and before[k] or nil end
   end
 
   -- Words and gestures, counted (whose, not what); a book, and a player's letter left out.

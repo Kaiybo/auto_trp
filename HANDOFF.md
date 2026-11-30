@@ -3,6 +3,8 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: critters, raids on the other side, fair PvP fights and fights in town are counted.
+- Still untested Self counters: coinGiven, auctions, spent, holyCasts, emotes, whispers, groupedMin, soloMin, quietHours, unsmilingHours, quests, abandoned, pickpockets, talks, minutes.
 - Test: grey foes count as easy fights, grey neutral ones also as greyNeutral (UnitReaction now mocked there).
 - tools/check.sh checks the version matches across the TOC, Core.lua and CHANGELOG.
 - tools/check.sh fails if an /atrp command is missing from the in-game help.
