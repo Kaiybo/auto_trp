@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- README numbers checked against code: Work caps (30 givers, 30 lands, 40 open jobs) and the 15-second Currently gap match.
 - Wording: /atrp intent help read "add what you're up to to Currently"; now "add your plans to Currently" (UI and README). String lint for doubled words, a/an and stray spaces found nothing else.
 - Test: grey level at 45 by the classic rule and by GetQuestGreenRange.
 - CI: release.yml's pre-release check runs tools/check.sh too (so a release needs matching versions, TOC and help).
