@@ -8178,5 +8178,17 @@ do
   G.Invalidate()
 end
 
+-- Pets are listed by how often they've been at your side, then by name; a damaged entry is skipped.
+do
+  local Co = ns.Sources.Company
+  local keep = ns.char.company
+  ns.char.company = { pets = { Fang = { kind = "wolf", n = 5 }, Bramble = { kind = "boar", n = 9 }, Ash = { kind = "cat", n = 5 },
+    Broken = "not a table" } }
+  local names = {}
+  for _, p in ipairs(Co.Pets()) do names[#names + 1] = p.name end
+  check(table.concat(names, ",") == "Bramble,Ash,Fang", "pets are listed by time together, then by name: " .. table.concat(names, ","))
+  ns.char.company = keep
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
