@@ -8311,5 +8311,33 @@ do
   ns.char.deeds = keep
 end
 
+-- What a target is: nothing for a player or a player's pet; level against yours, a skull as far beyond.
+do
+  local B = ns.Sources.Bestiary
+  local names = { "UnitExists", "UnitIsPlayer", "UnitPlayerControlled", "UnitName", "UnitLevel", "UnitCreatureType",
+    "UnitCreatureFamily", "UnitClassification", "UnitCanAttack" }
+  local keep = {}
+  for _, k in ipairs(names) do keep[k] = _G[k] end
+  local t = {}
+  UnitExists = function(u) return u ~= "target" or t.name ~= nil end
+  UnitIsPlayer = function(u) return u == "target" and t.player or false end
+  UnitPlayerControlled = function(u) return u == "target" and t.pet or false end
+  UnitName = function(u) if u == "target" then return t.name end return "Aldric" end
+  UnitLevel = function(u) if u == "target" then return t.level end return 20 end
+  UnitCreatureType = function() return t.ctype end
+  UnitCreatureFamily = function() return t.family end
+  UnitClassification = function() return t.class or "normal" end
+  UnitCanAttack = function() return true end
+  t = { name = "Kestrel", level = 20, player = true }; local a = B.Look("target")
+  t = { name = "Fluffy", level = 20, pet = true }; local b = B.Look("target")
+  t = { name = "Mangy Wolf", level = 17, ctype = "Beast", family = "Wolf" }; local c = B.Look("target")
+  t = { name = "Hogger", level = -1, ctype = "Humanoid", class = "elite" }; local d = B.Look("target")
+  for _, k in ipairs(names) do _G[k] = keep[k] end
+  check(a == nil and b == nil, "a player or a player's pet is no beast")
+  check(c and c.diff == -3 and c.type == "Beast" and c.family == "Wolf" and c.hostile and c.level == 17,
+    "a creature is read with its level against yours")
+  check(d and d.diff == 10 and d.level == nil and d.class == "elite", "a skull-level foe counts as far beyond")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
