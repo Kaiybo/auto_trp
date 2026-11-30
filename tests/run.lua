@@ -8600,5 +8600,21 @@ do
   d.cur, d.runs, d.places = keepCur, keepRuns, keepPlaces
 end
 
+-- Runs kept: forty at most, the oldest dropped first.
+do
+  local Dv = ns.Sources.Delves
+  local d = Dv.Store()
+  local keepCur, keepRuns, keepPlaces = d.cur, d.runs, d.places
+  d.runs, d.places = {}, {}
+  for i = 1, Dv.KEEP + 3 do
+    d.cur = { place = "Ragefire Chasm", kind = "party", start = NOW - 100000 + i * 100, out = NOW - 100000 + i * 100 + 50,
+      others = 4, tries = {}, loot = {}, bosses = {}, n = i }
+    Dv.Finish()
+  end
+  check(#d.runs == Dv.KEEP and d.runs[1].n == 4 and d.runs[#d.runs].n == Dv.KEEP + 3 and d.places["Ragefire Chasm"].runs == Dv.KEEP + 3,
+    "runs kept: forty at most, the oldest dropped, the place still counting every one")
+  d.cur, d.runs, d.places = keepCur, keepRuns, keepPlaces
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
