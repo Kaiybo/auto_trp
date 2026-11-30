@@ -21,4 +21,9 @@ for c in $(grep -o 'cmd == "[a-z]*"' AutoTRP/UI.lua | sed 's/.*"\(.*\)"/\1/' | s
   case $c in settings|config) continue;; esac
   grep -q "/atrp $c" AutoTRP/UI.lua || { echo "/atrp $c is not in the help"; bad=1; }
 done
+# One version everywhere: TOC Version and Title, ns.VERSION, the newest CHANGELOG entry
+v=$(sed -n 's/^## Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' AutoTRP/AutoTRP.toc | tr -d '\r')
+grep -q "^## Title:.*$v" AutoTRP/AutoTRP.toc || { echo "toc Title is not $v"; bad=1; }
+grep -q "^ns.VERSION = \"$v\"" AutoTRP/Core.lua || { echo "ns.VERSION is not $v"; bad=1; }
+[ "$(grep -m1 '^## ' CHANGELOG.md | awk '{print $2}')" = "$v" ] || { echo "newest CHANGELOG entry is not $v"; bad=1; }
 [ $bad = 0 ] && echo "check: ok" || { echo "check: FAILED"; exit 1; }
