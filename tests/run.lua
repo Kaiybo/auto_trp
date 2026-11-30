@@ -868,14 +868,14 @@ do
   ns.char.company.pets.Fang.first = NOW - 20 * 86400
   ns.char.company.pets.Claw = { first = NOW - 50 * 86400, last = NOW - 25 * 86400, n = 1, kind = "Cat" }
   UnitIsDeadOrGhost = function(u) return u == "pet" end
-  event("UNIT_HEALTH", "pet")
+  event("UNIT_HEALTH", "pet"); event("UNIT_HEALTH", "pet")   -- still down: the same fall
   UnitIsDeadOrGhost = function() return false end
   event("UNIT_HEALTH", "pet")
   UnitIsDeadOrGhost = function(u) return u == "pet" end
   event("UNIT_HEALTH", "pet")
   UnitIsDeadOrGhost = saved.UnitIsDeadOrGhost
   event("UNIT_HEALTH", "pet")
-  check(ns.char.company.pets.Fang.deaths == 2, "a pet's falls are counted")
+  check(ns.char.company.pets.Fang.deaths == 2, "a pet's falls are counted, once each however long it stays down")
   C.Refresh()
   gl = C.CompanyGlance()
   check(gl.TI == "Travels Light" and gl.TX:find("Fang") and gl.TX:find("wolf") and gl.TX:find("plainly devoted")

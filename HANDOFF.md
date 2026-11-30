@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: a pet that stays down is one fall, not one per health update.
 - Test: Company.Guild (others online, since when, same guild only).
 - Test: Company.Pets ordering and damaged entries skipped.
 - Test: Goals.Taken prunes quests taken to the ones still in the log once past forty.
