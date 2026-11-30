@@ -8339,5 +8339,27 @@ do
   check(d and d.diff == 10 and d.level == nil and d.class == "elite", "a skull-level foe counts as far beyond")
 end
 
+-- Inns stayed at: a stay counts again only after an hour away; past forty, the least visited makes room.
+do
+  local L = ns.Sources.Life
+  local d = L.Store and L.Store()
+  if d then
+    local keep, keepNow = d.inns, NOW
+    d.inns = {}
+    local first = L.Inn("Lion's Pride Inn")
+    local again = L.Inn("Lion's Pride Inn")
+    NOW = NOW + 7200; L.Inn("Lion's Pride Inn")
+    check(first and not again and d.inns["Lion's Pride Inn"].n == 2, "an inn is a new stay only after an hour away")
+    for i = 1, 39 do d.inns["Inn " .. i] = { t = NOW, last = NOW, n = 5 } end
+    d.inns["Rarely"] = d.inns["Inn 39"]; d.inns["Inn 39"] = nil; d.inns["Rarely"].n = 1
+    L.Inn("The New One")
+    check(d.inns["The New One"] and not d.inns["Rarely"] and d.inns["Lion's Pride Inn"],
+      "past forty inns, the least visited makes room")
+    d.inns, NOW = keep, keepNow
+  else
+    check(false, "Life has a store to test inns with")
+  end
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
