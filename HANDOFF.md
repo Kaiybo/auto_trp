@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Goals.Reputations (headers, header with rep, progress share, zero-width bar).
 - Test: quest kind from the log tag (text, group size, tag id, tag name).
 - Test: Goals.ReadLog progress (counted objectives incl. "7 / 15", others one each, headers, complete).
 - Test: Goals.Skills (headers skipped, best riding, trades with a rank listed).
