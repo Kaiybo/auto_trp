@@ -16,10 +16,11 @@ for t in $toc; do [ -f "AutoTRP/$t" ] || { echo "toc lists missing file: $t"; ba
 for f in $(cd AutoTRP && find . -name '*.lua' | sed 's|^\./||'); do
   grep -qxF "$f" <<<"$toc" || { echo "not in toc: $f"; bad=1; }
 done
-# Every /atrp command is in the in-game help (aliases of the settings window excepted)
+# Every /atrp command is in the in-game help and the README (settings-window aliases excepted; off is listed with on)
 for c in $(grep -o 'cmd == "[a-z]*"' AutoTRP/UI.lua | sed 's/.*"\(.*\)"/\1/' | sort -u); do
   case $c in settings|config) continue;; esac
   grep -q "/atrp $c" AutoTRP/UI.lua || { echo "/atrp $c is not in the help"; bad=1; }
+  case $c in off) ;; *) grep -q "/atrp $c" README.md || { echo "/atrp $c is not in the README"; bad=1; };; esac
 done
 # One version everywhere: TOC Version and Title, ns.VERSION, the newest CHANGELOG entry
 v=$(sed -n 's/^## Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' AutoTRP/AutoTRP.toc | tr -d '\r')
