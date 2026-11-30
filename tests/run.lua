@@ -8371,5 +8371,31 @@ do
   end
 end
 
+-- What counts as a grey foe: the classic rule by level, or the game's own green range when it has one.
+do
+  local S = ns.Sources.Self
+  local names = { "UnitExists", "UnitCanAttack", "UnitLevel", "UnitIsPlayer", "UnitFactionGroup", "UnitCreatureType",
+    "UnitClassification", "UnitReaction", "IsResting", "GetQuestGreenRange" }
+  local keep = {}
+  for _, k in ipairs(names) do keep[k] = _G[k] end
+  local tl
+  UnitExists, UnitCanAttack = function() return true end, function() return true end
+  UnitLevel = function(u) if u == "target" then return tl end return 45 end
+  UnitIsPlayer = function() return false end
+  UnitFactionGroup = function() return nil end
+  UnitCreatureType = function() return "Beast" end
+  UnitClassification = function() return "normal" end
+  UnitReaction = function() return 2 end
+  IsResting = function() return false end
+  GetQuestGreenRange = nil
+  local n = S.Store().n
+  local function easy(level) local e = n.easyFights or 0; tl = level; S.FightStarted(); local d = (n.easyFights or 0) - e; n.easyFights = e ~= 0 and e or nil; return d end
+  local a, b = easy(35), easy(36)
+  GetQuestGreenRange = function() return 8 end
+  local c = easy(36)
+  for _, k in ipairs(names) do _G[k] = keep[k] end
+  check(a == 1 and b == 0 and c == 1, "grey at 45 is 35 and below by the classic rule, or by the game's green range when it has one")
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
