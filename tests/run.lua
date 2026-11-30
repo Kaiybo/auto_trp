@@ -8466,5 +8466,17 @@ do
   end
 end
 
+-- The day's duels: wins and losses kept apart.
+do
+  local J, key = ns.Journal, ns.Mood.Day()
+  local days = ns.char.journal.days
+  local keep = days[key]
+  days[key] = nil
+  J.Duel(true); J.Duel(true); J.Duel(false)
+  local du = days[key].duels
+  check(du.won == 2 and du.lost == 1, "the day's duels: two won, one lost")
+  days[key] = keep
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
