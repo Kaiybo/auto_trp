@@ -3,7 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
-- CI: .github/workflows/test.yml runs tools/check.sh and the offline test on every PR and push to main.
+- CI: the existing checks.yml now runs tools/check.sh (in place of its plain syntax check) and the offline test. A duplicate test.yml added by mistake in #51 was removed.
 - Test: Kin.Mattered for low health, mending and fights.
 - Test: Kin.Homecoming counts every return and keeps only the last six.
 - Test: Goals.ClassQuest picks the first class quest the level allows and the spell is missing.
