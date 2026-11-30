@@ -8494,5 +8494,19 @@ do
   days[key] = keep
 end
 
+-- The day's crafting by item and trade ("other" isn't a trade), and emotes by verb whatever the case.
+do
+  local J, key = ns.Journal, ns.Mood.Day()
+  local days = ns.char.journal.days
+  local keep = days[key]
+  days[key] = nil
+  J.Made("Linen Bandage", 3, "First Aid"); J.Made("Linen Bandage", 2, "First Aid"); J.Made("Mysterious Gizmo", 1, "other")
+  J.Emote("Wave"); J.Emote("wave"); J.Emote(nil)
+  local d = days[key]
+  check(d.made.n == 6 and d.made.items["Linen Bandage"] == 5 and d.made.prof["First Aid"] == 5 and d.made.prof.other == nil
+    and d.emotes.wave == 2, "crafting counted by item and trade, emotes by verb in any case")
+  days[key] = keep
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
