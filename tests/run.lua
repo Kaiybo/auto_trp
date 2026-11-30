@@ -8122,5 +8122,22 @@ do
     "a class quest is the first their level allows and they haven't done: " .. table.concat({ tostring(a), tostring(b), tostring(c), tostring(d) }, "/"))
 end
 
+-- Homecomings: each one counted, only the last six kept, how long away in whole seconds.
+do
+  local K = ns.Sources.Kin
+  local d = K.Store and K.Store()
+  if d then
+    local keepVisits = d.visits
+    d.visits = {}
+    for i = 1, 8 do K.Homecoming(i * 86400 + 0.5) end
+    local v = d.visits
+    check(v.n == 8 and #v.log == 6 and v.log[1].away == 3 * 86400 and v.log[6].away == 8 * 86400,
+      "homecomings are counted, and only the last six are kept: " .. tostring(v.n) .. "/" .. #v.log)
+    d.visits = keepVisits
+  else
+    check(false, "Kin has a store to test homecomings with")
+  end
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
