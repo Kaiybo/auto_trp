@@ -379,9 +379,11 @@ end
 -- "more than a hundred", "well over a thousand": a count as a person would say it.
 function U.Roughly(n)
   if n >= 2000 then return "thousands of" end
-  if n >= 1000 then return "well over a thousand" end
+  if n > 1000 then return "well over a thousand" end
+  if n == 1000 then return "a thousand" end
   if n >= 200 then return "hundreds of" end
-  if n >= 100 then return "more than a hundred" end
+  if n > 100 then return "more than a hundred" end
+  if n == 100 then return "a hundred" end
   return U.Number(n)
 end
 

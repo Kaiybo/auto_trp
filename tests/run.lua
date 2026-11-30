@@ -8248,12 +8248,12 @@ do
     U.Humanize("silver_hand_recruit"), U.Truncate("short", 10), U.Truncate("the quick brown fox jumps", 14),
     U.Plural(1, "wolf", "wolves"), U.Plural(2, "wolf", "wolves"), U.Plural(3, "boar"),
     U.Number(7), U.Number(42), U.Number(1234567),
-    U.Roughly(50), U.Roughly(150), U.Roughly(500), U.Roughly(1500), U.Roughly(5000),
+    U.Roughly(50), U.Roughly(150), U.Roughly(500), U.Roughly(1500), U.Roughly(5000), U.Roughly(100), U.Roughly(1000),
     tostring(U.Clamp(-1, 0, 5)), tostring(U.Clamp(9, 0, 5)), tostring(U.Clamp(3, 0, 5)),
   }
   local want = { "", "Fang", "a, b and c", "Silver Hand Recruit", "short", "the quick...",
     "wolf", "wolves", "boars", "seven", "forty-two", "1,234,567",
-    "fifty", "more than a hundred", "hundreds of", "well over a thousand", "thousands of", "0", "5", "3" }
+    "fifty", "more than a hundred", "hundreds of", "well over a thousand", "thousands of", "a hundred", "a thousand", "0", "5", "3" }
   local bad = {}
   for i = 1, #want do if r[i] ~= want[i] then bad[#bad + 1] = i .. ":" .. tostring(r[i]) end end
   check(#bad == 0, "Core's word helpers (join, humanize, truncate, plural, numbers, roughly, clamp): " .. table.concat(bad, ", "))
