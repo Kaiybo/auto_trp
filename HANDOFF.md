@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Delves encounter start/end (wipes, tries, losses, kill notes tries).
 - Test: Delves keeps forty runs, oldest dropped; place totals count all.
 - Test: Delves.Finish (judged, stop time, first clear once, place totals).
 - Test: Delves.Loot (rare or better, once each, six kept with the plainest dropped, nothing after the run).
