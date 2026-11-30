@@ -1987,6 +1987,17 @@ do
   for _ = 1, 3 do event("CHAT_MSG_TEXT_EMOTE", "You pray to the Gods.") end
   event("CHAT_MSG_TEXT_EMOTE", "Kestrel dances.")
   check(n.says == 20 and n.prayers == 3 and n.playful == 4, "your own /say, prayers and dances are counted, no one else's")
+  do
+    local says, emotes, whispers = n.says, n.emotes or 0, n.whispers or 0
+    event("CHAT_MSG_YELL", "for the Alliance", "Aldric-Silvermoon")
+    event("CHAT_MSG_YELL", "for the Horde", "Aldricson")
+    event("CHAT_MSG_EMOTE", "bows low", "Aldric")
+    event("CHAT_MSG_EMOTE", "bows back", "Kestrel")
+    event("CHAT_MSG_WHISPER_INFORM", "see you at the inn", "Kestrel")
+    check(n.says - says == 1 and (n.emotes or 0) - emotes == 1 and (n.whispers or 0) - whispers == 1,
+      "your own yells (realm and all), /e and whispers are counted, never a name that only starts like yours")
+    n.says, n.emotes, n.whispers = says, emotes ~= 0 and emotes or nil, whispers ~= 0 and whispers or nil
+  end
   ItemTextGetItem = function() return "The Kaldorei and the Well of Eternity" end
   ItemTextGetCreator = function() return nil end
   event("ITEM_TEXT_BEGIN")
