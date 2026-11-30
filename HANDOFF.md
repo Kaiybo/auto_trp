@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- FIX: U.Pronouns read custom pronouns "her/hers" as he/him (matched "^he"); now matched by whole word, and "hero"/"shell" fall back to they. Test added. Worth a CHANGELOG line at the next release.
 - Test: Core word helpers (Join, Humanize, Truncate, Plural, Number, Roughly, Clamp).
 - Test: Kin.Days wording.
 - Test: a pet that stays down is one fall, not one per health update.
