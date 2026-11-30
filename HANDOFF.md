@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Journal.Fish picks the day's best catch (quality first, a first-ever catch breaking ties).
 - Test: Runs.Tales with no data and with only an uneventful run.
 - Test: Runs.Eventful.
 - Test: Runs.Setback (boss tried most, worst loss, own fall, nothing).
