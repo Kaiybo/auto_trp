@@ -8707,5 +8707,28 @@ do
     and q2.complete and q2.progress == 1, "quest progress is read from the log's objectives, headers skipped")
 end
 
+-- A quest's kind from the log's tag: its text, a group size, or the game's tag id or name.
+do
+  local G = ns.Sources.Goals
+  local names = { "GetNumQuestLogEntries", "GetQuestLogTitle", "GetNumQuestLeaderBoards", "IsQuestWatched", "GetQuestTagInfo" }
+  local keep = {}
+  for _, k in ipairs(names) do keep[k] = _G[k] end
+  local log = {
+    { "A", 20, "Dungeon", false, nil, 0, nil, 1 }, { "B", 20, 5, false, nil, 0, nil, 2 }, { "C", 20, nil, false, nil, 0, nil, 3 },
+    { "D", 60, nil, false, nil, 0, nil, 4 }, { "E", 20, "Elite", false, nil, 0, nil, 5 }, { "F", 20, nil, false, nil, 0, nil, 6 },
+  }
+  GetNumQuestLogEntries = function() return #log end
+  GetQuestLogTitle = function(i) return unpack(log[i], 1, 8) end
+  GetNumQuestLeaderBoards = function() return 0 end
+  IsQuestWatched = function() return false end
+  GetQuestTagInfo = function(id) if id == 3 then return 81 end if id == 4 then return 0, "Raid (10)" end end
+  local out = G.ReadLog()
+  for _, k in ipairs(names) do _G[k] = keep[k] end
+  local tags = {}
+  for _, q in ipairs(out.quests) do tags[#tags + 1] = tostring(q.tag) end
+  check(table.concat(tags, ",") == "dungeon,group,dungeon,raid,elite,nil",
+    "a quest's kind is read from its tag text, group size, or the game's tag id or name: " .. table.concat(tags, ","))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
