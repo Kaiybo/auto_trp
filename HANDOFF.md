@@ -55,3 +55,6 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   real risk (pronouns, Deathguard) and are fixed.
 - Releases: the release workflow publishes when the TOC version changes on main, so the loop never bumps the
   version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (next).
+- Scanned the full test-run output for typographical glitches (double spaces, space before punctuation, "nil",
+  a/an, doubled words). The only hits are deliberate dumps of text before pronoun tags are filled ({their},
+  stripped tags in the rumour test); nothing reaches a written field.
