@@ -8271,5 +8271,16 @@ do
     "an inn is told by a whole word in its name, not a hall or a graveyard: " .. table.concat(got, ","))
 end
 
+-- What a carried thing is, by its name and type.
+do
+  local P = ns.Sources.Pack
+  local function k(name, itype, sub, slot) return tostring(P.Kind(1, name, 1, itype or "Miscellaneous", sub or "Junk", slot or {}, 1)) end
+  local got = { k("Reins of the Black Stallion"), k("Gray Kodo"), k("Swift Frost Ram"), k("Ram Horn", "Trade Goods"),
+    k("Worg Carrier"), k("Recipe: Westfall Stew", "Recipe"), k("Pattern: Red Linen Robe"), k("Strong Fishing Pole"),
+    k("Cell Key", "Key"), k("Rough Stone", "Trade Goods") }
+  check(table.concat(got, ",") == "mount,mount,mount,nil,pet,recipe,recipe,pole,key,nil",
+    "carried things are told apart by name and type: " .. table.concat(got, ","))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)

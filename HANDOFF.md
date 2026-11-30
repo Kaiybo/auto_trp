@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Pack.Kind for mounts, pets, recipes, poles, keys and trade goods.
 - FIX: World.IsInn matched "Hall" and "Rest" anywhere, so the Hall of Explorers, Hall of Champions and Valor's Rest were taken for inns (no town recorded there; Life logged them as inns). Now whole words only, without Hall/Rest.
 - FIX: named Deathguards who give quests (Deathguard Simmer, Dillinger...) were skipped as guards in the people dealt with; only "Deathguard Elite" is skipped now, as "Guard Thomas" already counted. Renown.GUARDS left as is. Worth a CHANGELOG line.
 - FIX: U.Pronouns read custom pronouns "her/hers" as he/him (matched "^he"); now matched by whole word, and "hero"/"shell" fall back to they. Test added. Worth a CHANGELOG line at the next release.
