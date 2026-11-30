@@ -243,6 +243,7 @@ Auto TRP writes in English. Zones are recognised by their map ID, so zone touche
 ## For developers
 
 - `lua5.1 tests/run.lua` runs an offline test against a mock of the game, Total RP 3 and sample data from all three addons, and prints the profile it writes.
+- `tools/check.sh` checks that every Lua file parses and that none sets a global outside the addon's own (saved variables, bindings, slash command, compartment hooks). A new global has to be added to its allowlist on purpose.
 - Releasing: bump `## Version` in `AutoTRP/AutoTRP.toc` and add a matching `## <version> (date): Title` section to `CHANGELOG.md` in your pull request. When it merges into `main`, the release workflow tests, builds `AutoTRP-<version>.zip` and publishes the release with that changelog section as its notes. A merge that doesn't change the version releases nothing.
 - `TRP.ORDER` (TRP.lua) is the order fields are written in, so new entries land the same way every time; statistics keep the order of `Compose.STATS`, and `tidyStats` gathers Auto TRP's own into one ordered run.
 - `AutoTRP/Sources/Triggers.lua` holds smaller moments the other records don't cover (whispers, invitations, post, a full pack, a battlemaster or charter, a summons, a campfire) and live feelings that add themselves to the mood through `Mood.Extra`: the weather of a land (`W.CLIMATE`) and going back to where you started (`W.START_ZONE`).

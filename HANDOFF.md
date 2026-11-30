@@ -3,10 +3,11 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- README documents tools/check.sh.
 - tools/check.sh: syntax check and accidental-global guard for every Lua file.
 
 ## Next ideas
-- Wire tools/check.sh into tests/run.lua's instructions in README.
+
 - Look for small correctness gaps the tests don't cover yet.
 
 ## Not touched
