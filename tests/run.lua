@@ -8206,5 +8206,13 @@ do
   ns.char.company, GetNumGuildMembers = keep, kNum
 end
 
+-- Time away from home, in words.
+do
+  local Days, D = ns.Sources.Kin.Days, 86400
+  local got = { Days(3600), Days(D), Days(3 * D), Days(15 * D), Days(29 * D), Days(31 * D), Days(95 * D) }
+  check(table.concat(got, "|") == "a day|a day|three days|two weeks|four weeks|over a month|over three months",
+    "time away from home reads in days, weeks and months: " .. table.concat(got, "|"))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
