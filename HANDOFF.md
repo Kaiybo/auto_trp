@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: Goals.ReadLog progress (counted objectives incl. "7 / 15", others one each, headers, complete).
 - Test: Goals.Skills (headers skipped, best riding, trades with a rank listed).
 - Test: Delves.Died (own vs group, boss-fight losses, nothing outside a run).
 - Test: Delves.Enter/Leave (short step outside continues the run; long absence or another place starts a new one).
