@@ -6597,6 +6597,14 @@ do
   local st = read()
   check(st.fights == 0 and st.heal == 0 and st.dmg == 0 and st.interrupts == 0, "other people's lines count for nothing")
   check(not find(ns.char.style, "Someone") and not find(ns.char.style, "Player-2"), "and nobody is kept")
+  -- A physical strike is melee unless it's a shot or a throw; magic is spell.
+  fresh()
+  Style.Store()
+  fight(function() hit(10); hit(100, 1, "Heroic Strike"); hit(200, 1, "Multi-Shot"); hit(50, 1, "Throw"); hit(400, 4, "Fireball") end)
+  st = ns.char.style
+  check(st.melee == 110 and st.ranged == 250 and st.spell == 400,
+    "physical shots and throws are ranged, other physical strikes melee, magic spell: "
+    .. tostring(st.melee) .. "/" .. tostring(st.ranged) .. "/" .. tostring(st.spell))
 
   -- A healer: group fights spent mending others, with a little holy damage.
   fresh()
