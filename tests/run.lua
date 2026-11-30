@@ -8663,5 +8663,25 @@ do
   d.cur = keep
 end
 
+-- Skills: headers skipped, the best riding of any kind, and only real trades listed.
+do
+  local G = ns.Sources.Goals
+  local kN, kI = GetNumSkillLines, GetSkillLineInfo
+  local lines = {
+    { "Professions", true }, { "Herbalism", false, nil, 120, nil, nil, 150 }, { "Mining", false, nil, 0, nil, nil, 75 },
+    { "Secondary Skills", true }, { "Horse Riding", false, nil, 75 }, { "Ram Riding", false, nil, 150 }, { "Swords", false, nil, 95, nil, nil, 100 },
+  }
+  GetNumSkillLines = function() return #lines end
+  GetSkillLineInfo = function(i) return unpack(lines[i], 1, 7) end
+  G.Invalidate()
+  local sk = G.Skills()
+  GetNumSkillLines, GetSkillLineInfo = kN, kI
+  G.Invalidate()
+  local listed = {}
+  for _, p in ipairs(sk.list) do listed[#listed + 1] = p.name end
+  check(sk.riding == 150 and sk.names.Professions == nil and sk.names.Swords == 95 and table.concat(listed, ",") == "Herbalism",
+    "skills: headers skipped, the best riding kept, only trades with a rank listed: " .. table.concat(listed, ","))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
