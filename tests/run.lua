@@ -8444,5 +8444,27 @@ do
   check(t == nil or #t == 0, "an uneventful run tells nothing")
 end
 
+-- The day's best catch: the finest quality first, a first-ever catch breaking ties.
+do
+  local J = ns.Journal
+  local key = ns.Mood.Day()
+  local days = ns.char.journal and ns.char.journal.days
+  if days then
+    local keep = days[key]
+    days[key] = nil
+    J.Fish("Raw Brilliant Smallfish", 3, 1)
+    J.Fish("Oily Blackmouth", 1, 1, true)
+    J.Fish("Raw Spotted Yellowtail", 1, 1)
+    local f = days[key].fish
+    local mid = f.best.name
+    J.Fish("Oily Blackmouth", 1, 2)
+    check(f.n == 6 and mid == "Oily Blackmouth" and f.best.name == "Oily Blackmouth" and f.best.q == 2,
+      "the day's best catch: a first-ever catch over a common one, and finer quality over both")
+    days[key] = keep
+  else
+    check(false, "the journal has days to test fish with")
+  end
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
