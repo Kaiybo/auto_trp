@@ -10,4 +10,10 @@ for f in $(find AutoTRP -name '*.lua' | sort); do
     [[ "$g" =~ $ALLOW ]] || { echo "global write: $f $g"; bad=1; }
   done
 done
+# TOC: every listed file exists, every Lua file is listed (Bindings.xml loads by itself)
+toc=$(grep -v '^#' AutoTRP/AutoTRP.toc | tr -d '\r' | sed 's|\\|/|g' | grep -v '^[[:space:]]*$')
+for t in $toc; do [ -f "AutoTRP/$t" ] || { echo "toc lists missing file: $t"; bad=1; }; done
+for f in $(cd AutoTRP && find . -name '*.lua' | sed 's|^\./||'); do
+  grep -qxF "$f" <<<"$toc" || { echo "not in toc: $f"; bad=1; }
+done
 [ $bad = 0 ] && echo "check: ok" || { echo "check: FAILED"; exit 1; }

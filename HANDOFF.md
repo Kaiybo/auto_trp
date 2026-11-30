@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- tools/check.sh also checks the TOC against the files on disk.
 - README documents tools/check.sh.
 - tools/check.sh: syntax check and accidental-global guard for every Lua file.
 
