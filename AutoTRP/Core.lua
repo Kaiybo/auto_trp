@@ -224,7 +224,7 @@ ns.CHAR_SHAPES = {
 }
 -- The account-wide settings, the same way: tables that aren't (the defaults' and the per-profile
 -- records kept outside them) are reset.
-ns.DB_TABLES = { "owned", "released", "backup" }
+ns.DB_TABLES = { "owned", "released", "previous", "backup" }
 function ns.SanitizeDB(d)
   if type(d) ~= "table" then d = {} end
   for _, k in ipairs(ns.DB_TABLES) do if d[k] ~= nil and type(d[k]) ~= "table" then d[k] = nil end end

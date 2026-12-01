@@ -123,3 +123,8 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Saved size at the end of the test run: a character ~75 KB (journal 34 KB, writeLog 11 KB, mood 6 KB, the rest
   under 4 KB each) and the account ~40 KB. Every growing list is capped (journal 30 entries / 3 raw days / 6 weeks,
   writeLog UI.KEEP_LOG, and the caps tested above), so it levels off rather than growing with play time.
+- Account data: owned (15 KB in the test run), previous (14 KB) and backup (9 KB) are kept per TRP3 profile id and
+  per field. They are bounded by the number of profiles, but entries for a profile deleted in TRP3 are never removed.
+  Pruning them needs TRP3's profile list to be loaded and trusted at that moment (deleting a user's backup by
+  mistake is worse than a few stale KB), so it's left for a decision. `previous` was missing from ns.DB_TABLES and
+  is now sanitized like the others.
