@@ -9647,8 +9647,8 @@ end
 -- Plain text keeps an escaped pipe (||) and drops a stray one, which the game would read as the start of a code.
 do
   local P = ns.U.Plain
-  check(P("a|cool plan") == "acool plan" and P("this || that") == "this || that" and P("|cffff0000red|r and |") == "red and",
-    "a stray pipe is dropped and an escaped one kept ('" .. tostring(P("a|cool plan")) .. "', '" .. tostring(P("this || that")) .. "')")
+  check(P("a|cool plan") == "a cool plan" and P("this || that") == "this || that" and P("|cffff0000red|r and |") == "red and",
+    "a stray pipe becomes a space and an escaped one is kept ('" .. tostring(P("a|cool plan")) .. "', '" .. tostring(P("this || that")) .. "')")
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.

@@ -309,8 +309,8 @@ function U.Plain(s)
   s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|A.-|a", "")
   s = s:gsub("|H.-|h(.-)|h", "%1"):gsub("|n", " ")
   -- A pipe left on its own would start an escape code in the game's text ("a|cool" reads |c as a colour):
-  -- keep an escaped one (||), drop a stray one.
-  s = s:gsub("||", "\1"):gsub("|", ""):gsub("\1", "||")
+  -- keep an escaped one (||), turn a stray one into a space.
+  s = s:gsub("||", "\1"):gsub("|", " "):gsub("\1", "||")
   s = s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
   if s == "" then return nil end
   return s
