@@ -9227,6 +9227,20 @@ do
     "a statistic switched off on another profile comes down on return ('" .. tostring(during) .. "' / '" .. tostring(after) .. "')")
 end
 
+-- Nothing written to the profile carries template leftovers: "nil", a stray %s or %d, an unfilled {slot}.
+do
+  local T, C = ns.TRP, ns.Compose
+  C.SourcesChanged(); ns.UI.Update(true)
+  local profile, bad = T.Managed(), {}
+  for key, def in pairs(T.FIELDS) do
+    local v = def.read and def.read(profile)
+    if type(v) == "string" then
+      if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") then bad[#bad + 1] = key .. ": " .. v:sub(1, 60) end
+    end
+  end
+  check(#bad == 0, "no template leftovers in what's written: " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
