@@ -188,6 +188,22 @@ local function event(name, ...)
     if f.events[name] and f.scripts.OnEvent and (not rawget(f, "unit") or rawget(f, "unit") == (...)) then f.scripts.OnEvent(f, name, ...) end
   end
 end
+-- Every value handed to the profile across the whole run is scanned for template leftovers.
+local leftovers, applied = {}, 0
+do
+  local origApply = ns.TRP.Apply
+  ns.TRP.Apply = function(values, only)
+    if type(values) == "table" then
+      for k, v in pairs(values) do
+        if type(v) == "string" then
+          applied = applied + 1
+          if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") then leftovers[k .. ": " .. v:sub(1, 60)] = true end
+        end
+      end
+    end
+    return origApply(values, only)
+  end
+end
 -- Every line a glance can draw on is gathered as the tests run (the whole list each pick is
 -- made from, not only the line picked), for the check near the end that each one gets a subject.
 local glanceLines, glanceDepth = {}, 0
@@ -9239,6 +9255,13 @@ do
     end
   end
   check(#bad == 0, "no template leftovers in what's written: " .. table.concat(bad, " | "))
+end
+
+do
+  local bad = {}
+  for k in pairs(leftovers) do bad[#bad + 1] = k end
+  table.sort(bad)
+  check(applied > 1000 and #bad == 0, "no template leftovers in any of the " .. applied .. " values written over the run: " .. table.concat(bad, " | "))
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
