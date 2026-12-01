@@ -175,6 +175,17 @@ hooksecurefunc = function(name, hook)
   _G[name] = function(...) local r = { orig(...) }; hook(...); return unpack(r) end
 end
 AbandonQuest = function() end
+-- A snapshot of the player's own profile before Auto TRP loads, to check at the end that nothing in it changed.
+local function serialize(v, seen)
+  if type(v) ~= "table" then return type(v) == "string" and string.format("%q", v) or tostring(v) end
+  local keys = {}
+  for k in pairs(v) do keys[#keys + 1] = k end
+  table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+  local out = {}
+  for _, k in ipairs(keys) do out[#out + 1] = tostring(k) .. "=" .. serialize(v[k]) end
+  return "{" .. table.concat(out, ",") .. "}"
+end
+local originalProfile = serialize(profiles["abc*"])
 local globalsBefore = {}
 for k in pairs(_G) do globalsBefore[k] = true end
 local ns = {}
@@ -9716,6 +9727,10 @@ do
   if ns.DEFAULTS.fields.ooc_doing ~= false then bad[#bad + 1] = "ooc_doing (on by default)" end
   check(#bad == 0, "what the README calls off by default is off by default: " .. table.concat(bad, ", "))
 end
+
+-- The promise of the setup window: Auto TRP made its own copy and only ever wrote to that. After every test
+-- above, the player's original profile is exactly as it was before Auto TRP loaded.
+check(serialize(profiles["abc*"]) == originalProfile, "the player's original profile is exactly as it was before Auto TRP loaded")
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
