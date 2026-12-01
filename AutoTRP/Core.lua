@@ -379,6 +379,18 @@ function U.Count(t)
   return n
 end
 
+-- Text without the quote marks it may already carry, so quoting it again doesn't double them
+-- (""Never again."" reads "Never again."). Straight and curly quotes, only when they wrap the whole text.
+function U.Unquote(s)
+  if type(s) ~= "string" then return s end
+  local inner = s:match('^%s*"(.*)"%s*$') or s:match("^%s*\226\128\156(.*)\226\128\157%s*$")
+  -- Not when the marks belong to two separate quotes ('"Yes" and "no"').
+  if inner and (inner:find('"', 1, true) or inner:find("\226\128\156", 1, true) or inner:find("\226\128\157", 1, true)) then
+    return s
+  end
+  return inner or s
+end
+
 -- At most n characters, the "..." included, cut at a word where there is one.
 function U.Truncate(s, n)
   if type(s) ~= "string" or #s <= n then return s end

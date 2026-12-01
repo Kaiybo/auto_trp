@@ -9660,6 +9660,15 @@ do
     "shortened text ends cleanly ('" .. tostring(a) .. "', '" .. tostring(b) .. "')")
 end
 
+-- Quoting text that already has quote marks doesn't double them.
+do
+  local Q, Uq = ns.Compose.Quote, ns.U.Unquote
+  local plain = function(x) return (x:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+  check(plain(Q('"Never again."')) == '"Never again."' and plain(Q("Never again.")) == '"Never again."'
+      and Uq("\226\128\156Curly\226\128\157") == "Curly" and Uq('He said "no" twice') == 'He said "no" twice' and Uq('"Yes" and "no"') == '"Yes" and "no"',
+    "quoting text that already has quotes doesn't double them (" .. plain(Q('"Never again."')) .. ")")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

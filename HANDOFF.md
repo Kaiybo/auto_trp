@@ -15,6 +15,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - Shortened text (an intent, a quoted goal or diary line) could split an accented letter, or run 3 characters over its
   limit (#183, #184).
 - A lone "|" in your own text (intent, diary, goal) could garble what followed it on the profile (#186).
+- A quoted diary line or goal that already had quote marks showed them doubled (#191).
 - Damaged saved data, character and account, no longer stops the profile being written (#103, #104, #109, #118).
 - An odd value from the game clock, the level, or the faction and skill counts no longer breaks anything (#111, #112).
 - 32 statistic switches in the settings had no hover tip; all now do, each checked against the code (#149 to #153).
@@ -60,6 +61,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Text Auto TRP shortens (your intent, a quoted goal or diary line) keeps to its length and no longer breaks an accented letter in two.
 
 ## Done
+- Fix: a diary line, goal or journal sentence that already carried quote marks was quoted again (""Never again.""). U.Unquote strips one pair of outer quotes, straight or curly, before quoting, but not when they belong to two separate quotes ("Yes" and "no").
 - Shortened text no longer leaves a comma, dash or colon hanging before the dots ("Selling cloth,..." now reads "Selling cloth...").
 - Audit: every piece of text read from another addon (Social Diary names and relationships; Chronicle goals, deaths, bosses, professions and quests; RPG Dialogue diary entries) and the player's /atrp intent goes through U.Plain on the way in, so the colour, link and stray-pipe clean-up covers all of it. From the game itself: item names (gear, bags, keepsakes, quest rewards) come from GetItemInfo, which gives the plain name; the raw links are only used to look an item up, never written out.
 - Fix: U.Plain kept a lone "|" from the player's own text (an intent, a diary line, a Chronicle goal), which the game reads as the start of an escape code ("a|cool" turns |c into a colour). A stray pipe is now a space ("a|cool" reads "a cool"); an escaped "||" is kept. Checked that every quoted source is plained before it is shortened, so a cut can't land inside a colour code.
