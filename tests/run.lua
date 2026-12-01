@@ -9384,12 +9384,11 @@ do
   for key in pairs(ns.TRP.FIELDS) do
     if not retired[key] then
       if not paths[key] then bad[#bad + 1] = key .. " (no switch)"
-      -- (Statistics: many have no tip yet; see HANDOFF. Every other field must have one.)
-      elseif not key:find("^stat_") and not tips["fields." .. key] then bad[#bad + 1] = key .. " (no tip)" end
+      elseif not tips["fields." .. key] then bad[#bad + 1] = key .. " (no tip)" end
     end
   end
   table.sort(bad)
-  check(next(paths) and #bad == 0, "every field in use has a settings switch, and every non-statistic one a tip: " .. table.concat(bad, ", "))
+  check(next(paths) and #bad == 0, "every field in use has a settings switch with a tip: " .. table.concat(bad, ", "))
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
