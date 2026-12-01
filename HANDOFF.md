@@ -30,6 +30,7 @@ release. The version was never bumped, so nothing was released.
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Text scan also runs over the README's 186 lines of prose; no slips (the one hit was the addon name !ClassColors).
 - Text scan also runs over the settings window and /atrp help (212 lines: tips, labels, help); no slips.
 - Test: no hover tip is left over for a settings switch that no longer exists; none are.
 - Test: every switch in the settings window (not only fields) has a hover tip; all do.
