@@ -3,7 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
-- Perf: a full profile rebuild takes ~1 ms and a no-change refresh ~0.07 ms in the test harness; a test now fails if a full rebuild passes 100 ms.
+- Perf: a full profile rebuild takes ~1 ms (still ~1.1 ms with kills, inns, runs and NPCs filled to their caps) and a no-change refresh ~0.07 ms in the test harness; a test now fails if a full rebuild passes 100 ms.
 - FIX (robustness, two items): replacing each of the ~120 game functions the addon calls with one returning a string, number, boolean or table found two that broke the profile: U.Now used GetServerTime() unchecked, and World kept UnitLevel's value unchecked. Both now fall back (time(), nil). With every event fired too, GetNumFactions and GetNumSkillLines returning a non-number broke World's loops; now tonumber-guarded and capped. Tests included.
 - Test: the TRP3 profile with any field three levels deep in the wrong form (102 cases) doesn't stop reading or writing. No fix needed.
 - FIX (robustness): damaged account settings (fields, sources, owned, released, backup not tables) broke the profile. fill() now resets a value that should be a table and isn't, and ns.SanitizeDB covers the records kept outside the defaults. Test included.
