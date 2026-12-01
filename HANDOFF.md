@@ -31,8 +31,10 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - Deeper damaged-data robustness: ~39 remaining cases two or three levels inside saved records.
 - Whether to prune per-profile records for profiles deleted in TRP3.
 
-**Tooling:** tools/check.sh (syntax, stray globals, TOC, help/README, one version), run by checks.yml and before a
-release. The version was never bumped, so nothing was released.
+**Tooling:** tools/check.sh (syntax, stray globals, TOC, help/README, one version, and now library calls, escapes and
+patterns WoW's Lua 5.1 lacks, and stray print()), run by checks.yml and before a release. The version was never bumped,
+so nothing was released: the latest release is still v0.25.0. Every checks run on main tonight passed (the last 400
+runs on main have no failure).
 
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
