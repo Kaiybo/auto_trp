@@ -128,3 +128,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   Pruning them needs TRP3's profile list to be loaded and trusted at that moment (deleting a user's backup by
   mistake is worse than a few stale KB), so it's left for a decision. `previous` was missing from ns.DB_TABLES and
   is now sanitized like the others.
+- Longest text written per field across the whole test run: history 4660 chars, physical 770, bearing 492,
+  currently 108, ooc 84, build 54, motto 41, fulltitle 31, title 19, nickname 15. Auto TRP doesn't cap field
+  lengths itself (only a few inputs: goals 120, a diary quote 280). Worth comparing with TRP3's own field limits in
+  game; I couldn't check those here, so nothing was changed.
