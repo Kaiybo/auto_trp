@@ -54,6 +54,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Test: /atrp slot with input it can't use (no glance, unknown glance, slot 6 or 10, letters, words swapped) shows its usage and moves nothing.
 - Test: /atrp claim or release with a field name that doesn't exist answers "No field called ..." and changes nothing.
 - Test: /atrp reads commands typed in capitals or with extra spaces ("  OFF  ", "On", "   HELP").
 - README: the tools/check.sh line now lists everything it checks, including tonight's Lua 5.1 and print() guards.
