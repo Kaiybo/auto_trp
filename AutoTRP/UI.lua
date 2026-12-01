@@ -1548,7 +1548,10 @@ end
 function UI.ListLog(arg)
   local log = ns.char and ns.char.writeLog or {}
   if #log == 0 then ns.Print("Nothing written yet this way. Each write is logged from now on."); return end
-  local n = math.min(tonumber(arg) or 5, #log)
+  -- A count that's missing, not a number, below 1 or a fraction falls back sensibly ("log -5" is the last 5).
+  local want = math.floor(tonumber(arg) or 5)
+  if want < 1 then want = 5 end
+  local n = math.min(want, #log)
   ns.Print(("The last %d write%s to your profile:"):format(n, n == 1 and "" or "s"))
   for i = #log, #log - n + 1, -1 do
     local e = log[i]

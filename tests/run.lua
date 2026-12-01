@@ -9589,6 +9589,27 @@ do
   check(#bad == 0, "/atrp name with an unknown number or name says so and changes nothing: " .. table.concat(bad, ", "))
 end
 
+-- /atrp log with an odd count lists a sensible number of writes, never "the last -5" or "the last 0".
+do
+  local orig, bad = ns.Print, {}
+  if #(ns.char.writeLog or {}) >= 2 then
+    for _, a in ipairs({ "log -5", "log 0", "log 1.5", "log abc", "log 99999" }) do
+      local said = {}
+      ns.Print = function(m) said[#said + 1] = tostring(m) end
+      local ok = pcall(SlashCmdList.AUTOTRP, a)
+      ns.Print = orig
+      local head = said[1] or ""
+      local n = tonumber(head:match("The last (%-?%d+) write"))
+      local plural = head:find(" writes ") ~= nil
+      if not ok or not n or n < 1 or plural ~= (n ~= 1) then bad[#bad + 1] = a .. " (" .. head .. ")" end
+    end
+  else
+    bad[1] = "no writes logged to test with"
+  end
+  ns.Print = orig
+  check(#bad == 0, "/atrp log with an odd count lists a sensible number of writes: " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
