@@ -202,6 +202,11 @@ do
             local a = v:find(pat)
             if a then spacing[k .. " (" .. pat .. "): " .. v:sub(math.max(1, a - 25), a + 25)] = true end
           end
+          local prev
+          for w in v:lower():gmatch("%a+") do
+            if w == prev and #w > 1 and w ~= "ha" and w ~= "no" then spacing[k .. " (repeated '" .. w .. "'): " .. v:sub(1, 80)] = true end
+            prev = w
+          end
         end
       end
     end
@@ -9268,7 +9273,7 @@ do
   local sp = {}
   for k in pairs(spacing) do sp[#sp + 1] = k end
   table.sort(sp)
-  check(#sp == 0, "no doubled spaces, space before punctuation, stray '..' or edge whitespace in any value written: " .. table.concat(sp, " | "))
+  check(#sp == 0, "no doubled spaces or words, space before punctuation, stray '..' or edge whitespace in any value written: " .. table.concat(sp, " | "))
   check(applied > 1000 and #bad == 0, "no template leftovers in any of the " .. applied .. " values written over the run: " .. table.concat(bad, " | "))
 end
 
