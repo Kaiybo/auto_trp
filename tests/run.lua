@@ -9391,6 +9391,19 @@ do
   check(next(paths) and #bad == 0, "every field in use has a settings switch with a tip: " .. table.concat(bad, ", "))
 end
 
+-- Every switch in the settings window, not only the fields, has a hover tip.
+do
+  local bad = {}
+  for _, opt in ipairs(ns.UI.OPTIONS or {}) do
+    if opt.path then
+      local key = table.concat(opt.path, ".")
+      if not (ns.UI.TIPS or {})[key] then bad[#bad + 1] = key end
+    end
+  end
+  table.sort(bad)
+  check(#bad == 0, "every settings switch has a hover tip: missing " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
