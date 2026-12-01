@@ -27,4 +27,9 @@ v=$(sed -n 's/^## Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' AutoTRP/AutoTRP.
 grep -q "^## Title:.*$v" AutoTRP/AutoTRP.toc || { echo "toc Title is not $v"; bad=1; }
 grep -q "^ns.VERSION = \"$v\"" AutoTRP/Core.lua || { echo "ns.VERSION is not $v"; bad=1; }
 [ "$(grep -m1 '^## ' CHANGELOG.md | awk '{print $2}')" = "$v" ] || { echo "newest CHANGELOG entry is not $v"; bad=1; }
+# Only what WoW's Lua has: no io, require, dofile/loadfile, package, debug, or os beyond time/date/clock
+# (they'd work in the offline tests and fail in game).
+if grep -rnE '\bio\.|\brequire[[:space:]]*\(|\bdofile\b|\bloadfile\b|\bpackage\.|\bdebug\.|\bos\.(execute|exit|getenv|remove|rename|tmpname)' AutoTRP --include=*.lua; then
+  echo "uses a standard library function WoW doesn't have (above)"; bad=1
+fi
 [ $bad = 0 ] && echo "check: ok" || { echo "check: FAILED"; exit 1; }
