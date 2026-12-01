@@ -663,8 +663,6 @@ function Compose.LatelyGlance()
   end
   -- Their people (Sources/Kin.lua): a homecoming, a place of their people, a gift that mattered.
   for _, k in ipairs(ns.Sources.Kin and ns.Sources.Kin.Lately(c) or {}) do add(k.t, k.prio, k.g) end
-  -- What's in the bags: something new, something long kept let go (Keepsakes.lua).
-  for _, k in ipairs(Compose.KeepsakeLately and Compose.KeepsakeLately() or {}) do add(k.t, k.prio, k.g) end
 
   -- The road: back in a land after a long while, moving on after a long stay.
   for _, r in ipairs(Compose.RoadLately and Compose.RoadLately() or {}) do add(r.t, r.prio, r.g) end
@@ -2956,7 +2954,6 @@ function Compose.History()
     end
   end
   if #oldFinds > 0 then record[#record + 1] = say("finds", { list = U.Join(oldFinds) }, finds[1].item) end
-  record[#record + 1] = Compose.KeepsakeHistory and Compose.KeepsakeHistory(itemName) or nil   -- Keepsakes.lua
 
   -- 3b. Month by month: the older moments the annals keep (ranks, names, standing, firsts),
   -- before the news, and none another line of History already tells.
@@ -3605,7 +3602,7 @@ function Compose.Physical()
   -- How they carry themselves in a fight (Sources/Style.lua).
   body[#body + 1] = ns.Sources.Style and ns.Sources.Style.Bearing(c.style) or nil
 
-  -- What they wear and carry, by name, and what their class keeps in the bags
+  -- What they wear and carry, by name
   local p = Compose.GearParts(world, itemName)
   local dress = {}
   local function add(line) if line then dress[#dress + 1] = line end end
@@ -3615,16 +3612,6 @@ function Compose.Physical()
   for _, k in ipairs({ "arms", "enchantIt", "ranged", "enchant", "jewel", "finest" }) do add(p[k]) end
   local wear = Compose.Wear(world)
   add(wear and wear.text)
-  local bag = {}
-  for i, r in ipairs(world.reagents or {}) do
-    if i > 3 then break end
-    -- Powders, berries and poison are counted out by the pinch, not by number.
-    local last = (r.name:match("(%S+)$") or ""):lower()
-    if W.MASS_NOUN[last] then bag[#bag + 1] = r.name
-    elseif r.count > 1 then bag[#bag + 1] = U.Number(r.count) .. " " .. Compose.Plural(r.name)
-    else bag[#bag + 1] = article(r.name) end
-  end
-  if #bag > 0 then add("Keeps " .. U.Join(bag) .. " in {their} bags") end
   local band = Compose.WealthBand(world)
   add(band and U.Backed(band.pouch, world))
   -- Nothing worn the game can name: the kit line, as the glance has it
@@ -3652,7 +3639,7 @@ function Compose.Physical()
   if #dress > 6 and worn >= 2 and #dress - worn >= 2 then
     for i = worn + 1, #dress do carried[#carried + 1] = dress[i]; dress[i] = nil end
   end
-  -- What they carry in the bags (Keepsakes.lua)
+  -- Potions and how full the bags are (Keepsakes.lua)
   local bags = Compose.Keepsakes and Compose.Keepsakes(itemName) or {}
   -- A lone line about their kit joins the paragraph before; how they are now stays apart.
   local paras = folded({ body, dress, carried, bags }, 6)
@@ -3718,8 +3705,6 @@ Compose.STATS = {
   { key = "kinhome", label = "Time at home / abroad", icon = "INV_Misc_Rune_01" },
   { key = "racial", label = "Racial ability most used", icon = "Spell_Nature_Strength" },
   { key = "kinfoes", label = "Old enemies slain", icon = "INV_Sword_04" },
-  -- From the bags (Sources/Pack.lua): the thing carried longest.
-  { key = "keepsake", label = "Treasured keepsake", icon = "INV_Misc_Bag_11" },
 }
 -- The class's own work (Sources/Calling.lua): what a class has none of is left off.
 for _, st in ipairs(ns.Sources.Calling and ns.Sources.Calling.STATS or {}) do Compose.STATS[#Compose.STATS + 1] = st end
@@ -3733,7 +3718,7 @@ Compose.RECORD = {
   { title = "The Road", keys = { "since", "road", "lands", "longest", "inns", "kinhome", "festivals" } },
   { title = "Blood and Battle", keys = { "deaths", "slain", "kinds", "foes", "rares", "greatest", "kinfoes",
     "dungeons", "deepest", "wipes", "hit", "escapes", "duels", "battles", "grounds", "honour" } },
-  { title = "Name and Fortune", keys = { "names", "standing", "renown", "jobs", "work", "wealth", "gold", "keepsake" } },
+  { title = "Name and Fortune", keys = { "names", "standing", "renown", "jobs", "work", "wealth", "gold" } },
   { title = "Craft and Habit", keys = { "calling", "spell", "racial", "forms", "given", "crafts", "recipes",
     "finest", "made", "gathered", "fish", "books" } },
 }
@@ -3967,13 +3952,12 @@ function Compose.Stats()
   if top and top.n >= 10 then out.spell = top.name .. ", " .. figure(top.n) .. " times"
   elseif top then out.spell = top.name .. ", " .. (top.n == 1 and "once" or (figure(top.n) .. " times")) end
   if ns.Runs then ns.Runs.Stats(c, out) end
-  out.keepsake = Compose.KeepsakeStat and Compose.KeepsakeStat() or nil
   -- Nothing counted yet still says so, so no statistic is left blank.
   if not out.road and days == 0 then out.road = "Less than a day" end
   if not out.lands and world.zone then out.lands = "1" end
   for k, v in pairs(ns.Sources.Kin and ns.Sources.Kin.Stats(c) or {}) do out[k] = v end
   for _, k in ipairs({ "deaths", "lands", "road", "dungeons", "foes", "rares", "slain", "jobs", "crafts", "standing", "books", "names", "spell",
-    "fish", "made", "gathered", "duels", "battles", "grounds", "honour", "gold", "inns", "hit", "kinds", "greatest", "longest", "festivals", "renown", "keepsake", "deepest", "wipes",
+    "fish", "made", "gathered", "duels", "battles", "grounds", "honour", "gold", "inns", "hit", "kinds", "greatest", "longest", "festivals", "renown", "deepest", "wipes",
     "kinhome", "racial", "kinfoes", "recipes", "finest" }) do
     out[k] = out[k] or "None yet"
   end
