@@ -30,6 +30,7 @@ release. The version was never bumped, so nothing was released.
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: no hover tip is left over for a settings switch that no longer exists; none are.
 - Test: every switch in the settings window (not only fields) has a hover tip; all do.
 - Statistic tips checked against the code (Compose.Stats, Register.lua, Renown.Stat, Keepsakes.Stat): corrected Days on the road, Faction (adds honour rank), Level (adds the Title rank) and Standing. Then the last five (foes by kind, greatest kill, work by kind, names earned, most cast spell): all match; Names earned now says up to five, the worn one first. Every statistic tip has now been checked against the code.
 - Statistic tips checked against the code; six corrected (foes, rares, crafts, standing, deepest, wipes).
