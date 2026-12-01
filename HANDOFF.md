@@ -59,6 +59,8 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 - `/atrp log` with a count below 1 lists the last five writes, instead of saying *"The last -5 writes"* and listing none.
 - Text Auto TRP shortens (your intent, a quoted goal or diary line) keeps to its length and no longer breaks an accented letter in two.
+- A quoted diary line or goal that already had quote marks no longer shows them doubled, and a lone "|" in your own
+  text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
 - Fix: a diary line, goal or journal sentence that already carried quote marks was quoted again (""Never again.""). U.Unquote strips one pair of outer quotes, straight or curly, before quoting, but not when they belong to two separate quotes ("Yes" and "no").
