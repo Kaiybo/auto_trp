@@ -9080,10 +9080,10 @@ end
 
 -- Switching every field off: a plain field is left exactly as it is; a statistic or glance Auto TRP
 -- wrote is taken down rather than left to go stale. The settings are put back afterwards.
--- (Earlier tests leave the statistics released, so take them all back first.)
+-- (Earlier tests leave most fields released, so take them all back first.)
 do
   local T, C = ns.TRP, ns.Compose
-  for key, def in pairs(T.FIELDS) do if def.clearWhenOff and ns.db.fields[key] then T.Claim(key) end end
+  for key in pairs(T.FIELDS) do if ns.db.fields[key] then T.Claim(key) end end
   C.SourcesChanged(); ns.UI.Update(true)
   local profile = T.Managed()
   local before, auto = {}, {}
@@ -9108,7 +9108,7 @@ do
   for k in pairs(ns.db.fields) do ns.db.fields[k] = keep[k] end
   for k, v in pairs(keep) do ns.db.fields[k] = v end
   C.SourcesChanged(); ns.UI.Update(true)
-  check(cleared > 10 and #wrong == 0, "switched off, statistics and glances are taken down (" .. cleared
+  check(cleared > 10 and untouched > 3 and #wrong == 0, "switched off, statistics and glances are taken down (" .. cleared
     .. ") and other fields left as they are (" .. untouched .. "): " .. table.concat(wrong, ", "))
 end
 
