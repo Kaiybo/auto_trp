@@ -59,6 +59,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Text Auto TRP shortens (your intent, a quoted goal or diary line) keeps to its length and no longer breaks an accented letter in two.
 
 ## Done
+- Audit after the Truncate fix: every other place the addon cuts or recases text (:sub, U.Cap, U.LowerFirst, plurals) only matches a known prefix, trims an ASCII ending, or recases ASCII letters, so none can split an accented letter. No change needed.
 - Fix: U.Truncate cut by bytes, so a long accented word with no space (é, ë, an em dash) could be split mid-letter, leaving a broken character before the "..." in a quote or intent. It now cuts on a character boundary. Test fails on the old code.
 - Fix: U.Truncate(s, n) cut to n then added "...", so it returned up to n+3 characters (an intent capped at 120 came out at 122). It now keeps the "..." inside the limit. Used for the intent, Chronicle goals (120), a diary quote (280), a journal glance quote (160) and the /atrp log preview (70). Test: /atrp intent drops colour codes, links and textures, keeps the words, and stays within 120.
 - Fix: /atrp log -5 and /atrp log 0 said "The last -5 writes" or "The last 0 writes" and listed nothing, and log 1.5 said "1 writes". Now a count below 1 means the default 5 and a fraction rounds down. Test fails on the old code.
