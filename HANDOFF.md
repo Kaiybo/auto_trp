@@ -11,6 +11,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - /chicken and /train weren't counted as playful emotes (#65).
 - Exactly 100 or 1000 read as "more than a hundred" / "well over a thousand" (#72).
 - The /atrp intent help line read "add what you're up to to Currently" (#76).
+- /atrp log -5 or 0 said "The last -5 writes" and listed nothing; log 1.5 said "1 writes" (#182).
 - Damaged saved data, character and account, no longer stops the profile being written (#103, #104, #109, #118).
 - An odd value from the game clock, the level, or the faction and skill counts no longer breaks anything (#111, #112).
 - 32 statistic switches in the settings had no hover tip; all now do, each checked against the code (#149 to #153).
@@ -52,8 +53,10 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   age, eyes, height and build among the fields; the README no longer offers `statistics` as a field for
   `/atrp claim` and `/atrp release`, and its field table has a row for *Open to walk-ups*.
 - The intent help line reads *"add your plans to Currently for two hours"*.
+- `/atrp log` with a count below 1 lists the last five writes, instead of saying *"The last -5 writes"* and listing none.
 
 ## Done
+- Fix: /atrp log -5 and /atrp log 0 said "The last -5 writes" or "The last 0 writes" and listed nothing, and log 1.5 said "1 writes". Now a count below 1 means the default 5 and a fraction rounds down. Test fails on the old code.
 - Test: /atrp name with a number or name it doesn't know (0, -1, 999, 1.5, a made-up name) says so and leaves the chosen name alone.
 - Test: /atrp slot with input it can't use (no glance, unknown glance, slot 6 or 10, letters, words swapped) shows its usage and moves nothing.
 - Test: /atrp claim or release with a field name that doesn't exist answers "No field called ..." and changes nothing.
