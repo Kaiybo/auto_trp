@@ -9078,6 +9078,38 @@ do
     "a second update with nothing new changes no field and logs nothing: " .. table.concat(changed, ", "))
 end
 
+-- Switching every field off: a plain field is left exactly as it is; a statistic or glance Auto TRP
+-- wrote is taken down rather than left to go stale. The settings are put back afterwards.
+do
+  local T, C = ns.TRP, ns.Compose
+  C.SourcesChanged(); ns.UI.Update(true)
+  local profile = T.Managed()
+  local before, auto = {}, {}
+  for key, def in pairs(T.FIELDS) do
+    if def.read then before[key] = def.read(profile); auto[key] = T.Owned()[key] ~= nil end
+  end
+  local keep = {}
+  for k, v in pairs(ns.db.fields) do keep[k] = v end
+  for k in pairs(T.FIELDS) do ns.db.fields[k] = false end
+  C.SourcesChanged(); ns.UI.Update(true)
+  local wrong, cleared, untouched = {}, 0, 0
+  for key, def in pairs(T.FIELDS) do
+    if def.read and auto[key] then
+      local now = def.read(profile)
+      if def.clearWhenOff then
+        local isClear = def.cleared and def.cleared(now) or (not def.cleared and now == "")
+        if isClear then cleared = cleared + 1 else wrong[#wrong + 1] = key .. " (not taken down)" end
+      elseif now == before[key] then untouched = untouched + 1
+      else wrong[#wrong + 1] = key .. " (changed)" end
+    end
+  end
+  for k in pairs(ns.db.fields) do ns.db.fields[k] = keep[k] end
+  for k, v in pairs(keep) do ns.db.fields[k] = v end
+  C.SourcesChanged(); ns.UI.Update(true)
+  check(cleared > 0 and #wrong == 0, "switched off, statistics and glances are taken down (" .. cleared
+    .. ") and other fields left as they are (" .. untouched .. "): " .. table.concat(wrong, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
