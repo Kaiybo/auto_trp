@@ -376,9 +376,10 @@ function U.Count(t)
   return n
 end
 
+-- At most n characters, the "..." included, cut at a word where there is one.
 function U.Truncate(s, n)
   if type(s) ~= "string" or #s <= n then return s end
-  local cut = s:sub(1, n)
+  local cut = s:sub(1, math.max(1, n - 3))
   cut = cut:gsub("%s+%S*$", "")
   return cut .. "..."
 end
