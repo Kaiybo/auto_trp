@@ -8797,9 +8797,12 @@ do
     "class spells are sorted by what they do: portals, teleports, conjuring, polymorph, traps, poisons, tracking, healthstones")
 end
 
--- Every /atrp command runs without an error; on and off do what they say.
+-- Every /atrp command runs without an error; on and off do what they say. (Settings the commands
+-- change, like "all off", are put back afterwards so later tests see the profile as it was.)
 do
   local enabled = ns.db.enabled
+  local keepFields = {}
+  for k, v in pairs(ns.db.fields or {}) do keepFields[k] = v end
   local broke = {}
   for _, c in ipairs({ "", "settings", "config", "help", "welcome", "preview", "update", "setup", "use", "off", "on", "mood", "why",
     "feel", "feel weary", "feel", "intent Looking for passage to Theramore.", "intent", "badge", "status", "log", "days", "journal",
@@ -8810,6 +8813,8 @@ do
   SlashCmdList.AUTOTRP("off"); local off = ns.db.enabled
   SlashCmdList.AUTOTRP("on"); local on = ns.db.enabled
   ns.db.enabled = enabled
+  for k in pairs(ns.db.fields) do ns.db.fields[k] = keepFields[k] end
+  for k, v in pairs(keepFields) do ns.db.fields[k] = v end
   check(#broke == 0, "every /atrp command runs without an error: " .. table.concat(broke, " | "))
   check(off == false and on == true, "/atrp off pauses and /atrp on resumes")
 end
@@ -9025,6 +9030,29 @@ do
   TRP3_API = keep
   C.SourcesChanged()
   check(not loaded and #broke == 0, "without Total RP 3 nothing throws: " .. table.concat(broke, " | "))
+end
+
+-- The promise that matters most: whatever field Auto TRP wrote, once the player changes it by hand
+-- it's theirs, and the next update leaves it alone.
+do
+  local T, C = ns.TRP, ns.Compose
+  C.SourcesChanged(); ns.UI.Update(true)
+  local profile = T.Managed()
+  local edited, kept, lost = {}, 0, {}
+  if profile then
+    for key, def in pairs(T.FIELDS) do
+      if T.Status(key) == "auto" and def.write and def.read then
+        local mine = (key == "icon") and "INV_Misc_QuestionMark" or (key == "namecolour") and "ff00ff" or ("Typed by hand: " .. key)
+        local ok = pcall(def.write, profile, mine)
+        if ok then edited[key] = def.read(profile) end
+      end
+    end
+    C.SourcesChanged(); ns.UI.Update(true)
+    for key, was in pairs(edited) do
+      if T.FIELDS[key].read(profile) == was then kept = kept + 1 else lost[#lost + 1] = key end
+    end
+  end
+  check(kept >= 5 and #lost == 0, "every field the player edits by hand is left alone (" .. kept .. " checked): " .. table.concat(lost, ", "))
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
