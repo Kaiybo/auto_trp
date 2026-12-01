@@ -245,7 +245,9 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   ALERT_FOR_SIZE = 20: when a profile's estimated load is over 20 messages, TRP3 logs it and shows a toast about the
   profile's size. Conclusion: TRP3 cuts no field short, but a long History (4660 chars at most in the test run) plus a
   full About might bring that size warning up. Worth a look in game; if it shows, About's History is the place to trim.
-- Rough measure: the whole profile at the end of the test run serialises to about 7.3 KB before compression (a quick
-  key-plus-value count, not TRP3's own estimate). At WoW's 255-byte addon messages that's ~29 messages uncompressed;
-  TRP3 compresses before sending, which typically shrinks text to a third or less (~10-12 messages). Which figure
-  estimateStructureLoad() compares with 20 I didn't establish, so the warning is plausible but not certain.
+- How TRP3 decides (Core/CommunicationProtocol.lua, RegisterExchange.lua): load = ceil(uncompressed serialized size of
+  characteristics + about + misc + character / Chomp.GetBPS()); it warns when that's over 20. So it's bytes over
+  Chomp's send rate, uncompressed, not a count of 255-byte messages. A full profile at the end of the test run is
+  about 7.3 KB uncompressed (a quick count of my own, close to but not Chomp's serialiser). Chomp.GetBPS() lives in the
+  Chomp library, which I didn't read: if it's around 1000 bytes a second the profile sits near 8 (well under 20); if
+  it's a few hundred, it would be over. That one number settles it; the in-game check settles it too.
