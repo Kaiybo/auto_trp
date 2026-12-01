@@ -9704,6 +9704,19 @@ do
   check(#bad == 0, "the README's timings match the code: " .. table.concat(bad, ", "))
 end
 
+-- The README's "off by default" fields are off by default.
+do
+  local f = io.open("README.md"); local readme = f:read("*a"); f:close()
+  local bad = {}
+  for row in readme:gmatch("\n| %*%*([^*]+)%*%*[^\n]-Off by default") do
+    local key = ({ ["Open to walk-ups"] = "walkup", ["OOC note"] = "ooc" })[row]
+    if not key then bad[#bad + 1] = row .. " (unknown row)"
+    elseif ns.DEFAULTS.fields[key] ~= false then bad[#bad + 1] = row .. " (on by default)" end
+  end
+  if ns.DEFAULTS.fields.ooc_doing ~= false then bad[#bad + 1] = "ooc_doing (on by default)" end
+  check(#bad == 0, "what the README calls off by default is off by default: " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
