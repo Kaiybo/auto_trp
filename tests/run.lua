@@ -186,6 +186,8 @@ local function serialize(v, seen)
   return "{" .. table.concat(out, ",") .. "}"
 end
 local originalProfile = serialize(profiles["abc*"])
+-- The other addons' saved data, which Auto TRP only ever reads.
+local OTHER_DBS = { "RPGDialogueCharDB", "SocialDiaryDB", "SocialDiaryCharDB", "ChronicleDB", "ChronicleCharDB" }
 local globalsBefore = {}
 for k in pairs(_G) do globalsBefore[k] = true end
 local ns = {}
@@ -8070,8 +8072,9 @@ end
 -- end, so a test that forgets (leaving, say, every field switched off) is caught at once.
 local settingsBefore
 do
-  settingsBefore = { enabled = ns.db.enabled, fields = {} }
+  settingsBefore = { enabled = ns.db.enabled, fields = {}, sources = {} }
   for k, v in pairs(ns.db.fields or {}) do settingsBefore.fields[k] = v end
+  for k, v in pairs(ns.db.sources or {}) do settingsBefore.sources[k] = v end
 end
 
 -- The kill tally keeps only the creatures killed most once it grows past its cap (and some slack).
@@ -8854,6 +8857,15 @@ do
   local enabled = ns.db.enabled
   local keepFields = {}
   for k, v in pairs(ns.db.fields or {}) do keepFields[k] = v end
+  -- And every other option in the settings window (sources, badge, quiet...), which "all off" also turns off.
+  local keepOptions = {}
+  for i, opt in ipairs(ns.UI.OPTIONS or {}) do
+    if opt.path then
+      local t = ns.db
+      for j = 1, #opt.path - 1 do t = t and t[opt.path[j]] end
+      if type(t) == "table" then keepOptions[i] = { t = t, k = opt.path[#opt.path], v = t[opt.path[#opt.path]] } end
+    end
+  end
   local broke = {}
   for _, c in ipairs({ "", "settings", "config", "help", "welcome", "preview", "update", "setup", "use", "off", "on", "mood", "why",
     "feel", "feel weary", "feel", "intent Looking for passage to Theramore.", "intent", "badge", "status", "log", "days", "journal",
@@ -8864,6 +8876,7 @@ do
   SlashCmdList.AUTOTRP("off"); local off = ns.db.enabled
   SlashCmdList.AUTOTRP("on"); local on = ns.db.enabled
   ns.db.enabled = enabled
+  for _, o in pairs(keepOptions) do o.t[o.k] = o.v end
   for k in pairs(ns.db.fields) do ns.db.fields[k] = keepFields[k] end
   for k, v in pairs(keepFields) do ns.db.fields[k] = v end
   check(#broke == 0, "every /atrp command runs without an error: " .. table.concat(broke, " | "))
@@ -9674,7 +9687,7 @@ end
 -- Quoting text that already has quote marks doesn't double them.
 do
   local Q, Uq = ns.Compose.Quote, ns.U.Unquote
-  local plain = function(x) return (x:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+  local plain = function(x) return (x:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("{col:%x+}", ""):gsub("{/col}", "")) end
   check(plain(Q('"Never again."')) == '"Never again."' and plain(Q("Never again.")) == '"Never again."'
       and Uq("\226\128\156Curly\226\128\157") == "Curly" and Uq('He said "no" twice') == 'He said "no" twice' and Uq('"Yes" and "no"') == '"Yes" and "no"',
     "quoting text that already has quotes doesn't double them (" .. plain(Q('"Never again."')) .. ")")
@@ -9731,11 +9744,29 @@ end
 -- The promise of the setup window: Auto TRP made its own copy and only ever wrote to that. After every test
 -- above, the player's original profile is exactly as it was before Auto TRP loaded.
 check(serialize(profiles["abc*"]) == originalProfile, "the player's original profile is exactly as it was before Auto TRP loaded")
+-- Nor does it write to the other addons' saved data. (The tests above change it to set scenes, so this
+-- snapshots it now, runs Auto TRP through a full round, every event and an update, and compares.)
+do
+  local before = {}
+  for _, name in ipairs(OTHER_DBS) do if type(_G[name]) == "table" then before[name] = serialize(_G[name]) end end
+  local names, seen = {}, {}
+  for _, f in ipairs(frames) do for e in pairs(f.events) do if not seen[e] then seen[e] = true; names[#names + 1] = e end end end
+  table.sort(names)
+  for _, e in ipairs(names) do pcall(event, e, "player") end
+  ns.Compose.SourcesChanged(); ns.Compose.Refresh(); ns.UI.Update(true)
+  local changed, n = {}, 0
+  for name, s0 in pairs(before) do
+    n = n + 1
+    if serialize(_G[name]) ~= s0 then changed[#changed + 1] = name end
+  end
+  check(n >= 3 and #changed == 0, "a full round (" .. #names .. " events and an update) writes nothing to the other addons' saved data: " .. table.concat(changed, ", "))
+end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
   if ns.db.enabled ~= settingsBefore.enabled then changed[#changed + 1] = "enabled" end
+  for k, v in pairs(settingsBefore.sources) do if ns.db.sources[k] ~= v then changed[#changed + 1] = "sources." .. k end end
   for k, v in pairs(settingsBefore.fields) do if ns.db.fields[k] ~= v then changed[#changed + 1] = "fields." .. k end end
   for k in pairs(ns.db.fields) do if settingsBefore.fields[k] == nil then changed[#changed + 1] = "fields." .. k end end
   check(#changed == 0, "the later tests leave the settings as they found them: " .. table.concat(changed, ", "))
