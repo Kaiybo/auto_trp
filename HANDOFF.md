@@ -30,6 +30,7 @@ release. The version was never bumped, so nothing was released.
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: a statistic switched off while the TRP3 editor is open waits, then comes down when it closes.
 - Test: a statistic switched off in combat stays up until the fight ends, then comes down.
 - Test: a field the player took over, then handed back, is written by Auto TRP again on the next update.
 - Test: a glance switched off is hidden, and switched back on shows the same text again.
