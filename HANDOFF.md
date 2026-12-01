@@ -51,6 +51,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- check.sh: also fails on string escapes and pattern classes Lua 5.1 silently misreads (\\x41 reads as "x41", %g matches nothing, \\z, \\u{}); none today. Checked to fail on each kind.
 - check.sh: also fails on Lua 5.2+ library functions WoW's Lua 5.1 lacks (table.unpack/pack/move, utf8, math.type/tointeger, string.pack); none today. Checked to fail on a planted table.unpack.
 - check.sh: fails if the addon calls a standard library function WoW's Lua lacks (io, require, dofile/loadfile, package, debug, os.execute and the like); none today. Checked to fail on a planted io.open.
 - Test: the TOC's saved variables and addon-menu functions exist, and the menu functions run; checked to fail on a misnamed one.

@@ -36,4 +36,8 @@ fi
 if grep -rnE '\btable\.(unpack|pack|move)\b|\butf8\.|\bmath\.(tointeger|type|ult)\b|\bstring\.(pack|unpack|packsize)\b|\bcoroutine\.(isyieldable|close)\b' AutoTRP --include=*.lua; then
   echo "uses a Lua 5.2+ library function WoW's Lua 5.1 doesn't have (above)"; bad=1
 fi
+# Nor string escapes and pattern classes 5.1 reads differently, with no error: \x41, \z, \u{...}, %g.
+if grep -rnE '\\x[0-9a-fA-F]{2}|\\z|\\u\{|%g' AutoTRP --include=*.lua; then
+  echo "uses a string escape or pattern class Lua 5.1 doesn't understand (above)"; bad=1
+fi
 [ $bad = 0 ] && echo "check: ok" || { echo "check: FAILED"; exit 1; }
