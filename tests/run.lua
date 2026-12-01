@@ -9330,6 +9330,19 @@ do
   check(#bad == 0, "every field is labelled and ordered once: " .. table.concat(bad, ", "))
 end
 
+-- The README's list of field names (for /atrp <field> on|off) names every field there is.
+do
+  local line
+  for l in io.lines("README.md") do if l:find("^Fields: `") then line = l end end
+  local listed, missing = {}, {}
+  for k in (line or ""):gmatch("`([%w_]+)`") do listed[k] = true end
+  -- (Retired statistics are kept only to take down what an old version wrote, so they aren't listed.)
+  for _, st in ipairs(ns.Compose.STATS) do if st.retired then listed["stat_" .. st.key] = true end end
+  for key in pairs(ns.TRP.FIELDS) do if not listed[key] then missing[#missing + 1] = key end end
+  table.sort(missing)
+  check(line and #missing == 0, "the README lists every field name in use: missing " .. table.concat(missing, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
