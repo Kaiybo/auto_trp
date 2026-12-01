@@ -64,6 +64,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
+- Test: the README's timings (Currently at most every 15 seconds, the story within half a minute, the rest every five minutes, a 30-second ticker) match the code's constants; all did.
 - Test: /atrp feel lasts an hour and /atrp intent two hours, as the help says; a change to one without the other fails.
 - README: "yours are used when set" now says what happens: she/her and he/him are used, any other set reads as they (see Open: pronouns).
 - Fix: a diary line, goal or journal sentence that already carried quote marks was quoted again (""Never again.""). U.Unquote strips one pair of outer quotes, straight or curly, before quoting, but not when they belong to two separate quotes ("Yes" and "no").

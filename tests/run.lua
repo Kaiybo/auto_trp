@@ -9687,6 +9687,19 @@ do
     "/atrp feel and intent last as long as the help says (" .. tostring(feelFor) .. "s, " .. tostring(intentFor) .. "s)")
 end
 
+-- The README's timings are the code's: Currently every 15 seconds at most, the story within half a minute,
+-- the rest every five minutes, and the 30-second tickers.
+do
+  local f = io.open("README.md"); local readme = f:read("*a"); f:close()
+  local bad = {}
+  local function both(ok, what) if not ok then bad[#bad + 1] = what end end
+  both(ns.DEFAULTS.currentlyEvery == 15 and readme:find("at most every 15 seconds", 1, true), "Currently every 15 seconds")
+  both(ns.UI.STORY_GAP == 30 and readme:find("within half a minute", 1, true), "story within half a minute")
+  both(ns.UI.STORY_EVERY == 300 and readme:find("every five minutes", 1, true), "the rest every five minutes")
+  both(ns.Mood.TICK == 30 and readme:find("ticker every thirty seconds", 1, true), "a ticker every thirty seconds")
+  check(#bad == 0, "the README's timings match the code: " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
