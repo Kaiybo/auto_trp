@@ -9484,6 +9484,27 @@ do
     "every key binding has a name and runs (" .. ran .. "): " .. table.concat(bad, ", "))
 end
 
+-- What the TOC names exists: the saved-variable tables the addon uses, and the addon-menu functions,
+-- which run (the click opens the settings; hovering shows and hides a tip).
+do
+  local bad, saved = {}, {}
+  for line in io.lines("AutoTRP/AutoTRP.toc") do
+    local key, val = line:match("^## ([%w]+): (.+)$")
+    if key == "SavedVariables" or key == "SavedVariablesPerCharacter" then
+      for name in val:gmatch("[%w_]+") do saved[#saved + 1] = name; if type(_G[name]) ~= "table" then bad[#bad + 1] = name .. " (not a table)" end end
+    elseif key and key:find("^AddonCompartmentFunc") then
+      local fn = _G[val]
+      if type(fn) ~= "function" then bad[#bad + 1] = val .. " (missing)"
+      else
+        local ok, err = pcall(fn, CreateFrame and CreateFrame("Frame") or {}, "LeftButton")
+        if not ok then bad[#bad + 1] = val .. " (" .. tostring(err) .. ")" end
+      end
+    end
+  end
+  check(#saved == 2 and _G.AutoTRPDB == ns.db and _G.AutoTRPCharDB == ns.char and #bad == 0,
+    "what the TOC names exists and runs: " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

@@ -51,6 +51,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Test: the TOC's saved variables and addon-menu functions exist, and the menu functions run; checked to fail on a misnamed one.
 - Test: every key binding in Bindings.xml has a name and header for the key bindings window and its action runs; checked to fail on a misnamed binding.
 - Test: the addon makes no stray globals at run time (beyond its saved variables, slash command and key bindings); checked to fail on a planted one.
 - Text scan also runs over the README's 186 lines of prose; no slips (the one hit was the addon name !ClassColors).
