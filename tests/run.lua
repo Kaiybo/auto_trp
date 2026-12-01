@@ -9610,6 +9610,24 @@ do
   check(#bad == 0, "/atrp log with an odd count lists a sensible number of writes: " .. table.concat(bad, ", "))
 end
 
+-- /atrp intent keeps the player's words and drops the game's markup: a colour, an item link, a texture, a
+-- stray pipe. Over 120 characters it's cut short; only markup, it adds nothing.
+do
+  local was, orig = ns.char.intent, ns.Print
+  ns.Print = function() end
+  SlashCmdList.AUTOTRP("intent Selling |cff1eff00|Hitem:2589::::::::|h[Linen Cloth]|h|r |TInterface\\Icons\\x:0|t cheap")
+  local a = ns.char.intent and ns.char.intent.text
+  SlashCmdList.AUTOTRP("intent " .. string.rep("looking for a guide ", 12))
+  local b = ns.char.intent and ns.char.intent.text
+  ns.char.intent = nil
+  SlashCmdList.AUTOTRP("intent |cffff0000|r")
+  local c = ns.char.intent
+  ns.Print = orig
+  ns.char.intent = was
+  check(a == "Selling [Linen Cloth] cheap" and b and #b <= 120 and c == nil,
+    "/atrp intent keeps the words, drops the markup and stays short ('" .. tostring(a) .. "', " .. tostring(b and #b) .. " chars)")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

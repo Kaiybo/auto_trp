@@ -56,6 +56,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - `/atrp log` with a count below 1 lists the last five writes, instead of saying *"The last -5 writes"* and listing none.
 
 ## Done
+- Fix: U.Truncate(s, n) cut to n then added "...", so it returned up to n+3 characters (an intent capped at 120 came out at 122). It now keeps the "..." inside the limit. Used for the intent, Chronicle goals (120), a diary quote (280), a journal glance quote (160) and the /atrp log preview (70). Test: /atrp intent drops colour codes, links and textures, keeps the words, and stays within 120.
 - Fix: /atrp log -5 and /atrp log 0 said "The last -5 writes" or "The last 0 writes" and listed nothing, and log 1.5 said "1 writes". Now a count below 1 means the default 5 and a fraction rounds down. Test fails on the old code.
 - Test: /atrp name with a number or name it doesn't know (0, -1, 999, 1.5, a made-up name) says so and leaves the chosen name alone.
 - Test: /atrp slot with input it can't use (no glance, unknown glance, slot 6 or 10, letters, words swapped) shows its usage and moves nothing.
