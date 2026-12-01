@@ -190,24 +190,25 @@ local function event(name, ...)
 end
 -- Every value handed to the profile across the whole run is scanned for template leftovers.
 local leftovers, spacing, applied = {}, {}, 0
+-- The scan itself, kept separate so it can be checked against made-up slips.
+local function scanText(k, v, lo, sp)
+  if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") then lo[k .. ": " .. v:sub(1, 60)] = true end
+  for _, pat in ipairs({ "[^%s]  +[^%s]", " [,%.;:!?]", "[,;]%s*[,;%.]", "[^%.]%.%.[^%.]", "^%s", "[ \t]$" }) do
+    local a = v:find(pat)
+    if a then sp[k .. " (" .. pat .. "): " .. v:sub(math.max(1, a - 25), a + 25)] = true end
+  end
+  local prev
+  for w in v:lower():gmatch("%a+") do
+    if w == prev and #w > 1 and w ~= "ha" and w ~= "no" then sp[k .. " (repeated '" .. w .. "'): " .. v:sub(1, 80)] = true end
+    prev = w
+  end
+end
 do
   local origApply = ns.TRP.Apply
   ns.TRP.Apply = function(values, only)
     if type(values) == "table" then
       for k, v in pairs(values) do
-        if type(v) == "string" then
-          applied = applied + 1
-          if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") then leftovers[k .. ": " .. v:sub(1, 60)] = true end
-          for _, pat in ipairs({ "[^%s]  +[^%s]", " [,%.;:!?]", "[,;]%s*[,;%.]", "%.%.[^%.]", "^%s", "[ \t]$" }) do
-            local a = v:find(pat)
-            if a then spacing[k .. " (" .. pat .. "): " .. v:sub(math.max(1, a - 25), a + 25)] = true end
-          end
-          local prev
-          for w in v:lower():gmatch("%a+") do
-            if w == prev and #w > 1 and w ~= "ha" and w ~= "no" then spacing[k .. " (repeated '" .. w .. "'): " .. v:sub(1, 80)] = true end
-            prev = w
-          end
-        end
+        if type(v) == "string" then applied = applied + 1; scanText(k, v, leftovers, spacing) end
       end
     end
     return origApply(values, only)
@@ -9275,6 +9276,20 @@ do
   table.sort(sp)
   check(#sp == 0, "no doubled spaces or words, space before punctuation, stray '..' or edge whitespace in any value written: " .. table.concat(sp, " | "))
   check(applied > 1000 and #bad == 0, "no template leftovers in any of the " .. applied .. " values written over the run: " .. table.concat(bad, " | "))
+end
+
+-- The scan catches each slip it looks for, and passes clean text.
+do
+  local missed = {}
+  for _, v in ipairs({ "a nil here", "left %s in", "an {unfilled} slot", "two  spaces", "space ,before", "odd,.", "stray..dots",
+      " leading", "trailing ", "the the end" }) do
+    local lo, sp = {}, {}
+    scanText("x", v, lo, sp)
+    if not next(lo) and not next(sp) then missed[#missed + 1] = v end
+  end
+  local lo, sp = {}, {}
+  scanText("x", "Ha ha! No, no... Wait. She said: fine.", lo, sp)
+  check(#missed == 0 and not next(lo) and not next(sp), "the text scan catches every slip and passes clean text: " .. table.concat(missed, " | "))
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
