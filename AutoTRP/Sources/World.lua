@@ -362,8 +362,8 @@ function World.Factions()
       if type(d) == "table" then add(World.Safe(d.name), d.reaction, d.isHeader, d.isHeaderWithRep) end
     end
   elseif _G.GetNumFactions and _G.GetFactionInfo then
-    local n = call("GetNumFactions") or 0
-    for i = 1, n do
+    local n = tonumber((call("GetNumFactions"))) or 0
+    for i = 1, math.min(n, 200) do
       local name, _, standing, _, _, _, _, _, isHeader, _, hasRep = call("GetFactionInfo", i)
       add(World.Safe(name), standing, isHeader, hasRep)
     end
@@ -380,8 +380,8 @@ local PROFESSIONS = {
 }
 function World.Professions()
   local out = {}
-  local n = call("GetNumSkillLines") or 0
-  for i = 1, n do
+  local n = tonumber((call("GetNumSkillLines"))) or 0
+  for i = 1, math.min(n, 100) do
     local name, header, _, rank = call("GetSkillLineInfo", i)
     name = World.Safe(name)
     if not header and PROFESSIONS[name] and type(rank) == "number" and rank > 0 then
