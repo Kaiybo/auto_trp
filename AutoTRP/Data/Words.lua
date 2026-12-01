@@ -329,7 +329,7 @@ W.MOODS = {
     tells = {
       "Carries the blessing of a whole city's victory and walks like it.",
       "Stands taller for the blessing, and knows it won't last.",
-      "Glowing with a city's blessing, chin high.",
+      "Glowing with a great blessing, chin high.",
       "Walks as if the whole city were still cheering.",
     },
   },
@@ -562,7 +562,7 @@ W.CALM = {
 ---------------------------------------------------------------------------
 W.TRAIT_ADJ = {
   witty = "quick-witted", stern = "stern", kind = "kind", cruel = "cruel", pious = "devout",
-  skeptical = "skeptical", greedy = "grasping", generous = "generous", curious = "curious",
+  skeptical = "sceptical", greedy = "grasping", generous = "generous", curious = "curious",
   brave = "brave", cautious = "careful", charming = "charming", reserved = "reserved",
 }
 
@@ -571,7 +571,7 @@ W.TRAIT_BARS = {
   { "Kind", "Cruel", "kind", "cruel", "Spell_Holy_Renew", "Spell_Shadow_ShadowWordPain" },
   { "Brave", "Cautious", "brave", "cautious", "Ability_Warrior_BattleShout", "Ability_Stealth" },
   { "Generous", "Greedy", "generous", "greedy", "INV_Misc_Bag_10", "INV_Misc_Coin_02" },
-  { "Religious", "Skeptical", "pious", "skeptical", "Spell_Holy_PrayerOfHealing", "INV_Misc_QuestionMark" },
+  { "Religious", "Sceptical", "pious", "skeptical", "Spell_Holy_PrayerOfHealing", "INV_Misc_QuestionMark" },
   { "Outgoing", "Reserved", "charming", "reserved", "INV_ValentinesCard02", "INV_Misc_Book_08" },
   { "Playful", "Serious", "witty", "stern", "INV_Misc_Toy_07", "Ability_Warrior_CommandingShout" },
 }
@@ -615,7 +615,7 @@ W.AXIS_BARS = {
 
 -- RPG Dialogue's alignment titles (Effects.TITLES), by faction.
 W.ALIGN_TITLES = {
-  { id = "lightsworn", axis = "light", sign = 1, Alliance = "Lightsworn", Horde = "Sunwalker-hearted" },
+  { id = "lightsworn", axis = "light", sign = 1, Alliance = "Lightsworn", Horde = "Ancestor-blessed" },
   { id = "shadowed", axis = "light", sign = -1, Alliance = "Shadowed", Horde = "Shadow-touched" },
   { id = "lawkeeper", axis = "order", sign = 1, Alliance = "Lawkeeper", Horde = "Loyal Blade" },
   { id = "wildborn", axis = "order", sign = -1, Alliance = "Wild Heart", Horde = "Spirit-walker" },
@@ -1018,7 +1018,7 @@ W.GROUP_WORDS = { circle = true, crusade = true, company = true, league = true, 
 W.STANCES = {
   respect = "respects {t}", admire = "admires {t}", trust = "trusts {t}", loyal = "is loyal to {t}",
   distrust = "distrusts {t}", hate = "has no love for {t}", pity = "pities {t}",
-  mixed = "is of two minds about {t}", arrogant = "finds {t} arrogant", traitor = "calls {t} a traitor",
+  mixed = "is in two minds about {t}", arrogant = "finds {t} arrogant", traitor = "calls {t} a traitor",
   faith = "keeps faith in {t}", enemy = "counts {t} an enemy", dangerous = "thinks {t} dangerous",
   useful = "thinks {t} useful", power = "respects the power of {t}", defy = "would defy {t}",
   sympathize = "has some sympathy for {t}", soft = "thinks {t} too soft", abandoned = "feels {t} was abandoned",
@@ -1317,8 +1317,8 @@ W.ACTIVITY = {
 -- Mounts, by the words in the mount's name (checked in order).
 W.MOUNTS = {
   { "Felsteed", "on a fel-fire steed" }, { "Dreadsteed", "on a dreadsteed wreathed in flame" },
-  { "Charger", "astride a holy charger" }, { "Warhorse", "on a paladin's warhorse" },
-  { "Skeletal", "on a skeletal horse" }, { "Mechanostrider", "astride a clanking mechanostrider" },
+  { "Battle Charger", "riding a mountain ram" }, { "Skeletal", "on a skeletal horse" },
+  { "Charger", "astride a holy charger" }, { "Warhorse", "on a paladin's warhorse" }, { "Mechanostrider", "astride a clanking mechanostrider" },
   { "Ram", "riding a mountain ram" }, { "Kodo", "riding a great kodo" }, { "Raptor", "riding a raptor" },
   { "Wolf", "on wolfback" }, { "saber", "on a nightsaber" }, { "Tiger", "on a striped tiger" },
   { "Stallion", "on horseback" }, { "Mare", "on horseback" }, { "Pinto", "on horseback" }, { "Horse", "on horseback" },
@@ -1390,8 +1390,6 @@ W.FESTIVALS = {
     tells = { "A soft look about {them}, and a mind somewhere else." } },
   midsummer = { title = "Sun-Warmed", adj = { "Sun-warmed and cheerful", "Full of summer" },
     tells = { "Sun-warmed and slow to stop smiling." } },
-  brewfest = { title = "Brewfest Spirit", adj = { "In the Brewfest spirit", "Ale-happy" },
-    tells = { "Wears {their} {head} at a festive angle and smiles at everyone.", "In the mood for a drink and a song." } },
   lunar = { title = "Honouring Elders", adj = { "Thoughtful, as the old year turns" },
     tells = { "Quiet, with a thought for those who came before." } },
   noblegarden = { title = "Springtime", adj = { "Full of spring" },
@@ -1477,13 +1475,13 @@ W.RENOWN = {
     "Mention {them} in {town} and the talk soon turns to {story}",
     "Around {town}, {their} name tends to come up alongside {story}",
   },
-  -- The same with no story to tell: the jobs done there ({n}, four or more).
+  -- The same with no story to tell, once they've done four or more jobs there.
   TOWN_JOBS = {
-    "In {town} a few people have {their} name from the {n} jobs {they've} done there",
-    "Around {town}, {their} name means work done and paid for: {n} jobs of it",
-    "The people of {town} have handed {them} {n} jobs so far, and speak of {them} kindly enough",
-    "In {town} the word is that {they} can be trusted with a job; {n} of them, so far",
-    "Folk in {town} have seen {them} through {n} of their jobs, and say so over a drink",
+    "In {town} a few people know {their} name from the work {they've} done there",
+    "Around {town}, {their} name means work done and paid for",
+    "The people of {town} have handed {them} work more than once, and speak of {them} kindly enough",
+    "In {town} the word is that {they} can be trusted with a job",
+    "Folk in {town} have seen {them} through more than one of their troubles, and say so over a drink",
   },
   -- A faction they've lost much standing with, and why ({why} from WHY_KILL or WHY_QUEST).
   FALLOUT = {
@@ -1520,7 +1518,7 @@ W.RENOWN = {
     "for turning in {quest} {times}" },
   -- Losses with a faction in the last two weeks.
   COOLING = {
-    "{people} have cooled toward {them} lately",
+    "{people} have cooled towards {them} lately",
     "{people} have been less glad to see {them} of late",
     "{people} have had less to say to {them} these past weeks",
     "{their} welcome among {people} has worn thin lately",
@@ -1828,12 +1826,12 @@ W.CLASS_PLACES = {
   SHAMAN = { ["Elder Rise"] = { "ease", 20, "the elders' rise" }, ["Valley of Wisdom"] = { "ease", 18, "the Valley of Wisdom" },
     ["Silithus"] = { "uneasy", 14, "the elements in turmoil" } },
   WARLOCK = { ["Felwood"] = { "intrigued", 15, "fel-touched land" }, ["Blasted Lands"] = { "intrigued", 15, "the Dark Portal" },
-    ["Cleft of Shadow"] = { "ease", 18, "among your own kind" } },
+    ["Cleft of Shadow"] = { "ease", 18, "among {their} own kind" } },
   MAGE = { ["Alterac Mountains"] = { "intrigued", 12, "Dalaran's shield" }, ["Azshara"] = { "intrigued", 18, "Highborne ruins" },
     ["Wizard's Sanctum"] = { "ease", 15, "the Wizard's Sanctum" } },
   HUNTER = { ["Feralas"] = { "wonder", 12, "wild hunting grounds" }, ["Un'Goro Crater"] = { "wonder", 18, "the beasts of Un'Goro" } },
   ROGUE = { ["Booty Bay"] = { "ease", 15, "a port with no questions" }, ["Ravenholdt Manor"] = { "ease", 22, "Ravenholdt" } },
-  WARRIOR = { ["Gurubashi Arena"] = { "fierce", 25, "the arena" }, ["Hall of Champions"] = { "proud", 18, "the Hall of Champions" } },
+  WARRIOR = { ["Gurubashi Arena"] = { "fierce", 25, "the arena" }, ["Champions' Hall"] = { "proud", 18, "the Champions' Hall" } },
 }
 
 ---------------------------------------------------------------------------
@@ -2582,13 +2580,13 @@ W.AURA_LOOK = {
   { names = { "Stoneskin" }, prio = 4.3, glance = "Stoneskin", icon = "Spell_Nature_StoneSkinTotem",
     text = { "{their} skin has the hard grey look of stone", "Looks hard as stone, by a shaman's grace" } },
   { names = { "Rallying Cry of the Dragonslayer", "Songflower Serenade", "Spirit of Zandalar", "Warchief's Blessing",
-    "Fengus' Ferocity", "Mol'dar's Moxie", "Slip'kik's Savvy", "Boon of Blackfathom" }, prio = 3.6, glance = "A City's Blessing", icon = "Spell_Holy_PrayerOfHealing",
-    text = { "Still carries the blessing of {aura}", "{aura} is still on {them}" } },
+    "Fengus' Ferocity", "Mol'dar's Moxie", "Slip'kik's Savvy", "Blessing of Blackfathom", "Boon of Blackfathom" }, prio = 3.6, glance = "A Great Blessing", icon = "Spell_Holy_PrayerOfHealing",
+    text = { "Still carries {aura}", "{aura} is still on {them}" } },
   { names = { "Well Fed" }, prefix = "Well Fed", prio = 2, glance = "Well Fed", icon = "Spell_Misc_Food",
     text = { "Has eaten well, and looks it", "Well fed, and the better for it" } },
   { names = { "Mark of the Wild", "Gift of the Wild" }, prio = 1.5, icon = "Spell_Nature_Regeneration",
     text = { "Carries a druid's blessing, the Mark of the Wild" } },
-  { prefix = "Blessing of", prio = 1.5, icon = "Spell_Holy_FistOfJustice", text = { "Carries a paladin's blessing" } },
+  { prefix = "Blessing of", except = { ["Blessing of Blackfathom"] = true }, prio = 1.5, icon = "Spell_Holy_FistOfJustice", text = { "Carries a paladin's blessing" } },
   { prefix = "Greater Blessing of", prio = 1.5, icon = "Spell_Holy_FistOfJustice", text = { "Carries a paladin's blessing" } },
   { names = { "Power Word: Fortitude", "Prayer of Fortitude" }, prio = 1.4, icon = "Spell_Holy_WordFortitude",
     text = { "Stands steadier for a priest's blessing of fortitude" } },
@@ -2598,7 +2596,7 @@ W.AURA_LOOK = {
 -- Shapes, by aura name (the shape's own phrase comes from World.Form).
 W.FORM_MARK = {
   ["Bear Form"] = { "Bear-Shaped", "Ability_Racial_BearForm" }, ["Dire Bear Form"] = { "Bear-Shaped", "Ability_Racial_BearForm" },
-  ["Cat Form"] = { "Cat-Shaped", "Ability_Druid_CatForm" }, ["Travel Form"] = { "Stag-Shaped", "Ability_Druid_TravelForm" },
+  ["Cat Form"] = { "Cat-Shaped", "Ability_Druid_CatForm" }, ["Travel Form"] = { "Cheetah-Shaped", "Ability_Druid_TravelForm" },
   ["Aquatic Form"] = { "Sea-Shaped", "Ability_Druid_AquaticForm" }, ["Moonkin Form"] = { "Moonkin", "Spell_Nature_ForceOfNature" },
   ["Ghost Wolf"] = { "Ghost Wolf", "Spell_Nature_SpiritWolf" }, ["Shadowform"] = { "Shadowform", "Spell_Shadow_Shadowform" },
 }
@@ -3080,7 +3078,6 @@ local FESTIVAL_MORE = {
   hallowsend = { adj = { "Mischievous" }, tells = { "Grinning wickedly, as if planning a trick." } },
   love = { adj = { "Starry-eyed" }, tells = { "Smiling softly at nothing." } },
   midsummer = { adj = { "Sunny and warm" }, tells = { "Warm-faced and cheerful." } },
-  brewfest = { adj = { "Ruddy and cheerful" }, tells = { "Ruddy-cheeked and laughing." } },
   lunar = { adj = { "Reflective" }, tells = { "Thoughtful, with a quiet respect for those who came before." } },
   noblegarden = { adj = { "Light-hearted" }, tells = { "Light-hearted and cheerful." } },
 }
@@ -3379,26 +3376,16 @@ W.PACK = {
       "Has {item} tucked away for a slow evening" },
     pole = { "Has {item} packed for any water worth stopping at", "Carries {item}, in case of a good river",
       "Keeps {item} with {their} things, ready to cast", "Has {item} along for quiet hours by the water" },
-    key = { "Has {item} on {their} keyring", "Carries {item}, and knows which door it opens",
-      "Keeps {item} safe with the rest of {their} keys", "Has {item} among {their} keys" },
-    keys = { "Has a keyring with {item} on it", "Carries {item} on {their} keyring", "Keeps {item} on {their} keyring",
-      "Has {item} among {their} keys" },
     starts = { "Carries {item}, which someone will surely want to see", "Has {item} in {their} pack, still waiting for the right hands",
       "Holds on to {item}, not yet sure who should have it", "Has {item} with {them}, and a reason to find someone about it" },
     letter = { "Keeps {item} folded small in {their} pack", "Carries {item}, read more than once by the look of it",
       "Has {item} tucked away with {their} things", "Holds on to {item}", "Keeps {item} where it won't get creased" },
     book = { "Carries a copy of {item}", "Has {item} in {their} pack, the spine well worn", "Keeps {item} for reading on the road",
       "Has {item} packed among {their} things", "Carries {item} to read when the road is quiet" },
-    recipe = { "Has carried {item} for {dur} without learning it", "Still has {item} in {their} pack, {dur} on and unlearned",
-      "Carries {item}, and has done for {dur}", "Has had {item} for {dur} and not yet tried it" },
     since = { "Has carried {item} since {zone}", "Still has {item} from {zone}", "Has kept {item} since {zone}",
       "Holds on to {item}, picked up in {zone} {dur} ago", "Has had {item} with {them} since {zone}" },
     long = { "Has carried {item} for {dur}", "Has held on to {item} for {dur}, for reasons of {their} own",
       "Has kept {item} for {dur} now", "Still carries {item}, {dur} on", "Has not been without {item} in {dur}" },
-    hearth = { "{their} hearthstone is set to {town}", "Carries a hearthstone that would take {them} home to {town}",
-      "Keeps a hearthstone bound to {town}", "Has a hearthstone tied to {town}", "{their} hearthstone answers to {town}" },
-    stack = { "Has {n} {item} stacked in {their} bags", "Is carrying {n} {item}, more than anything else",
-      "Keeps {n} {item} in {their} bags", "The bulk of {their} pack is {n} {item}" },
     full = { "{their} bags are full to the last slot", "Has bags packed so full nothing more would fit",
       "Is carrying all {their} bags will hold", "Has not a slot to spare in {their} bags" },
     light = { "Travels light, {their} bags mostly empty", "Carries little, with plenty of room to spare",
@@ -3437,7 +3424,7 @@ W.PACK = {
   },
   -- Lately: something new in the bags, something long kept let go, something long carried.
   LATELY = {
-    new = { "Has a new {item} in {their} pack.", "Has come by {item}, and keeps it close.", "Picked up {item} lately.",
+    new = { "Has something new in {their} pack: {item}.", "Has come by {item}, and keeps it close.", "Picked up {item} lately.",
       "Has {item} now, and is still getting used to it." },
     new_pet = { "Has a new companion: {item}.", "Has come by {item}, and keeps checking on it.",
       "Got {item} lately, and is rarely without it.", "Has taken on {item}." },
@@ -3445,7 +3432,7 @@ W.PACK = {
       "Has been playing with {item}.", "Came by {item}, and can't leave it alone." },
     new_starts = { "Came by {item}, which someone will want to see.", "Has picked up {item}, and has someone to find.",
       "Turned up {item}, and wonders who it's for.", "Found {item}, and it means work." },
-    sold = { "Sold the {item} {they've} carried for {dur}.", "Has sold {item}, after {dur} of carrying it.",
+    sold = { "Sold {item}, which {they've} carried for {dur}.", "Has sold {item}, after {dur} of carrying it.",
       "Let a merchant have {item}, kept for {dur}.", "Finally sold {item}, after {dur}." },
     auctioned = { "Put {item} up for auction, after {dur}.", "Has sent {item} to auction, carried {dur}.",
       "Let {item} go at auction, after carrying it {dur}.", "Is selling {item}, kept for {dur}." },
@@ -3648,7 +3635,7 @@ W.COMPANY = {
   eldest = { "the most seasoned of them", "the old hand of the group", "further down the road than the rest",
     "the most travelled among them" },
   even = { "evenly matched with the rest", "about as seasoned as the others", "no greener than the rest",
-    "much of a match for the others" },
+    "a fair match for the others" },
   -- The pet, when there's no one else
   -- ({mood} is "who seems content" and the like, so it always follows the pet itself)
   pet_hunter = { "Travels with {pet}, {their} {kind}{mood}", "Has no company but {pet} the {kind}{mood}",
@@ -3660,8 +3647,8 @@ W.COMPANY = {
     "Has had {pet} for {span}", "{pet} has been with {them} {span} now" },
   pet_new = { "{pet} is a new companion", "{pet} has only lately joined {them}", "The two of them are newly met",
     "{pet} is new to {their} side" },
-  pet_fallen = { ", and has fallen {times} in that time", ", going down {times} along the way",
-    ", and has been brought down {times} since", ", though {pet} has fallen {times}" },
+  pet_fallen = { ", and {pet} has fallen {times} in that time", ", though {pet} has gone down {times} along the way",
+    ", and {pet} has been brought down {times} since", ", though {pet} has fallen {times}" },
   -- The guild, when they're out alone
   guild_about = { "Alone for now, though {n} of {guild} are about", "Travels alone today, with {n} of {guild} somewhere about",
     "Out on {their} own, though {n} of {guild} are about", "No company on the road, but {n} of {guild} are about" },
@@ -4055,7 +4042,7 @@ W.EMOTES_AT_YOU = {
   { "salutes you", "proud", 15, "someone saluted {them}", "saluted {them}" },
   { "dances with you", "merry", 20, "someone danced with {them}", "danced with {them}" },
   { "comforts you", "grateful", 20, "someone comforted {them}", "comforted {them}" },
-  { "pats you", "cheerful", 12, "someone patted {their} shoulder", "patted {their} shoulder" },
+  { "pats you", "cheerful", 12, "someone patted {them} on the head", "patted {them} on the head" },
 }
 
 -- Crowd control on you, by the aura's name: what kind it is.
@@ -4085,7 +4072,6 @@ W.FESTIVAL_MOODS = {
   hallowsend = { { "uneasy", 10, "Hallow's End after dark", when = "night" } },
   love = { { "lonely", 12, "the season for sweethearts", when = "alone" } },
   midsummer = { { "cheerful", 12, "the long summer days" } },
-  brewfest = { { "merry", 8, "Brewfest" } },
   lunar = { { "homesick", 10, "the old year turning" } },
   noblegarden = { { "cheerful", 10, "spring" } },
 }
@@ -4364,7 +4350,7 @@ W.DRIVES = {
   prof_cap = { "Has learned all {rank} can of {prof}, and needs a trainer for more.",
     "Needs a trainer to take {their} {prof} to {next} rank.", "Has outgrown {their} {prof} lessons.",
     "Is ready for {next}'s training in {prof}." },
-  prof_wait = { "Has gone as far in {prof} as {their} level allows, until {nextlevel}.",
+  prof_wait = { "Has gone as far in {prof} as {their} level allows, until level {nextlevel}.",
     "Must wait for level {nextlevel} before {their} {prof} can go further.",
     "Has learned all {rank} can of {prof}, and must wait for level {nextlevel} for more.",
     "Is held at the edge of {prof} until level {nextlevel}." },
@@ -4516,7 +4502,7 @@ W.JOURNAL = {
     bolstered = { "in fine fettle", "strong and well" }, glorious = { "fit to take on anything" }, ailing = { "feeling poorly", "sick" },
     drained = { "drained", "spent" }, wounded = { "sore", "nursing my hurts" }, festive = { "in a festive mood" },
     fierce = { "with my blood still up" }, worried = { "anxious", "worried about money" }, flush = { "pleased with my purse" },
-    thrilled = { "thrilled", "still grinning" }, conflicted = { "unsure of myself", "of two minds" },
+    thrilled = { "thrilled", "still grinning" }, conflicted = { "unsure of myself", "in two minds" },
     righteous = { "sure I did right" }, proud = { "proud", "pleased with myself" }, ashamed = { "ashamed of myself", "not proud of myself" },
     eager = { "eager for tomorrow", "impatient for more" }, burdened = { "weighed down", "carrying more than I'd like" },
     newsy = { "full of news" }, accomplished = { "with plenty done", "satisfied with the work" }, lonely = { "lonely", "missing company" },
@@ -4537,7 +4523,7 @@ W.JOURNAL = {
     DEATHKNIGHT = { "Another day spent among the living", "Rest doesn't come easily to my kind" },
   },
   -- Quoting the journal on the profile (third person). {when}: today, yesterday, on Tuesday.
-  history = { "{their} journal for {when} begins", "{their} own journal, {when}, reads", "In {their} journal {when}, {they} wrote" },
+  history = { "{their} journal entry {when} begins", "{their} own journal, {when}, reads", "In {their} journal {when}, {they} wrote" },
   glance = { "From {their} journal, {when}: {q}", "Wrote in {their} journal {when}: {q}" },
 }
 
@@ -4785,8 +4771,8 @@ extendAll(W.SAY, {
 -- Company: friends from Social Diary, and local ties.
 W.SAY.seenwith_rel = { "Often seen with {who}, {their} {rel}.", "Seldom far from {who}, {their} {rel}.",
   "Usually at the side of {who}, {their} {rel}.", "Rarely seen without {who}, {their} {rel}." }
-W.SAY.seenwith = { "Most often seen alongside {list}.", "Often seen with {list}.", "Usually found with {list}.",
-  "Seldom far from {list}.", "Spends a good deal of time with {list}." }
+W.SAY.seenwith = { "Most often seen alongside {list}.", "Often seen with {list}.", "Usually in the company of {list}.",
+  "Seldom far from {list}.", "Keeps company with {list} a good deal." }
 W.SAY.getson = { "gets on well with {who}", "is friendly with {who}", "is on good terms with {who}", "counts {who} a friend" }
 -- Marks: how they are right now.
 W.SAY.mark_wounded = { "Freshly wounded, and moving carefully.", "Hurt, and favouring the hurt side.",
@@ -4816,7 +4802,6 @@ for k, more in pairs({
   hallowsend = { adj = { "Ghoulishly cheerful" }, tells = { "Grinning like someone in on a joke.", "Delighted by anything spooky." } },
   love = { adj = { "Sweet-tempered" }, tells = { "Softer in manner than usual.", "Smiles a beat too long at people." } },
   midsummer = { adj = { "Bright and easy" }, tells = { "Easy-going and warm, like the long days.", "Squinting cheerfully into the light." } },
-  brewfest = { tells = { "Cheerful, loud and in no hurry to be anywhere." } },
   lunar = { adj = { "Respectful of the old year", "Mindful of the elders" },
     tells = { "Speaks of absent friends with warmth.", "Calm and respectful, the old year on {their} mind." } },
   noblegarden = { adj = { "Sunny", "Spring-hearted" },
@@ -4841,7 +4826,6 @@ extendAll(W.ACTIVITY, {
   flightmaster = { "waiting for a mount at the flight master in {place}" },
   lockpick = { "coaxing a lock open in {place}", "bent over a stubborn lock in {place}" },
   mining = { "breaking ore loose in {place}" },
-  pickpocket = { "relieving someone of their coin in {place}" },
   portal = { "tearing open a way to {dest} in {place}" },
   shadowmeld = { "gone still as shadow in {place}" },
   skinning = { "working a hide loose in {place}" },
@@ -5021,7 +5005,7 @@ W.WAR = {
       "Leaves the fighting with the {enemy} to others, mostly" },
     defender = { "Turns out whenever the {enemy} come raiding {their} towns", "Doesn't stand by while the {enemy} raid a town of {their} own",
       "Is quick to defend {their} own towns against the {enemy}", "Takes it personally when the {enemy} come raiding" },
-    hunter = { "Doesn't let a {enemy} fighter pass unchallenged", "Is quick to cross swords with the {enemy}",
+    hunter = { "Doesn't let any {enemy} fighter pass unchallenged", "Is quick to cross swords with the {enemy}",
       "Seeks out the {enemy} in the contested lands", "Treats the contested lands as a place to fight, not to pass through" },
     flagrunner = { "Goes for the flag whenever there's one to take", "Is usually the one running with the flag",
       "Has a habit of going after the enemy's flag", "Wants the flag in {their} own hands" },
@@ -5146,8 +5130,8 @@ W.SAY.lately_back = { "Back in {zone} after {away} away.", "Has come back to {zo
   "In {zone} again, for the first time in {away}.", "Returned to {zone} lately, {away} after last leaving it.",
   "On the roads of {zone} again after {away}." }
 W.SAY.lately_moved = { "Has left {from} behind after {stay} there, and is new to {zone}.",
-  "After {stay} in {from}, has moved on to {zone}.", "Fresh to {zone}, with {stay} in {from} behind {them}.",
-  "Done with {from} for now, after {stay}; {zone} is next.", "Only lately came on to {zone}, after {stay} in {from}." }
+  "Has moved on to {zone} after {stay} in {from}.", "Fresh to {zone}, with {stay} in {from} behind {them}.",
+  "Is done with {from} for now, after {stay}, and has moved on to {zone}.", "Only lately came on to {zone}, after {stay} in {from}." }
 
 ---------------------------------------------------------------------------
 -- WORK 0.23.0: the kind of work the character takes on (Sources/Work.lua).
@@ -5168,12 +5152,12 @@ W.WORK = {
     slaying = { "kill", "slay", "slain", "destroy", "cull", "thin their", "thin out", "wipe out", "put down", "exterminate" },
     gathering = { "collect", "gather", "bring me", "recover", "retrieve", "fetch", "samples", "harvest" },
     holiday = { "winter veil", "lunar festival", "hallow's end", "midsummer", "love is in the air", "harvest festival",
-      "children's week", "noblegarden", "brewfest" },
+      "children's week", "noblegarden" },
   },
   -- Quest log headers that say what a job is.
   HOLIDAY = { seasonal = true, ["lunar festival"] = true, ["feast of winter veil"] = true, ["winter veil"] = true,
     ["hallow's end"] = true, ["midsummer fire festival"] = true, ["love is in the air"] = true, ["harvest festival"] = true,
-    ["children's week"] = true, noblegarden = true, brewfest = true },
+    ["children's week"] = true, noblegarden = true },
   CLASS_HEADERS = { warrior = true, paladin = true, hunter = true, rogue = true, priest = true, shaman = true, mage = true,
     warlock = true, druid = true },
   PROF_HEADERS = { fishing = true, cooking = true, ["first aid"] = true, alchemy = true, blacksmithing = true,
@@ -5456,7 +5440,7 @@ W.STYLE = {
       "stood at the front of most of the groups {they've} fought with",
       "held the enemy's attention through most of {their} group fights",
       "been the one the foe went for in most of {their} group fights" },
-    damage = { "done most of {their} group's striking", "been one of the hands that ends a group's fights",
+    damage = { "done most of {their} group's striking", "been one of the hands that end a group's fights",
       "spent {their} group fights bringing foes down", "put most of {their} effort in a group into the killing" },
     interrupt = { "cut off {n} spells before they were finished", "stopped {n} enemy spells mid-cast",
       "broken off {n} enemy castings", "silenced {n} spells halfway through" },
@@ -5878,7 +5862,7 @@ W.VALENCE.chilled, W.VALENCE.sweltering = -1, -1
 local MORE_MOODS = {
   shaken = { adj = { "Hollow-eyed", "Trembling" }, tells = { "Holds {themselves} very carefully, as if something might break.",
     "Answers a beat too late, mind still somewhere else.", "Swallows hard before speaking.",
-    "Breath comes shallow and quick, even standing still." } },
+    "Breathes shallow and quick, even standing still." } },
   rattled = { adj = { "Wide-eyed and jittery", "On edge" }, tells = { "Jumps at a snapped twig, then laughs at {themselves}.",
     "Talks in short bursts, still wound up.", "Looks back the way {they} came more often than {they} need{s} to.",
     "Still flushed, heart plainly racing." } },
@@ -5925,7 +5909,7 @@ local MORE_MOODS = {
     "Speaks softly, when {they} speak{s} at all.", "Blinks hard, as if holding back tears.",
     "Has the stillness that only grief brings." } },
   angry = { adj = { "Seething", "Short-tempered" }, tells = { "Jaw tight, words clipped.", "Glares at nothing, and at anyone in the way.",
-    "Breathes through the nose, slow and hard.", "Fists open and close at {their} sides." } },
+    "Breathes through the nose, slow and hard.", "Keeps clenching and unclenching {their} fists." } },
   smitten = { adj = { "Moon-eyed", "Dreamy" }, tells = { "Smiles at nothing, then catches {themselves} doing it.",
     "Distracted, with a soft look about the eyes.", "Blushes easily today.", "Mind plainly on someone else." } },
   devout = { adj = { "Reverent", "Faithful" }, tells = { "Speaks of the divine in a hushed voice.",
@@ -5946,7 +5930,7 @@ local MORE_MOODS = {
   drained = { adj = { "Washed out", "Hollow" }, tells = { "Moves slowly, as though weighed down.", "Grey-faced, and slow to answer.",
     "Has the hollow look of someone only just back from death.", "Every movement takes visible effort." } },
   wounded = { adj = { "Hurt", "Battered" }, tells = { "Favours one side, wincing.", "Moves carefully, holding {themselves} stiff.",
-    "Breath catches with every step.", "Pale under the grime, and hurting." } },
+    "Breathes hard with every step.", "Pale under the grime, and hurting." } },
   fierce = { adj = { "Bloodied and eager", "Spoiling for more" }, tells = { "Eyes bright with the fight still in them.",
     "Rolls {their} neck, loose and ready.", "Breathes hard, but grins through it.", "Looks around for the next one." } },
   worried = { adj = { "Anxious", "Fretful" }, tells = { "Chews {their} lip, deep in some calculation.", "Brow creased with worry.",
@@ -6004,19 +5988,16 @@ local MORE_CALM = {
 for k, lines in pairs(MORE_CALM) do if W.CALM[k] then addUnique(W.CALM[k].tells, lines) end end
 
 -- More seasons (World.Festival, on Sources/Seasons.lua's dates): the Harvest Festival,
--- Children's Week, the Day of the Dead.
+-- Children's Week.
 W.FESTIVALS.harvest = { title = "Thankful", adj = { "Thankful for the harvest", "Mindful of the fallen", "Grateful for the year" },
   tells = { "Quiet and thankful, with a thought for those who fell.", "Calm and grateful, as the year's work comes in." } }
 W.FESTIVALS.children = { title = "Young at Heart", adj = { "Young at heart", "Playful", "Soft-hearted" },
   tells = { "Softer than usual, with a smile for every child in sight.", "Playful, as if remembering being small." } }
-W.FESTIVALS.dead = { title = "Remembering", adj = { "Remembering the dead", "Wistful and merry", "Fond of absent friends" },
-  tells = { "Merry and sad at once, as the dead are remembered.", "Has a thought for old friends gone, and a smile for them anyway." } }
 for k, m in pairs({
   winterveil = { adj = { "Full of good cheer" }, tells = { "Wishes everyone a merry Winter Veil, strangers included." } },
   hallowsend = { adj = { "Ghoulishly cheerful" }, tells = { "Grins in a way that's meant to be frightening, and isn't." } },
   love = { adj = { "Sweet on someone" }, tells = { "Has a dreamy, faraway smile." } },
   midsummer = { adj = { "Full of the long days" }, tells = { "Sun-browned and easy, in no hurry for the day to end." } },
-  brewfest = { adj = { "Merry with the season's ale" }, tells = { "Talks about ale with the seriousness others save for war." } },
   lunar = { adj = { "Mindful of the elders" }, tells = { "Respectful and quiet, as the old year passes." } },
   noblegarden = { adj = { "Springlike" }, tells = { "Light-footed and cheerful, to match the season." } },
 }) do
@@ -6077,7 +6058,6 @@ extendAll(W.ACTIVITY, {
   away = { "lost in a daydream in {place}", "with {their} mind elsewhere, in {place}" },
   sitting = { "off {their} feet for a while in {place}" },
   sleeping = { "sound asleep in {place}" },
-  dancing = { "dancing for the joy of it in {place}" },
   hearth = { "on the way home from {place}" },
   battlemaster = { "putting {their} name down for the battlefield in {place}", "talking war with a battlemaster in {place}" },
   charter = { "looking over a charter in {place}", "signing a charter in {place}" },
@@ -6093,7 +6073,6 @@ extendAll(W.ACTIVITY, {
   mining = { "mining ore from a rich vein in {place}", "chipping ore out of a seam in {place}" },
   herbs = { "picking through the undergrowth for herbs in {place}" },
   skinning = { "working a hide off a kill in {place}" },
-  lockpick = { "bent over a stubborn lock in {place}" },
   pickpocket = { "relieving someone of their coin in {place}" },
 })
 W.SPELLS["Tame Beast"] = { mood = { "elated", 30, "tamed a new companion" } }
@@ -6119,22 +6098,22 @@ W.SPELLS["Conjure Food"] = { mood = { "satisfied", 6, "conjured a meal" } }
 W.SPELLS["Create Healthstone"] = { mood = { "satisfied", 6, "made a healthstone" } }
 
 extendAll(W.TRAVEL, {
-  ghost = { "a pale spirit making its way back toward {where}", "a ghost on the road near {where}" },
+  ghost = { "a pale spirit making its way back towards {where}", "a ghost on the road near {where}" },
   taxi = { "riding {beast} high above {where}", "carried over {where} by {beast}" },
   dungeon = { "somewhere below ground in {where}", "pressing deeper into {where}" },
-  battleground = { "fighting for {their} side at {where}", "in the press of battle at {where}" },
+  battleground = { "in the press of battle at {where}" },
   inn = { "putting up at {place}", "warm and dry at {place}" },
   town = { "among the folk of {place}", "about town in {place}" },
   stealth = { "moving unseen {around}", "a shadow among shadows {around}" },
   swimming = { "swimming hard through the waters of {where}", "paddling through the waters of {where}" },
-  flying = { "soaring over {where}", "on the wing above {where}" },
-  mounted = { "{mount} along the roads of {where}", "{mount} at a steady pace through {where}" },
-  road = { "on the trail {around}", "making {their} way {around}", "passing through {around}" },
+  flying = { "soaring over {where}" },
+  mounted = { "{mount} at a steady pace through {where}" },
+  road = { "on the trail {around}", "making {their} way {around}", "passing through {where}" },
 })
 extendAll(W.TIME_OF_DAY, {
   night = { "in the small hours", "by starlight", "deep in the night" },
   dawn = { "with the dew still on the grass", "as the sky pales", "at daybreak" },
-  dusk = { "in the last of the light", "as the shadows lengthen", "at sundown" },
+  dusk = { "as the shadows lengthen", "at sundown" },
 })
 
 ---------------------------------------------------------------------------
@@ -6253,7 +6232,7 @@ for class, places in pairs({
   PALADIN = { ["Northshire Abbey"] = { "devout", 15, "the abbey" }, ["Scarlet Monastery"] = { "conflicted", 18, "the Crusade's fallen faith" },
     ["Eastern Plaguelands"] = { "righteous", 12, "the Scourge to answer" } },
   PRIEST = { ["Northshire Abbey"] = { "devout", 18, "the abbey" }, ["Scarlet Monastery"] = { "conflicted", 15, "faith gone wrong" },
-    ["The Sepulcher"] = { "devout", 10, "the Forsaken's chapel" } },
+    ["The Sepulcher"] = { "devout", 10, "the Forsaken's crypts" } },
   DRUID = { ["Ashenvale"] = { "ease", 12, "the old forest" }, ["Twilight Grove"] = { "uneasy", 20, "a Dream portal gone wrong" },
     ["Teldrassil"] = { "ease", 10, "the world tree" }, ["Thunder Bluff"] = { "ease", 10, "the elders' bluffs" } },
   SHAMAN = { ["Fire Plume Ridge"] = { "intrigued", 20, "fire spirits raging" }, ["Mulgore"] = { "ease", 10, "the Earth Mother's plains" },
@@ -6363,7 +6342,7 @@ more("Tauren", {
   nostalgic = { "Breathes deep, as if the wind smelled of Mulgore's grass." },
 })
 more("Scourge", {
-  angry = { "A dry hiss through what's left of the teeth." },
+  angry = { "Lets out a dry hiss through what's left of the teeth." },
   tense = { "Utterly still, the way a corpse is still, and watching." },
   proud = { "Stands as straight as the bones allow." },
   wonder = { "Peers at the living world with a stranger's curiosity." },
@@ -6483,15 +6462,15 @@ W.GLANCE_WORDS = {
     followed put tamed opened summoned raised lifted cut will would could might must does did aims couldn't drew dug
     fights fought hopes labours laid means needs owes rides sent set shares spent wants wipes won't bandaged blinked
     called conjured dressed enchanted handed learned played pulled returned vanished shouldn't wouldn't jumps
-    flickers clings
+    flickers clings spotted crossed met squints wishes spends
     blinks chews colours coughs counts favours gazes ignores makes measures pauses peers prays swallows takes tilts]]),
   -- Adverbs: what follows decides ("Just saw..." takes the name; "Just back from..." takes "is").
   adverb = set([[just always never often rarely seldom usually mostly plainly quietly recently very utterly perfectly
     practically fairly suspiciously uncharacteristically unusually still already only barely nearly almost visibly obviously certainly badly freshly lately newly
     hardly]]),
-  -- Descriptions: "is" goes before them. (Words ending -ing or -ed are descriptions too,
-  -- unless they're verbs above.)
-  adjective = set([[alone brisk calm chatty cheerful clammy cold content distant eager easier easy flush friendly gentle
+  -- Descriptions: "is" goes before them.
+  adjective = set([[delighted softer playful sun-browned respectful light-footed thoughtful rosy-cheeked
+    warm-faced sun-warmed light-hearted alone brisk calm chatty cheerful clammy cold content distant eager easier easy flush friendly gentle
     glad gruff hoarse hurt keen lazy lighter loose looser loud new pale polite quick quiet red restless serene silent
     slow small smug sooty steady tired uncomfortable unhurried unremarkable unblinking withdrawn soft-spoken road-weary
     back at in on out side one of alongside off up down far near close well ready free home safe sure sore busy

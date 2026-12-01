@@ -224,7 +224,7 @@ JW.duel_mixed = { "Fought {all} duels: {won} won, {lost} lost", "Duelled {all} t
 JW.EMOTE_DOING = {
   wave = "waving", bow = "bowing", dance = "dancing", laugh = "laughing", cheer = "cheering", thank = "thanking people",
   salute = "saluting", smile = "smiling", greet = "greeting", hug = "hugging", cry = "weeping", sigh = "sighing",
-  flex = "flexing", roar = "roaring", kiss = "kissing", applaud = "applause", clap = "clapping", nod = "nodding",
+  flex = "flexing", roar = "roaring", kiss = "kissing", applaud = "applauding", clap = "clapping", nod = "nodding",
   yawn = "yawning", pray = "praying", chuckle = "chuckling", giggle = "giggling", grin = "grinning", shrug = "shrugging",
   cower = "cowering", taunt = "taunting", curtsey = "curtseying", wink = "winking", sing = "singing", whistle = "whistling",
   violin = "playing the tiny violin", chicken = "clucking", train = "playing at being a train", cackle = "cackling",
@@ -420,7 +420,7 @@ JW.week_bits = {
   quests = { "{n} jobs seen through", "{n} jobs done", "{n} jobs put behind me" },
   quest_one = { "one job seen through", "a single job done" },
   bosses = { "{list} brought down", "an end to {list}", "{list} beaten" },
-  levels = { "{times} stronger", "{n} steps up in strength", "strength gained {times}" },
+  levels = { "{n} steps stronger", "{n} steps up in strength", "strength gained {times}" },
   level_one = { "a step up in strength", "stronger by a step" },
   deaths = { "{n} deaths", "{n} times dead" },
   death_one = { "one death", "a single death" },

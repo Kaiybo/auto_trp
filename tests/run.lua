@@ -5919,7 +5919,7 @@ do
   check(elAt and wfAt and elAt < wfAt, "in the order they were reached")
   check(story:find("Defias trouble", 1, true) and not story:find("Defias trouble in Westfall", 1, true), "with the storyline worked on there")
   check(story:find("Aldric", 1, true) and (story:find("twice", 1, true)), "and how often they fell there")
-  check(story:find("ten to seventeen", 1, true) or story:find("level ten", 1, true), "and the levels while there")
+  check(not story:find("level ", 1, true) and not story:find(" jobs", 1, true), "levels and job counts are left to the statistics")
   check(story:find("Deadmines", 1, true) and story:find("Edwin VanCleef", 1, true), "and the dungeon and master")
   check(not story:find("Wetlands", 1, true), "four lands leave room for only two more lines (the land left at once goes first)")
   do
@@ -6578,8 +6578,9 @@ do
   GetContainerNumSlots = function(bag) if bag == 0 or bag == 1 then return 16 end return 0 end
   rescan()
   local qv = table.concat(K.Carry(), ". ")
-  check(qv:find("Light Quiver", 1, true) and qv:find("3,000 Rough Arrows", 1, true) and qv:find("Goldshire", 1, true),
-    "Physical: the quiver, the arrows, the hearthstone: " .. qv)
+  check(qv:find("Light Quiver", 1, true), "Physical: the quiver: " .. qv)
+  check(not qv:find("hearthstone", 1, true) and not qv:find("3,000", 1, true) and not qv:find("Key", 1, true),
+    "Physical: no hearthstone, stack or keys, which are no use to a roleplayer: " .. qv)
   GetInventoryItemLink = saved.GetInventoryItemLink
 
   -- Bounded storage.
@@ -7948,10 +7949,15 @@ do
 
   -- More seasons, on the same dates as Sources/Seasons.lua.
   local oldDate = date
-  for _, c in ipairs({ { 5, 3, "children" }, { 11, 2, "dead" }, { 9, 14, "harvest" } }) do
+  for _, c in ipairs({ { 5, 3, "children" }, { 9, 14, "harvest" } }) do
     date = function(fmt, t) if fmt == "*t" then return { month = c[1], day = c[2] } end return oldDate(fmt, t) end
     local f = ns.World.Festival()
     check(f == c[3] and W.FESTIVALS[f] ~= nil, "the festive mood knows " .. c[3])
+  end
+  -- Brewfest and the Day of the Dead came after Classic: no festive mood on their dates.
+  for _, c in ipairs({ { 9, 25 }, { 11, 2 } }) do
+    date = function(fmt, t) if fmt == "*t" then return { month = c[1], day = c[2] } end return oldDate(fmt, t) end
+    check(ns.World.Festival() == nil, "no festival on " .. c[1] .. "/" .. c[2])
   end
   date = oldDate
 

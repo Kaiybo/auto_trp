@@ -442,7 +442,7 @@ end
 local THE = { Ruins = true, Valley = true, Hall = true, Temple = true, Thandol = true }
 function K.PlaceName(name)
   if type(name) ~= "string" then return name end
-  if name:find("^The ") then return U.Mid(name) end
+  if name:find("^The ") or U.TAKES_THE[name] then return U.Mid(name) end
   local w = name:match("^(%a+)")
   if w and THE[w] then return "the " .. name end
   return name

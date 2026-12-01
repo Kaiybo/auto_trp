@@ -51,7 +51,7 @@ W.CALLING = {
       "Has picked more pockets than {they} would care to admit",
       "Has light fingers, and keeps them in practice",
       "Treats other people's pockets as part of the day's work",
-      "Can't pass a stranger without wondering what {they} carry",
+      "Can't pass a stranger without wondering what they carry",
       "Keeps {their} fingers nimble on other people's belongings",
     },
     locks = {
@@ -260,7 +260,7 @@ W.CALLING = {
     },
     redemption = {
       "Has brought {n} of the fallen back with Redemption",
-      "Won't leave a fallen companion lying, and has raised them {times}",
+      "Won't leave a fallen companion lying, and has raised the fallen {times}",
       "Raises the fallen as a matter of duty",
       "Has called {n} souls back to their bodies",
     },

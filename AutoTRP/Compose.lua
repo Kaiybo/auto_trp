@@ -1971,15 +1971,9 @@ local function roadLine(e, family, used, name, withKind, said)
   end
   local stay = Compose.StayWords(e, ctx)
   ctx = ctx .. " " .. stay
+  -- Levels and counts of jobs are left to the statistics: the road is told as a story,
+  -- with what the work was and where they stayed, not the numbers.
   local clauses = {}
-  if not isCapital(e.name) then
-    local span = e.upLo and e.upHi and (e.upHi - e.upLo + 1) or 0
-    if (e.ups or 0) >= 2 and e.ups >= span * 0.6 then
-      clauses[#clauses + 1] = roadFill(pick("climb"), { a = U.Number(e.upLo - 1), b = U.Number(e.upHi) })
-    elseif e.lvlIn then
-      clauses[#clauses + 1] = roadFill(pick("level"), { a = U.Number(e.lvlIn) })
-    end
-  end
   local work
   if e.story and e.story.n >= 2 then
     local story = e.story.title
@@ -1988,8 +1982,6 @@ local function roadLine(e, family, used, name, withKind, said)
       if story:sub(-#cut) == cut then story = story:sub(1, -#cut - 1) end
     end
     work = roadFill(pick("story"), { story = story })
-  elseif (e.quests or 0) >= 3 then
-    work = roadFill(pick("jobs"), { n = U.Number(e.quests) })
   elseif e.town and not e.town:find(e.name, 1, true) then
     work = roadFill(pick("town"), { town = U.Mid(e.town) })
   elseif e.inn then
@@ -3090,9 +3082,22 @@ function Compose.History()
   local standing = {}
   if rpgd then
     local good, bad = {}, nil
+    -- Two towns at the same standing share one phrase ("is well thought of in Menethil
+    -- Harbor and Auberdine"), not the phrase twice over.
+    local goodTowns, byPhrase = 0, {}
     for _, t in ipairs(rpgd.towns) do
-      if t.value >= 10 and #good < 2 then good[#good + 1] = (ns.Sources.RPGD.Tier(t.value).phrase:gsub("{town}", U.Mid(t.name))) end
+      if t.value >= 10 and goodTowns < 2 then
+        goodTowns = goodTowns + 1
+        local phrase = ns.Sources.RPGD.Tier(t.value).phrase
+        if byPhrase[phrase] then
+          table.insert(byPhrase[phrase], U.Mid(t.name))
+        else
+          byPhrase[phrase] = { U.Mid(t.name) }
+          good[#good + 1] = phrase
+        end
+      end
     end
+    for i, phrase in ipairs(good) do good[i] = (phrase:gsub("{town}", U.Join(byPhrase[phrase]))) end
     local worst = rpgd.towns[#rpgd.towns]
     if worst and worst.value <= -20 then bad = (ns.Sources.RPGD.Tier(worst.value).phrase:gsub("{town}", U.Mid(worst.name))) end
     if #good > 0 then
@@ -3543,7 +3548,9 @@ function Compose.NowMarks(c)
     local hit
     for _, n in ipairs(e.names or {}) do if names[n] then hit = n; break end end
     if not hit and e.prefix then
-      for n in pairs(names) do if n:sub(1, #e.prefix) == e.prefix then hit = n; break end end
+      for n in pairs(names) do
+        if n:sub(1, #e.prefix) == e.prefix and not (e.except and e.except[n]) then hit = n; break end
+      end
     end
     if hit and (e.glance or not quiet) then
       if not e.glance then quiet = true end

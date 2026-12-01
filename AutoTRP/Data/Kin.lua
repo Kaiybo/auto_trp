@@ -317,7 +317,7 @@ K.FOES = {
     { key = "darkiron", say = "Dark Iron dwarves", prefix = { "Dark Iron " } },
   },
   NightElf = {
-    { key = "satyrs", say = "satyrs", prefix = { "Xavian ", "Jadefire ", "Haldarr ", "Felmusk ", "Bleakheart ", "Jaedenar " }, word = { "Satyr" } },
+    { key = "satyrs", say = "satyrs", prefix = { "Xavian ", "Jadefire ", "Haldarr ", "Felmusk ", "Bleakheart ", "Hatefury ", "Legashi " }, word = { "Satyr" } },
     { key = "warsong", say = "Warsong orcs", prefix = { "Warsong " } },
     { key = "furbolg", say = "corrupted furbolgs", prefix = { "Gnarlpine ", "Deadwood ", "Foulweald " } },
   },

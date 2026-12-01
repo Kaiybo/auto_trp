@@ -95,16 +95,8 @@ function K.Carry(fmt)
     local it = first(k[1])
     if it then add(k[2], k[1], C[k[1]], { item = K.Name(it, fmt) }, it.id) end
   end
-  local rc = first("recipe")
-  if rc and held(rc) >= 3 * 86400 then add(3, "recipe", C.recipe, { item = K.Name(rc, fmt), dur = K.Days(held(rc)) }, rc.id) end
-  local keys = by.key or {}
-  if #keys >= 2 then
-    local names = {}
-    for i = 1, math.min(3, #keys) do names[i] = K.Name(keys[i], fmt) end
-    add(2.8, "keys", C.keys, { item = U.Join(names) })
-  elseif keys[1] then
-    add(2.8, "key", C.key, { item = K.Name(keys[1], fmt) }, keys[1].id)
-  end
+  -- Keys, recipes, the hearthstone and the biggest stack are left out: they're the game's
+  -- bookkeeping, not anything another character would notice or ask about.
   local pole = first("pole")
   local inHand = world.gear and world.gear.names and world.gear.names[16]
   if pole and pole.name ~= inHand then add(2.6, "pole", C.pole, { item = K.Name(pole, fmt) }, pole.id) end
@@ -112,16 +104,8 @@ function K.Carry(fmt)
     local b = pack.special[sub]
     if b then add(2.4, "bag:" .. sub, C[sub], { item = fmt(b.name, b.q) }, nil, true); break end
   end
-  -- The biggest stack, unless it's a reagent the class line already counts.
-  local said = {}
-  for _, r in ipairs(world.reagents or {}) do said[r.name] = true end
-  local top = pack.stacks[1]
-  if top and top.n >= top.min and not said[top.name] then
-    add(2.2, "stack", C.stack, { n = U.Number(top.n), item = fmt(mass(top.name, top.mass), top.q) }, nil, true)
-  end
   if pack.slots >= 16 and pack.free == 0 then add(2.1, "full", C.full, {}, nil, true)
   elseif pack.slots >= 30 and pack.free >= pack.slots * 0.75 then add(1.6, "light", C.light, {}, nil, true) end
-  if pack.hearth then add(1.5, "hearth", C.hearth, { town = pack.hearth }, nil, true) end
   table.sort(cands, function(a, b) if a.score ~= b.score then return a.score > b.score end return a.key < b.key end)
   -- Three at most, and one of them about the bags themselves when there's one to say.
   local chosen = {}

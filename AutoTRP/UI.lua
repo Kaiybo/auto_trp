@@ -84,7 +84,7 @@ function UI.Update(force, fresh, mood)
   local sheet = ns.Compose.Sheet(fresh, mood, only)
   local changed, why, diff = TRP.Apply(values(sheet), only)
   if not changed then
-    if force then ns.Print("Not updated: " .. tostring(why) .. ".") end
+    if force then ns.Print("Not updated: " .. (tostring(why):gsub("%.$", "")) .. ".") end
     return
   end
   -- The gap only counts from a real write, so a quiet minute never delays the next change.
@@ -851,7 +851,7 @@ UI.TIPS = {
   ["fields.birthplace"] = "Your homeland, or the origin you chose in RPG Dialogue.",
   ["fields.relationship"] = "Married or Taken, if you've named a partner in Social Diary; Single otherwise.",
   ["fields.age"] = "Your age in your race's own terms, older as your road gets longer.",
-  ["fields.eyes"] = "Your race's eye colour where it has one (a night elf's silver, a death knight's ice-blue), else one picked once for you.",
+  ["fields.eyes"] = "Your race's eye colour where it has one (a night elf's silver), else one picked once for you.",
   ["fields.height"] = "Typical for your race and body type.",
   ["fields.build"] = "Your race's frame, and the build your strongest attribute gives you (as About: Physical).",
   ["fields.ooc"] = "A short out-of-character note saying the profile updates itself.",
