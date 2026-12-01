@@ -30,6 +30,7 @@ release. The version was never bumped, so nothing was released.
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Statistic tips checked against the code; six corrected (foes, rares, crafts, standing, deepest, wipes).
 - Hover tips for the 32 statistic switches that had none; the test now requires a tip on every field switch.
 - Test: every field in use has a settings switch, and every non-statistic field a hover tip.
 - Test: /atrp help lists every statistic in use and none that isn't (checked to fail when one is dropped).
@@ -158,10 +159,12 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   a/an, doubled words). The only hits are deliberate dumps of text before pronoun tags are filled ({their},
   stripped tags in the rumour test); nothing reaches a written field.
 
-## Check: the 32 new statistic hover tips
-- Written from the README's descriptions and examples. A few say what the number means without the README spelling
-  it out, so worth a read: Jobs done (said to be quests completed), Named foes felled, Deepest run (furthest run into
-  a dungeon or raid), Wipes (the group falling together), Best standing. They're in UI.TIPS["fields.stat_<key>"].
+## Check: the new statistic hover tips
+- Written from the README, then checked against the code that builds each value (Compose.lua around line 3800,
+  Runs.lua around 340). Corrected: Named foes felled is dungeon and raid bosses; Rare beasts comes from Chronicle
+  only; Crafts is up to three professions with skill; Deepest run is the place with most masters beaten in one run;
+  Wipes adds who caused most. The examples in those tips (Honored with Stormwind, The Deadmines, all 6 masters)
+  follow the code's format but are made up. Jobs done is quests turned in, as the tip says.
 
 ## Open: deeper damaged-data robustness (for a decision, not patched)
 - A fuzz that damages saved fields two or three levels down (e.g. road.cur, life.duels.won, kin.rep.id,
