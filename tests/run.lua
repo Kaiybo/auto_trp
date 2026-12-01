@@ -191,7 +191,7 @@ local function event(name, ...)
   end
 end
 -- Every value handed to the profile across the whole run is scanned for template leftovers.
-local leftovers, spacing, applied = {}, {}, 0
+local leftovers, spacing, applied, longest = {}, {}, 0, {}
 -- The scan itself, kept separate so it can be checked against made-up slips.
 local function scanText(k, v, lo, sp)
   if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") then lo[k .. ": " .. v:sub(1, 60)] = true end
@@ -211,7 +211,10 @@ do
   ns.TRP.Apply = function(values, only)
     if type(values) == "table" then
       for k, v in pairs(values) do
-        if type(v) == "string" then applied = applied + 1; scanText(k, v, leftovers, spacing) end
+        if type(v) == "string" then
+          applied = applied + 1; scanText(k, v, leftovers, spacing)
+          longest[k] = math.max(longest[k] or 0, #v)
+        end
       end
     end
     return origApply(values, only)
@@ -9517,6 +9520,10 @@ do
   ns.Compose.SourcesChanged(); ns.UI.Update(true)
   local bytes = size(ns.TRP.Managed() or {})
   check(bytes > 2000 and bytes < 12000, "a full profile is " .. bytes .. " bytes, well under TRP3's size warning (about 16 KB)")
+  -- And the worst case: every field at the longest it reached anywhere in the run, all at once.
+  local worst = 0
+  for _, n in pairs(longest) do worst = worst + n end
+  check(worst > bytes / 2 and worst < 12000, "every field at its longest is " .. worst .. " bytes of text, still under 12 KB")
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
