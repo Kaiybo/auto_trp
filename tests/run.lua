@@ -8945,14 +8945,17 @@ end
 -- that isn't a number is left out rather than break the profile.
 do
   local C = ns.Compose
-  local kST, kUL = GetServerTime, UnitLevel
+  local kST, kUL, kNF, kNS = GetServerTime, UnitLevel, GetNumFactions, GetNumSkillLines
   GetServerTime = function() return "junk" end
   local now = ns.U.Now()
   UnitLevel = function() return "junk", "junk" end
+  GetNumFactions, GetNumSkillLines = function() return "junk" end, function() return "junk" end
+  ns.World.slow = nil
   local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet() end)
-  GetServerTime, UnitLevel = kST, kUL
+  GetServerTime, UnitLevel, GetNumFactions, GetNumSkillLines = kST, kUL, kNF, kNS
+  ns.World.slow = nil
   C.SourcesChanged()
-  check(type(now) == "number" and ok, "a clock or a level of the wrong kind doesn't break anything: " .. tostring(err))
+  check(type(now) == "number" and ok, "a clock, a level or a count of factions or skills of the wrong kind doesn't break anything: " .. tostring(err))
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
