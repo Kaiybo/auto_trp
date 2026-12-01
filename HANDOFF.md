@@ -117,3 +117,5 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   C_UnitAuras.GetAuraDataByIndex, C_Timer.After), each returning a string, number, boolean or table while every event
   fires: 60 cases, no errors. No fix needed. (Harness note: inject test code with gsub(pattern, function) — a string
   replacement eats the % signs in Lua patterns.)
+- The same game-function fuzzes with each function returning nothing at all (42 plain functions, 15 C_* functions,
+  every event fired): no errors. No fix needed.
