@@ -8023,6 +8023,14 @@ do
   ns.TRP.CustomPronouns = oldPron
 end
 
+-- The tests from here on each put back what they change. Settings are noted now and compared at the
+-- end, so a test that forgets (leaving, say, every field switched off) is caught at once.
+local settingsBefore
+do
+  settingsBefore = { enabled = ns.db.enabled, fields = {} }
+  for k, v in pairs(ns.db.fields or {}) do settingsBefore.fields[k] = v end
+end
+
 -- The kill tally keeps only the creatures killed most once it grows past its cap (and some slack).
 do
   local D = ns.Sources.Deeds
@@ -9053,6 +9061,15 @@ do
     end
   end
   check(kept >= 5 and #lost == 0, "every field the player edits by hand is left alone (" .. kept .. " checked): " .. table.concat(lost, ", "))
+end
+
+-- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
+do
+  local changed = {}
+  if ns.db.enabled ~= settingsBefore.enabled then changed[#changed + 1] = "enabled" end
+  for k, v in pairs(settingsBefore.fields) do if ns.db.fields[k] ~= v then changed[#changed + 1] = "fields." .. k end end
+  for k in pairs(ns.db.fields) do if settingsBefore.fields[k] == nil then changed[#changed + 1] = "fields." .. k end end
+  check(#changed == 0, "the later tests leave the settings as they found them: " .. table.concat(changed, ", "))
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
