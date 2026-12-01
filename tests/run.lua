@@ -189,7 +189,7 @@ local function event(name, ...)
   end
 end
 -- Every value handed to the profile across the whole run is scanned for template leftovers.
-local leftovers, applied = {}, 0
+local leftovers, spacing, applied = {}, {}, 0
 do
   local origApply = ns.TRP.Apply
   ns.TRP.Apply = function(values, only)
@@ -198,6 +198,10 @@ do
         if type(v) == "string" then
           applied = applied + 1
           if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") then leftovers[k .. ": " .. v:sub(1, 60)] = true end
+          for _, pat in ipairs({ "[^%s]  +[^%s]", " [,%.;:!?]", "[,;]%s*[,;%.]", "%.%.[^%.]", "^%s", "[ \t]$" }) do
+            local a = v:find(pat)
+            if a then spacing[k .. " (" .. pat .. "): " .. v:sub(math.max(1, a - 25), a + 25)] = true end
+          end
         end
       end
     end
@@ -9261,6 +9265,10 @@ do
   local bad = {}
   for k in pairs(leftovers) do bad[#bad + 1] = k end
   table.sort(bad)
+  local sp = {}
+  for k in pairs(spacing) do sp[#sp + 1] = k end
+  table.sort(sp)
+  check(#sp == 0, "no doubled spaces, space before punctuation, stray '..' or edge whitespace in any value written: " .. table.concat(sp, " | "))
   check(applied > 1000 and #bad == 0, "no template leftovers in any of the " .. applied .. " values written over the run: " .. table.concat(bad, " | "))
 end
 
