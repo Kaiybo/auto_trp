@@ -9628,6 +9628,22 @@ do
     "/atrp intent keeps the words, drops the markup and stays short ('" .. tostring(a) .. "', " .. tostring(b and #b) .. " chars)")
 end
 
+-- Shortened text stays within its limit and never splits an accented letter, with or without spaces.
+do
+  local bad = {}
+  for _, s in ipairs({ string.rep("\195\169", 80), "Quel th\195\169 d\195\169licieux, \195\160 Hurlevent " .. string.rep("\195\171", 40),
+      string.rep("\226\128\148", 30) }) do
+    for n = 6, 60 do
+      local t = ns.U.Truncate(s, n)
+      local body = t:gsub("%.%.%.$", "")
+      local lead = body:match("([\192-\255][\128-\191]*)$")
+      local need = lead and (lead:byte(1) >= 224 and 3 or 2)
+      if #t > n or (lead and #lead ~= need) then bad[#bad + 1] = n .. ":" .. t; break end
+    end
+  end
+  check(#bad == 0, "shortened text keeps to its limit and never splits a letter: " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

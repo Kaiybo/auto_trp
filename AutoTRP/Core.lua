@@ -379,7 +379,14 @@ end
 -- At most n characters, the "..." included, cut at a word where there is one.
 function U.Truncate(s, n)
   if type(s) ~= "string" or #s <= n then return s end
-  local cut = s:sub(1, math.max(1, n - 3))
+  -- Cut on a character boundary: never between the bytes of an accented letter (é is two bytes).
+  local k = math.max(1, n - 3)
+  while k > 1 do
+    local b = s:byte(k + 1)
+    if not b or b < 128 or b > 191 then break end
+    k = k - 1
+  end
+  local cut = s:sub(1, k)
   cut = cut:gsub("%s+%S*$", "")
   return cut .. "..."
 end
