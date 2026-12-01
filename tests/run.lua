@@ -9357,6 +9357,21 @@ do
   check(line and #missing == 0, "the README lists every field name in use: missing " .. table.concat(missing, ", "))
 end
 
+-- /atrp help's list of statistic names matches the statistics in use, both ways.
+do
+  local help
+  for _, l in ipairs(ns.UI.HELP or {}) do if type(l) == "string" and l:find("^Fields:") then help = l end end
+  local listed, bad = {}, {}
+  for name in ((help or ""):match("stat_<name> %((.-)%)") or ""):gmatch("[%w]+") do listed[name] = true end
+  local live = {}
+  for _, st in ipairs(ns.Compose.STATS) do
+    if not st.retired then live[st.key] = true; if not listed[st.key] then bad[#bad + 1] = st.key .. " (missing)" end end
+  end
+  for name in pairs(listed) do if not live[name] then bad[#bad + 1] = name .. " (not a statistic in use)" end end
+  table.sort(bad)
+  check(next(listed) and #bad == 0, "/atrp help names every statistic in use and nothing else: " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
