@@ -9004,8 +9004,8 @@ do
   check(#broke == 0, "six other client languages run every event and a rebuild without an error: " .. table.concat(broke, " | "))
 end
 
--- Total RP 3 missing or disabled: every event, a rebuild, an update and every /atrp command run
--- without an error, and nothing is written anywhere.
+-- Total RP 3 missing or disabled: every event, a rebuild, an update and the main /atrp commands
+-- run without an error.
 do
   local C, keep = ns.Compose, TRP3_API
   TRP3_API = nil
