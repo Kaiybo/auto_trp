@@ -8985,5 +8985,24 @@ do
   check(n > 10 and #diff == 0, "two rebuilds from the same data write the same text: " .. table.concat(diff, ", "))
 end
 
+-- Other client languages: every event and a full rebuild run without an error (the text stays
+-- English; zone names and quest kinds take their non-English paths).
+do
+  local C, keep, broke = ns.Compose, GetLocale, {}
+  for _, loc in ipairs({ "deDE", "frFR", "esES", "ruRU", "koKR", "zhCN" }) do
+    GetLocale = function() return loc end
+    local ok, err = pcall(function()
+      for _, fr in ipairs(frames) do
+        for e in pairs(fr.events) do if fr.scripts.OnEvent then fr.scripts.OnEvent(fr, e, "player") end end
+      end
+      C.SourcesChanged(); C.Refresh(); C.Sheet()
+    end)
+    if not ok then broke[#broke + 1] = loc .. ": " .. tostring(err) end
+  end
+  GetLocale = keep
+  C.SourcesChanged()
+  check(#broke == 0, "six other client languages run every event and a rebuild without an error: " .. table.concat(broke, " | "))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
