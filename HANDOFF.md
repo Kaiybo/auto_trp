@@ -245,3 +245,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   ALERT_FOR_SIZE = 20: when a profile's estimated load is over 20 messages, TRP3 logs it and shows a toast about the
   profile's size. Conclusion: TRP3 cuts no field short, but a long History (4660 chars at most in the test run) plus a
   full About might bring that size warning up. Worth a look in game; if it shows, About's History is the place to trim.
+- Rough measure: the whole profile at the end of the test run serialises to about 7.3 KB before compression (a quick
+  key-plus-value count, not TRP3's own estimate). At WoW's 255-byte addon messages that's ~29 messages uncompressed;
+  TRP3 compresses before sending, which typically shrinks text to a third or less (~10-12 messages). Which figure
+  estimateStructureLoad() compares with 20 I didn't establish, so the warning is plausible but not certain.
