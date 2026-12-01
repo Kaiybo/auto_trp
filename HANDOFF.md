@@ -4,7 +4,7 @@
 
 The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; these change the addon itself:
 
-**Fixes (each needs a CHANGELOG line at the next release):**
+**Fixes (CHANGELOG lines drafted below, under "Draft CHANGELOG lines"):**
 - Custom pronouns "her/hers" read as he/him (#59).
 - Named Deathguard quest-givers were left out of the people dealt with (#60).
 - The Hall of Explorers, Hall of Champions and Valor's Rest counted as inns (#62).
@@ -34,6 +34,21 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 release. The version was never bumped, so nothing was released.
 
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
+
+## Draft CHANGELOG lines for the next release (paste under the new version's heading)
+
+- **Fixes.**
+  - Custom pronouns *her/hers* were read as he/him.
+  - Named Deathguard quest-givers in Undercity were left out of the people you've dealt with.
+  - The Hall of Explorers, the Hall of Champions and Valor's Rest counted as inns.
+  - */chicken* and */train* weren't counted as playful emotes.
+  - Exactly 100 or 1,000 read as *"more than a hundred"* or *"well over a thousand"*.
+  - Damaged saved data, for the character or the account, no longer stops the profile being written; nor does an odd
+    value from the game's clock, your level, or the faction and skill counts.
+- **Settings and help.** Every statistic's switch now explains itself on hover (32 had no tip). `/atrp help` lists
+  age, eyes, height and build among the fields; the README no longer offers `statistics` as a field for
+  `/atrp claim` and `/atrp release`, and its field table has a row for *Open to walk-ups*.
+- The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
 - Text scan also runs over the README's 186 lines of prose; no slips (the one hit was the addon name !ClassColors).
