@@ -9146,6 +9146,22 @@ do
     "a statistic switched off and on is written back ('" .. tostring(first) .. "' / '" .. tostring(gone) .. "' / '" .. tostring(back) .. "')")
 end
 
+-- A glance switched off is hidden, and switched back on is shown again.
+do
+  local T, C = ns.TRP, ns.Compose
+  local key, profile = "glance_mood", T.Managed()
+  local def, was = T.FIELDS[key], ns.db.fields[key]
+  T.Claim(key); ns.db.fields[key] = true; C.SourcesChanged(); ns.UI.Update(true)
+  local first = def.read(profile)
+  ns.db.fields[key] = false; C.SourcesChanged(); ns.UI.Update(true)
+  local gone = def.read(profile)
+  ns.db.fields[key] = true; C.SourcesChanged(); ns.UI.Update(true)
+  local back = def.read(profile)
+  ns.db.fields[key] = was; C.SourcesChanged(); ns.UI.Update(true)
+  check(first ~= "" and not first:find("^off:") and def.cleared(gone) and back == first,
+    "a glance switched off is hidden and comes back on ('" .. tostring(first) .. "' / '" .. tostring(gone) .. "' / '" .. tostring(back) .. "')")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
