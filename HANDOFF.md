@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: with Total RP 3 missing, every event, a rebuild, an update and the /atrp commands run without an error.
 - Test: deDE, frFR, esES, ruRU, koKR and zhCN clients run every event and a rebuild without an error.
 - Test: two rebuilds from the same data produce identical profile text (no needless rewrites).
 - Perf: a full profile rebuild takes ~1 ms (still ~1.1 ms with kills, inns, runs and NPCs filled to their caps) and a no-change refresh ~0.07 ms in the test harness; a test now fails if a full rebuild passes 100 ms.
