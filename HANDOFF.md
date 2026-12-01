@@ -113,3 +113,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   bugs in-game unless the error is still reported (e.g. via geterrorhandler()).
 - The fuzz script: damage each nested string-keyed field to "junk" (and each first-level field to 5 and true),
   run ns.SanitizeChar, then C.SourcesChanged(); C.Refresh(); C.Sheet() under pcall.
+- Fuzz of the game's C_* functions the addon calls (15, e.g. C_Map.GetBestMapForUnit, C_Container.*, C_Reputation.*,
+  C_UnitAuras.GetAuraDataByIndex, C_Timer.After), each returning a string, number, boolean or table while every event
+  fires: 60 cases, no errors. No fix needed. (Harness note: inject test code with gsub(pattern, function) — a string
+  replacement eats the % signs in Lua patterns.)
