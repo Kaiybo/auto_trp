@@ -9063,6 +9063,21 @@ do
   check(kept >= 5 and #lost == 0, "every field the player edits by hand is left alone (" .. kept .. " checked): " .. table.concat(lost, ", "))
 end
 
+-- An update with nothing new changes nothing: the second of two updates in a row adds nothing to
+-- the change log and leaves every field as the first wrote it.
+do
+  local T, C = ns.TRP, ns.Compose
+  C.SourcesChanged(); ns.UI.Update(true)
+  local profile = T.Managed()
+  local before, logN = {}, #(ns.char.writeLog or {})
+  for key, def in pairs(T.FIELDS) do if profile and def.read then before[key] = def.read(profile) end end
+  C.SourcesChanged(); ns.UI.Update(true)
+  local changed = {}
+  for key, def in pairs(T.FIELDS) do if profile and def.read and def.read(profile) ~= before[key] then changed[#changed + 1] = key end end
+  check(profile and #changed == 0 and #(ns.char.writeLog or {}) == logN,
+    "a second update with nothing new changes no field and logs nothing: " .. table.concat(changed, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
