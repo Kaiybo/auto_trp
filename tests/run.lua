@@ -9556,6 +9556,23 @@ do
     "an unknown field name for claim or release is answered and changes nothing (" .. tostring(said[1]) .. ")")
 end
 
+-- /atrp slot with input it can't use answers with how to use it and moves nothing.
+do
+  local before = {}
+  for k, v in pairs(ns.char.glanceSlots) do before[k] = v end
+  local said, bad = {}, {}
+  local orig = ns.Print
+  ns.Print = function(m) said[#said + 1] = tostring(m) end
+  for _, a in ipairs({ "slot", "slot mood", "slot nosuch 2", "slot mood 6", "slot mood 10", "slot mood x", "slot 3 mood" }) do
+    local n = #said
+    local ok = pcall(SlashCmdList.AUTOTRP, a)
+    if not ok or #said ~= n + 1 or not said[#said]:find("^Usage: /atrp slot") then bad[#bad + 1] = a end
+  end
+  ns.Print = orig
+  for k, v in pairs(ns.char.glanceSlots) do if before[k] ~= v then bad[#bad + 1] = k .. " moved" end end
+  check(#bad == 0, "/atrp slot with unusable input shows its usage and moves nothing: " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
