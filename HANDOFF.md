@@ -35,6 +35,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 **Needs a decision (see "Open" below):**
 - Deeper damaged-data robustness: ~39 remaining cases two or three levels inside saved records.
 - Whether to prune per-profile records for profiles deleted in TRP3.
+- Whether to honour pronoun sets beyond she, he and they (now read as they).
 
 **Tooling:** tools/check.sh (syntax, stray globals, TOC, help/README, one version, and now library calls, escapes and
 patterns WoW's Lua 5.1 lacks, and stray print()), run by checks.yml and before a release. The version was never bumped,
@@ -225,6 +226,14 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   only; Crafts is up to three professions with skill; Deepest run is the place with most masters beaten in one run;
   Wipes adds who caused most. The examples in those tips (Honored with Stormwind, The Deadmines, all 6 masters)
   follow the code's format but are made up. Jobs done is quests turned in, as the tip says.
+
+## Open: pronouns beyond she, he and they (for a decision)
+- U.Pronouns reads TRP3's Pronouns entry: one starting with the whole word she or her reads as she, he or him as he,
+  and anything else (xe/xem, ze/zir, it/its, a name, nothing) as they. They is a respectful default, but it overrides
+  what the player wrote. Options: (a) leave it; (b) add it/its (subject it, object it, possessive its, "it is", "it
+  has"), which some roleplayers use for constructs, undead or spirits; (c) take any "x/y" or "x/y/z" set at its word
+  (subject x, object y, possessive z or y+"s"), with the verb forms of he/she (xe is, xe has). (c) covers the most but
+  can produce odd prose for sets that conjugate like they, so it needs a look at real profiles first.
 
 ## Open: deeper damaged-data robustness (for a decision, not patched)
 - A fuzz that damages saved fields two or three levels down (e.g. road.cur, life.duels.won, kin.rep.id,
