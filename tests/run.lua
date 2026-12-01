@@ -394,7 +394,7 @@ check(hist:find("the Silver Lanterns and holds the rank of lamplighter there", 1
 check(hist:find("done good work for Stormwind and the Argent Dawn"), "history: reputations")
 check(hist:find("Felt downcast in Duskwood today and wide%-eyed in Westfall yesterday"), "history: these past days")
 -- History favours what's recent: news within three weeks leads, older deeds join the record.
-check(hist:find("Aldric helped bring down Edwin VanCleef", 1, true) or hist:find("Aldric came to be called", 1, true), "history: the news comes first")
+check(hist:find("helped bring down Edwin VanCleef, and came to be called", 1, true), "history: the news comes first, a name with its deed: " .. hist:sub(1, 900))
 do
   local realTime = GetServerTime
   GetServerTime = function() return NOW + 40 * 86400 end
@@ -2163,8 +2163,8 @@ do
   check(h:find("saw the gnoll raids on Elwynn's border through to the end", 1, true), "a storyline seen through is news")
   check(h:find("Innkeeper Farley", 1, true) and h:find("liked in Goldshire", 1, true), "History names the people and the town")
   check(sh.fulltitle == "Lightsworn, Friend of Goldshire", "the Full title has alignment and standing: " .. tostring(sh.fulltitle))
-  check(sh.glances.company.TI == "Local Ties" and sh.glances.company.TX:find("Goldshire", 1, true),
-    "Company: local ties: " .. sh.glances.company.TX)
+  -- Local ties only for where they stand now (not Goldshire, from Duskwood).
+  check(not sh.glances.company.TX:find("Goldshire", 1, true), "Company: local ties only here: " .. sh.glances.company.TX)
   check(sh.glances.lately.TI ~= "Lately" or not sh.glances.lately.TX:find("around"), "Lately has news: " .. sh.glances.lately.TX)
   check(sh.stats.books == "1" and sh.stats.jobs == "9" and sh.stats.names:find("Hogger's Bane", 1, true)
     and sh.stats.crafts ~= "None yet", "the statistics fill: books " .. sh.stats.books .. ", jobs " .. sh.stats.jobs .. ", names " .. sh.stats.names)
@@ -3384,11 +3384,11 @@ do
   -- A chain part-done, by its last quest's title and by an earlier step.
   LOG = { { header = true, title = "Westfall" }, { title = "The Defias Brotherhood", level = 18, id = 1 } }
   g = amb()
-  check(g.TI == "Seeing It Through" and g.IC == "INV_Misc_Mask_01" and g.TX:find("the Defias business"), "a chain in progress: " .. show(g))
+  check(g.TI ~= "Seeing It Through", "a chain half done isn't an ambition: " .. show(g))
   LOG = { { header = true, title = "Tirisfal Glades" }, { title = "Down the Scarlet Path", level = 30, id = 2 } }
   level = 31
   g = amb()
-  check(g.TI == "Seeing It Through" and g.TX:find("Scarlet Monastery business"), "an earlier step of a chain: " .. show(g))
+  check(g.TI ~= "Seeing It Through", "nor an earlier step of one: " .. show(g))
   level = 22
   -- A chain already seen through isn't an ambition.
   LOG = { { header = true, title = "Westfall" }, { title = "The Defias Brotherhood", level = 18, id = 1 } }
@@ -3541,10 +3541,10 @@ do
     { title = "Patrolling Westfall", level = 14, id = 9, obj = { { "Fleshripper slain: 14/15", false } } } }
   fresh()
   local list = C.Ambitions()
-  check(list[1].kind == "chain" and list[2].kind == "dungeon" and list[3].kind == "nearly" and list[4].kind == "mount",
-    "ranked: chain, dungeon, nearly done, mount: " .. list[1].kind .. ", " .. list[2].kind .. ", " .. list[3].kind .. ", " .. list[4].kind)
+  check(list[1].kind == "dungeon" and list[2].kind == "nearly" and list[3].kind == "mount",
+    "ranked: dungeon, nearly done, mount: " .. list[1].kind .. ", " .. list[2].kind .. ", " .. list[3].kind)
   local drives = C.Drives()
-  check(drives:find("^Aldric ") and drives:find("Defias business") and drives:find("Deadmines") and not drives:find("horse"),
+  check(drives:find("^Aldric ") and not drives:find("Defias business") and drives:find("Deadmines"),
     "Drives: the top three: " .. drives)
   local nd = select(2, drives:gsub("%. ", ""))
   check(nd == 1 or nd == 2, "Drives is three things in two or three sentences: " .. drives)
@@ -3552,7 +3552,7 @@ do
   -- The extras: a Chronicle goal outranks the everyday but not a chain; an RPG Dialogue story.
   ChronicleCharDB = keep[3]
   g = amb()
-  check(g.TI == "Seeing It Through", "a chain outranks a Chronicle goal: " .. show(g))
+  check(g.TX == "Find the Defias hideout.", "a Chronicle goal leads: " .. show(g))
   LOG = { { header = true, title = "Westfall" }, { title = "Patrolling Westfall", level = 14, id = 9, obj = { { "Fleshripper slain: 14/15", false } } } }
   g = amb()
   check(g.TX == "Find the Defias hideout.", "a Chronicle goal outranks a job nearly done: " .. show(g))
@@ -3563,7 +3563,7 @@ do
   RPGDialogueCharDB.threads = { elwynn_gold = { state = "unfolding", beats = { a = 1 }, t = NOW - 60 } }
   LOG, level, gold = {}, 22, 2
   g = amb()
-  check(g.TI == "Unfinished Business" and g.TX:find("gold of Elwynn"), "an unfinished story, without a bigger goal: " .. show(g))
+  check(not (g.TX or ""):find("gold of Elwynn"), "a story half told isn't an ambition: " .. show(g))
   RPGDialogueCharDB.threads = threads
   RPGDialogueCharDB = nil
 
@@ -5918,8 +5918,7 @@ do
   local wfAt, elAt = story:find("Westfall", 1, true), story:find("Elwynn Forest", 1, true)
   check(elAt and wfAt and elAt < wfAt, "in the order they were reached")
   check(story:find("Defias trouble", 1, true) and not story:find("Defias trouble in Westfall", 1, true), "with the storyline worked on there")
-  check(story:find("Aldric", 1, true) and (story:find("twice", 1, true)), "and how often they fell there")
-  check(story:find("ten to seventeen", 1, true) or story:find("level ten", 1, true), "and the levels while there")
+  check(not story:find("twice", 1, true) and not story:find("level", 1, true), "in general terms: no death tallies or levels: " .. story)
   check(story:find("Deadmines", 1, true) and story:find("Edwin VanCleef", 1, true), "and the dungeon and master")
   check(not story:find("Wetlands", 1, true), "four lands leave room for only two more lines (the land left at once goes first)")
   do
@@ -7118,15 +7117,14 @@ do
   check(#r == 2 and r[1].nick == "Pig-Sticker" and r[2].nick == "Hogger's Bane", "a chain's step outranks a bounty, headers and errands left out")
   -- The chain's last step is Goals' chain ambition ("Seeing It Through"), told once.
   local amb = C.AmbitionGlance()
-  check(amb.TI == "Seeing It Through", "the chain that earns a name is the ambition, once: " .. amb.TI .. " / " .. amb.TX)
+  check(amb.TI ~= "Seeing It Through" and amb.TI ~= "Unfinished Business", "a chain's middle is not the ambition: " .. amb.TI .. " / " .. amb.TX)
   local kinds = {}
   for _, a in ipairs(C.Ambitions()) do kinds[#kinds + 1] = a.kind .. ":" .. tostring(a.vars and a.vars.q) end
   local listed = table.concat(kinds, ",")
-  check(listed:find('inreach:Wanted: "Hogger"', 1, true) and not listed:find("inreach:Princess", 1, true)
-    and not listed:find('current:Wanted: "Hogger"', 1, true), "the bounty within reach joins the ambitions, not twice: " .. listed)
+  check(not listed:find("inreach:", 1, true) and not listed:find("chain:", 1, true), "no names within reach or chains in the ambitions: " .. listed)
   table.remove(LOG, 4); event("QUEST_LOG_UPDATE"); C.Refresh()
   amb = C.AmbitionGlance()
-  check(amb.TI == "Unfinished Business" and amb.TX:find('Hogger', 1, true), "with only the bounty, Ambition names the job in hand: " .. amb.TX)
+  check(amb.TI ~= "Unfinished Business", "with only the bounty, no Unfinished Business: " .. amb.TX)
   table.insert(LOG, { "Princess Must Die!" }); event("QUEST_LOG_UPDATE"); C.Refresh()
   local said = {}
   local oldChat = DEFAULT_CHAT_FRAME.AddMessage
