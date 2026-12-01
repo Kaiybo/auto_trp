@@ -51,6 +51,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Test: the addon makes no stray globals at run time (beyond its saved variables, slash command and key bindings); checked to fail on a planted one.
 - Text scan also runs over the README's 186 lines of prose; no slips (the one hit was the addon name !ClassColors).
 - Text scan also runs over the settings window and /atrp help (212 lines: tips, labels, help); no slips.
 - Test: no hover tip is left over for a settings switch that no longer exists; none are.
