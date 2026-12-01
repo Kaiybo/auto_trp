@@ -40,4 +40,8 @@ fi
 if grep -rnE '\\x[0-9a-fA-F]{2}|\\z|\\u\{|%g' AutoTRP --include=*.lua; then
   echo "uses a string escape or pattern class Lua 5.1 doesn't understand (above)"; bad=1
 fi
+# No bare print(): everything the addon says goes through ns.Print, so a stray one is a debug leftover.
+if grep -rnE '(^|[^.:%[:alnum:]_])print\(' AutoTRP --include=*.lua; then
+  echo "a bare print() (above): use ns.Print, or remove the debug line"; bad=1
+fi
 [ $bad = 0 ] && echo "check: ok" || { echo "check: FAILED"; exit 1; }
