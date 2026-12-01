@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: for every field Auto TRP owns (51 at that point), a hand edit survives the next update. Also fixed test pollution from #100: its "/atrp all off" left every field switched off for all later tests; it now restores the field settings.
 - Test: with Total RP 3 missing, every event, a rebuild, an update and the /atrp commands run without an error.
 - Test: deDE, frFR, esES, ruRU, koKR and zhCN clients run every event and a rebuild without an error.
 - Test: two rebuilds from the same data produce identical profile text (no needless rewrites).
