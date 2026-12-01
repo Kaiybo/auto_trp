@@ -9110,6 +9110,24 @@ do
     .. ") and other fields left as they are (" .. untouched .. "): " .. table.concat(wrong, ", "))
 end
 
+-- A statistic the player edited is handed to them when switched off, not taken down.
+-- (Earlier tests leave every statistic released, so take one back first.)
+do
+  local T, C = ns.TRP, ns.Compose
+  local pick, profile = "stat_level", T.Managed()
+  local def, was = T.FIELDS[pick], ns.db.fields[pick]
+  T.Claim(pick); C.SourcesChanged(); ns.UI.Update(true)
+  local wrote = def.read(profile)
+  def.write(profile, "Edited by hand")
+  ns.db.fields[pick] = false
+  C.SourcesChanged(); ns.UI.Update(true)
+  local kept = def.read(profile)
+  ns.db.fields[pick] = was
+  local status = T.Status(pick)
+  check(wrote ~= "" and kept ~= "" and status == "yours",
+    "an edited statistic switched off is left for the player (wrote '" .. tostring(wrote) .. "', now " .. tostring(status) .. ")")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
