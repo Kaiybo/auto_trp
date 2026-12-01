@@ -9459,6 +9459,31 @@ do
   check(#extra == 0, "the addon makes no stray globals at run time: " .. table.concat(extra, ", "))
 end
 
+-- Every key binding in Bindings.xml has a name to show in the game's key bindings window, each
+-- header its title, and each binding's action runs. (Pause is pressed twice so it ends as it began.)
+do
+  local f = io.open("AutoTRP/Bindings.xml"); local xml = f:read("*a"); f:close()
+  local bad, ran = {}, 0
+  local enabledBefore = ns.db.enabled
+  for attrs, body in xml:gmatch("<Binding ([^>]*)>(.-)</Binding>") do
+    local name = attrs:match('name="([^"]+)"')
+    local header = attrs:match('header="([^"]+)"')
+    if type(_G["BINDING_NAME_" .. tostring(name)]) ~= "string" then bad[#bad + 1] = tostring(name) .. " (no name)" end
+    if header and type(_G["BINDING_HEADER_" .. header]) ~= "string" then bad[#bad + 1] = header .. " (no header)" end
+    local code = body:match("^%s*(.-)%s*$")
+    local chunk = loadstring(code)
+    local times = code:find('"pause"') and 2 or 1
+    for _ = 1, times do
+      local ok, err = pcall(chunk)
+      if not ok then bad[#bad + 1] = tostring(name) .. " (" .. tostring(err) .. ")" end
+    end
+    ran = ran + 1
+  end
+  if ns.UI.HidePreview then pcall(ns.UI.HidePreview) end
+  check(ran >= 3 and #bad == 0 and ns.db.enabled == enabledBefore,
+    "every key binding has a name and runs (" .. ran .. "): " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
