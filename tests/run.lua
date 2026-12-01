@@ -9651,6 +9651,15 @@ do
     "a stray pipe becomes a space and an escaped one is kept ('" .. tostring(P("a|cool plan")) .. "', '" .. tostring(P("this || that")) .. "')")
 end
 
+-- Shortened text ends cleanly: cut at a word, no comma or dash left before the dots, short text untouched.
+do
+  local T = ns.U.Truncate
+  local a = T("Selling cloth, cheap and plenty of it today", 20)
+  local b = T("A long day - and longer night ahead of us", 16)
+  check(a == "Selling cloth..." and b == "A long day..." and T("Short", 20) == "Short" and #T(string.rep("x", 50), 10) == 10,
+    "shortened text ends cleanly ('" .. tostring(a) .. "', '" .. tostring(b) .. "')")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
