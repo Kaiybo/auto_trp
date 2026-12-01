@@ -32,4 +32,8 @@ grep -q "^ns.VERSION = \"$v\"" AutoTRP/Core.lua || { echo "ns.VERSION is not $v"
 if grep -rnE '\bio\.|\brequire[[:space:]]*\(|\bdofile\b|\bloadfile\b|\bpackage\.|\bdebug\.|\bos\.(execute|exit|getenv|remove|rename|tmpname)' AutoTRP --include=*.lua; then
   echo "uses a standard library function WoW doesn't have (above)"; bad=1
 fi
+# Nor library functions from Lua 5.2 and later (luac5.1 catches the syntax, not these).
+if grep -rnE '\btable\.(unpack|pack|move)\b|\butf8\.|\bmath\.(tointeger|type|ult)\b|\bstring\.(pack|unpack|packsize)\b|\bcoroutine\.(isyieldable|close)\b' AutoTRP --include=*.lua; then
+  echo "uses a Lua 5.2+ library function WoW's Lua 5.1 doesn't have (above)"; bad=1
+fi
 [ $bad = 0 ] && echo "check: ok" || { echo "check: FAILED"; exit 1; }
