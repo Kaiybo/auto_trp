@@ -23,7 +23,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - No real inn is named only "...Hall" or "...Rest" (#62).
 - /chicken and /train produce "With arms flapping, you strut around..." and "You let off a train whistle..." (#65).
 - TRP3 cuts no field short (checked in its source). Its "profile is large" warning should stay quiet (a full profile is
-  about half its threshold, if ChatThrottleLib's rate is the usual 800); worth a glance in game. See the list below.
+  about half its threshold at ChatThrottleLib's rate of 800); a glance in game would confirm it. See the list below.
 - The new statistic tips read well in the settings window; three use made-up examples in the right format
   (Herbalism 120, Honored with Stormwind, The Deadmines, all 6 masters).
 
@@ -252,6 +252,6 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   Chomp library, which I didn't read: if it's around 1000 bytes a second the profile sits near 8 (well under 20); if
   it's a few hundred, it would be over. That one number settles it; the in-game check settles it too.
 - Chomp.GetBPS() returns ChatThrottleLib.MAX_CPS (Chomp's Public.lua; TRP3 bundles ChatThrottleLib from CurseForge,
-  which I didn't read). ChatThrottleLib's long-standing default is MAX_CPS = 800, from memory rather than checked
-  tonight. At 800 a full profile of ~7.3 KB gives a load of about 10, half the limit: the warning would need about
+  which I didn't read). ChatThrottleLib sets MAX_CPS = 800 (checked in the copy Ace3 vendors, CTL_VERSION 32:
+  WoWUIDev/Ace3 AceComm-3.0/ChatThrottleLib.lua; TRP3's own CurseForge copy wasn't read, but the default is long-standing). At 800 a full profile of ~7.3 KB gives a load of about 10, half the limit: the warning would need about
   16 KB uncompressed. So it's unlikely to fire, and the History length is probably fine as it is.
