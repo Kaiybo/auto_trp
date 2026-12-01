@@ -553,7 +553,7 @@ function Compose.LatelyGlance()
       TX = say("cleared", { place = U.Mid(cleared.name) }, cleared.t) })
   end
   local thread = rpgd and rpgd.threads[1]
-  if thread and within(thread.t, 3 * 86400) and W.SAY["thread_" .. tostring(thread.state)] then
+  if thread and thread.state == "resolved" and within(thread.t, 3 * 86400) then
     add(thread.t, 1, { TI = thread.state == "resolved" and "Loose Ends Tied" or "Caught Up in Something",
       IC = "INV_Misc_Note_02", TX = say("thread_" .. thread.state, { t = lowerFirst(thread.title) }, thread.id) })
   end
@@ -663,8 +663,6 @@ function Compose.LatelyGlance()
   end
   -- Their people (Sources/Kin.lua): a homecoming, a place of their people, a gift that mattered.
   for _, k in ipairs(ns.Sources.Kin and ns.Sources.Kin.Lately(c) or {}) do add(k.t, k.prio, k.g) end
-  -- What's in the bags: something new, something long kept let go (Keepsakes.lua).
-  for _, k in ipairs(Compose.KeepsakeLately and Compose.KeepsakeLately() or {}) do add(k.t, k.prio, k.g) end
 
   -- The road: back in a land after a long while, moving on after a long stay.
   for _, r in ipairs(Compose.RoadLately and Compose.RoadLately() or {}) do add(r.t, r.prio, r.g) end
@@ -864,8 +862,11 @@ function Compose.CompanyGlance()
     local s1 = cw("guild_about", { guild = guild, n = guildCount(gi.online) }, guild)
     return { TI = "Guild Colours", IC = "INV_Shirt_GuildTabard_01", TX = join(s1, habitLine) }
   end
-  local town = rpgd and rpgd.towns[1]
-  local friend = rpgd and rpgd.friends[1]
+  -- Local ties only for where they are now: the town they stand in, a friend met in this land.
+  local function here(name) return name and (name == world.subzone or name == world.zone or name == world.zoneKey) end
+  local town, friend
+  for _, t in ipairs(rpgd and rpgd.towns or {}) do if here(t.name) then town = t; break end end
+  for _, f in ipairs(rpgd and rpgd.friends or {}) do if here(f.zone) then friend = f; break end end
   if town and town.value >= 10 then
     local tx = U.Cap((ns.Sources.RPGD.Tier(town.value).phrase:gsub("{town}", U.Mid(town.name))))
     if friend then tx = tx .. ", and " .. say("getson", { who = friend.name }, friend.name) end
@@ -918,34 +919,8 @@ function Compose.Ambitions()
   if chron and ns.db.chronicleGoals and chron.goals and chron.goals[1] and chron.goals[1].text then
     list[#list + 1] = { kind = "goal", key = "goal", score = Compose.GOAL_SCORE, vars = { goal = chron.goals[1].text } }
   end
-  for _, t in ipairs(rpgd and rpgd.threads or {}) do
-    if t.state == "unfolding" or t.state == "stirring" then
-      list[#list + 1] = { kind = "thread", key = "thread:" .. tostring(t.id), id = t.id, score = Compose.THREAD_SCORE,
-        vars = { t = lowerFirst(t.title) } }
-      break
-    end
-  end
-  -- Names within reach (Compose.InReach): the job in the log that would earn a name. A
-  -- chain's step that earns it is already here as "chain" (Sources/Goals.lua, "Seeing It
-  -- Through"); the rest (a bounty) joins as "inreach", and the plain "on the job" for the
-  -- same quest gives way to it, so the same job isn't told twice.
-  local reach = {}
-  for _, r in ipairs(Compose.InReach()) do reach[r.quest] = r end
-  local placed = {}
-  for _, a in ipairs(list) do
-    if a.kind == "chain" and a.vars and reach[a.vars.q] then placed[a.vars.q] = true end
-  end
-  for quest, r in pairs(reach) do
-    if not placed[quest] then
-      list[#list + 1] = { kind = "inreach", key = "bounty:" .. quest, score = Compose.BOUNTY_SCORE + (r.rank == 3 and 10 or 0),
-        vars = { q = quest, nick = r.nick } }
-      placed[quest] = true
-    end
-  end
-  for k = #list, 1, -1 do
-    local a = list[k]
-    if a.kind == "current" and a.vars and placed[a.vars.q] then table.remove(list, k) end
-  end
+  -- A story or quest chain half done isn't told: only what's begun or finished is.
+  for k = #list, 1, -1 do if list[k].kind == "chain" then table.remove(list, k) end end
   table.sort(list, function(a, b) if a.score ~= b.score then return a.score > b.score end return tostring(a.key) < tostring(b.key) end)
   return list
 end
@@ -1972,14 +1947,7 @@ local function roadLine(e, family, used, name, withKind, said)
   local stay = Compose.StayWords(e, ctx)
   ctx = ctx .. " " .. stay
   local clauses = {}
-  if not isCapital(e.name) then
-    local span = e.upLo and e.upHi and (e.upHi - e.upLo + 1) or 0
-    if (e.ups or 0) >= 2 and e.ups >= span * 0.6 then
-      clauses[#clauses + 1] = roadFill(pick("climb"), { a = U.Number(e.upLo - 1), b = U.Number(e.upHi) })
-    elseif e.lvlIn then
-      clauses[#clauses + 1] = roadFill(pick("level"), { a = U.Number(e.lvlIn) })
-    end
-  end
+  -- Kept general: no levels, job counts or death tallies, only where and what for.
   local work
   if e.story and e.story.n >= 2 then
     local story = e.story.title
@@ -1988,8 +1956,6 @@ local function roadLine(e, family, used, name, withKind, said)
       if story:sub(-#cut) == cut then story = story:sub(1, -#cut - 1) end
     end
     work = roadFill(pick("story"), { story = story })
-  elseif (e.quests or 0) >= 3 then
-    work = roadFill(pick("jobs"), { n = U.Number(e.quests) })
   elseif e.town and not e.town:find(e.name, 1, true) then
     work = roadFill(pick("town"), { town = U.Mid(e.town) })
   elseif e.inn then
@@ -2004,20 +1970,13 @@ local function roadLine(e, family, used, name, withKind, said)
     kinded = true
   end
   local text = roadFill(line, { zone = zone, stay = stay, rest = table.concat(clauses) })
-  -- What else happened there: a death or two outranks the dungeon next door.
+  -- What else happened there: the dungeon next door, and who fell in it.
   local tail
   local after
-  if (e.deaths or 0) >= 1 then
-    tail = roadFill(pick("deaths"), { name = name, times = U.Times(e.deaths) })
-    if e.dungeons[1] then
-      after = roadFill(pick(e.bosses[1] and "boss" or "dungeon"), { dungeon = U.Mid(e.dungeons[1].name), boss = e.bosses[1] and e.bosses[#e.bosses].name })
-    end
-  elseif e.bosses[1] and e.dungeons[1] then
+  if e.bosses[1] and e.dungeons[1] then
     tail = roadFill(pick("boss"), { dungeon = U.Mid(e.dungeons[1].name), boss = e.bosses[#e.bosses].name })
   elseif e.dungeons[1] then
     tail = roadFill(pick("dungeon"), { dungeon = U.Mid(e.dungeons[1].name) })
-  elseif (e.close or 0) >= 2 then
-    tail = roadFill(pick("close"), { name = name, times = U.Times(e.close) })
   end
   if tail then text = text .. "; " .. tail end
   if after then text = text .. ". " .. U.Cap(after) end
@@ -2535,8 +2494,8 @@ function Compose.History()
     local dungeons = math.max(chron and chron.dungeons or 0, c.deeds and c.deeds.dungeons or 0)
     local from = placeName(zones[1].name)
     roots[#roots + 1] = (span and ("Over the last " .. span .. ", ") or "")
-      .. "{their} road has led " .. (saidPlace[from] and "" or ("from " .. from .. " ")) .. "through " .. U.Number(zoneCount) .. " lands"
-      .. (dungeons >= 2 and (" and down into " .. U.Number(dungeons) .. " dungeons") or "")
+      .. "{their} road has led " .. (saidPlace[from] and "" or ("from " .. from .. " ")) .. "through " .. (zoneCount >= 12 and "a great many lands" or zoneCount >= 6 and "many lands" or "a handful of lands")
+      .. (dungeons >= 2 and " and down into more than one dungeon" or "")
   elseif (world.level or 1) < 10 then
     roots[#roots + 1] = say("setout", { name = name })
   end
@@ -2570,9 +2529,15 @@ function Compose.History()
   end
   local known = ns.char and ns.char.names or {}
   local earned, earnedKey = Compose.EarnedStory(name, function(key) return recent(known[key]) end)
+  local bossNick = {}
   for _, e in ipairs(Compose.EarnedAll()) do
     if e.key ~= earnedKey and recent(known[e.key]) then
-      event(known[e.key], 1, "came to be called " .. quote(e.nick) .. " by some", "name:" .. e.key)
+      -- A name is told only with the deed behind it; a boss's name rides on that boss's news.
+      local boss = e.key:match("^boss:(.+)$")
+      if boss then bossNick[boss] = e
+      elseif e.deed then
+        event(known[e.key], 1, e.deed:gsub("^%u", string.lower) .. ", and came to be called " .. quote(e.nick) .. " for it", "name:" .. e.key)
+      end
     end
   end
   local ms = ns.char and ns.char.milestones or {}
@@ -2618,7 +2583,15 @@ function Compose.History()
     if nb < 2 and recent(b.t) and earnedKey ~= "boss:" .. b.name and not taleTold.bosses[b.name] then
       nb = nb + 1
       local again = b.first and b.first > 0 and not recent(b.first)
-      event(b.t, 3, (again and "brought down " .. b.name .. " again" or "helped bring down " .. b.name), "boss:" .. b.name)
+      local nick = bossNick[b.name]
+      bossNick[b.name] = nil
+      event(b.t, 3, (again and "brought down " .. b.name .. " again" or "helped bring down " .. b.name)
+        .. (nick and (", and came to be called " .. quote(nick.nick) .. " for it") or ""), "boss:" .. b.name)
+    end
+  end
+  for _, e in pairs(bossNick) do
+    if e.deed then
+      event(known[e.key], 1, e.deed:gsub("^%u", string.lower) .. ", and came to be called " .. quote(e.nick) .. " for it", "name:" .. e.key)
     end
   end
   for k = 1, math.min(2, rpgd and #rpgd.cleared or 0) do
@@ -2956,7 +2929,6 @@ function Compose.History()
     end
   end
   if #oldFinds > 0 then record[#record + 1] = say("finds", { list = U.Join(oldFinds) }, finds[1].item) end
-  record[#record + 1] = Compose.KeepsakeHistory and Compose.KeepsakeHistory(itemName) or nil   -- Keepsakes.lua
 
   -- 3b. Month by month: the older moments the annals keep (ranks, names, standing, firsts),
   -- before the news, and none another line of History already tells.
@@ -3605,7 +3577,7 @@ function Compose.Physical()
   -- How they carry themselves in a fight (Sources/Style.lua).
   body[#body + 1] = ns.Sources.Style and ns.Sources.Style.Bearing(c.style) or nil
 
-  -- What they wear and carry, by name, and what their class keeps in the bags
+  -- What they wear and carry, by name
   local p = Compose.GearParts(world, itemName)
   local dress = {}
   local function add(line) if line then dress[#dress + 1] = line end end
@@ -3615,16 +3587,6 @@ function Compose.Physical()
   for _, k in ipairs({ "arms", "enchantIt", "ranged", "enchant", "jewel", "finest" }) do add(p[k]) end
   local wear = Compose.Wear(world)
   add(wear and wear.text)
-  local bag = {}
-  for i, r in ipairs(world.reagents or {}) do
-    if i > 3 then break end
-    -- Powders, berries and poison are counted out by the pinch, not by number.
-    local last = (r.name:match("(%S+)$") or ""):lower()
-    if W.MASS_NOUN[last] then bag[#bag + 1] = r.name
-    elseif r.count > 1 then bag[#bag + 1] = U.Number(r.count) .. " " .. Compose.Plural(r.name)
-    else bag[#bag + 1] = article(r.name) end
-  end
-  if #bag > 0 then add("Keeps " .. U.Join(bag) .. " in {their} bags") end
   local band = Compose.WealthBand(world)
   add(band and U.Backed(band.pouch, world))
   -- Nothing worn the game can name: the kit line, as the glance has it
@@ -3652,7 +3614,7 @@ function Compose.Physical()
   if #dress > 6 and worn >= 2 and #dress - worn >= 2 then
     for i = worn + 1, #dress do carried[#carried + 1] = dress[i]; dress[i] = nil end
   end
-  -- What they carry in the bags (Keepsakes.lua)
+  -- Potions and how full the bags are (Keepsakes.lua)
   local bags = Compose.Keepsakes and Compose.Keepsakes(itemName) or {}
   -- A lone line about their kit joins the paragraph before; how they are now stays apart.
   local paras = folded({ body, dress, carried, bags }, 6)
@@ -3718,8 +3680,6 @@ Compose.STATS = {
   { key = "kinhome", label = "Time at home / abroad", icon = "INV_Misc_Rune_01" },
   { key = "racial", label = "Racial ability most used", icon = "Spell_Nature_Strength" },
   { key = "kinfoes", label = "Old enemies slain", icon = "INV_Sword_04" },
-  -- From the bags (Sources/Pack.lua): the thing carried longest.
-  { key = "keepsake", label = "Treasured keepsake", icon = "INV_Misc_Bag_11" },
 }
 -- The class's own work (Sources/Calling.lua): what a class has none of is left off.
 for _, st in ipairs(ns.Sources.Calling and ns.Sources.Calling.STATS or {}) do Compose.STATS[#Compose.STATS + 1] = st end
@@ -3733,7 +3693,7 @@ Compose.RECORD = {
   { title = "The Road", keys = { "since", "road", "lands", "longest", "inns", "kinhome", "festivals" } },
   { title = "Blood and Battle", keys = { "deaths", "slain", "kinds", "foes", "rares", "greatest", "kinfoes",
     "dungeons", "deepest", "wipes", "hit", "escapes", "duels", "battles", "grounds", "honour" } },
-  { title = "Name and Fortune", keys = { "names", "standing", "renown", "jobs", "work", "wealth", "gold", "keepsake" } },
+  { title = "Name and Fortune", keys = { "names", "standing", "renown", "jobs", "work", "wealth", "gold" } },
   { title = "Craft and Habit", keys = { "calling", "spell", "racial", "forms", "given", "crafts", "recipes",
     "finest", "made", "gathered", "fish", "books" } },
 }
@@ -3967,13 +3927,12 @@ function Compose.Stats()
   if top and top.n >= 10 then out.spell = top.name .. ", " .. figure(top.n) .. " times"
   elseif top then out.spell = top.name .. ", " .. (top.n == 1 and "once" or (figure(top.n) .. " times")) end
   if ns.Runs then ns.Runs.Stats(c, out) end
-  out.keepsake = Compose.KeepsakeStat and Compose.KeepsakeStat() or nil
   -- Nothing counted yet still says so, so no statistic is left blank.
   if not out.road and days == 0 then out.road = "Less than a day" end
   if not out.lands and world.zone then out.lands = "1" end
   for k, v in pairs(ns.Sources.Kin and ns.Sources.Kin.Stats(c) or {}) do out[k] = v end
   for _, k in ipairs({ "deaths", "lands", "road", "dungeons", "foes", "rares", "slain", "jobs", "crafts", "standing", "books", "names", "spell",
-    "fish", "made", "gathered", "duels", "battles", "grounds", "honour", "gold", "inns", "hit", "kinds", "greatest", "longest", "festivals", "renown", "keepsake", "deepest", "wipes",
+    "fish", "made", "gathered", "duels", "battles", "grounds", "honour", "gold", "inns", "hit", "kinds", "greatest", "longest", "festivals", "renown", "deepest", "wipes",
     "kinhome", "racial", "kinfoes", "recipes", "finest" }) do
     out[k] = out[k] or "None yet"
   end
@@ -4279,7 +4238,7 @@ function Compose.EarnedStory(name, skip)
   for _, o in ipairs(Compose.EarnedAll()) do
     if o.key ~= e.key and #others < 2 and not (skip and skip(o.key)) then others[#others + 1] = quote(o.nick) end
   end
-  if #others > 0 then out[#out + 1] = say("othernames", { list = U.Join(others) }, others[1]) end
+  -- Other names are told with their own deeds (Lately, Deeds), never as a bare list.
   return out, e.key
 end
 

@@ -882,7 +882,6 @@ UI.TIPS = {
   ["fields.stat_inns"] = "The \"Inns stayed at\" statistic: how many inns, and which one most often (\"7, most often the Lion's Pride Inn\"). From Auto TRP's own record.",
   ["fields.stat_hit"] = "The \"Hardest hit\" statistic: the biggest blow your character has dealt, and taken (\"1,204 with Mind Blast; 2,310 taken from Onyxia\"). From Auto TRP's own record.",
   ["fields.stat_renown"] = "The \"Standing\" statistic: your reputations at Honored and above, named when there are a few (\"Revered with Stormwind\") and counted when there are more (\"Exalted with 1, Revered with 3\"), and how many factions you're out of favour with.",
-  ["fields.stat_keepsake"] = "The \"Treasured keepsake\" statistic: an item your character has carried a long time, and where from (\"Tattered Ribbon, carried for three weeks, from Westfall\"). From the bags.",
   ["fields.stat_kinds"] = "The \"Foes by kind\" statistic: what your character has killed, by kind (\"412 beasts, 230 humanoids, 41 undead\"). From Auto TRP's own bestiary.",
   ["fields.stat_greatest"] = "The \"Greatest kill\" statistic: the hardest foe your character has brought down (\"Mor'Ladim, rare elite, level 35 (slain at 31)\"). From Auto TRP's own bestiary.",
   ["fields.stat_work"] = "The \"Work by kind\" statistic: quests done, by kind (\"40 slaying, 22 courier, 5 escorts; 1 escort lost\").",
@@ -1487,7 +1486,7 @@ local HELP = {
   { "/atrp status", "which profile it writes to and which addons it reads" },
   { "/atrp welcome", "show the welcome window again" },
   { "/atrp on", "resume (/atrp off: pause; your profile stays as it is)" },
-  "Fields: currently, title, fulltitle, nickname, motto, icon, residence, birthplace, age, eyes, height, build, relationship, ooc, walkup, namecolour, music, traits, bearing, history, physical, glance_mood, glance_lately, glance_company, glance_ambition, glance_marks, stat_<name> (deaths, lands, road, dungeons, foes, rares, slain, jobs, wealth, crafts, standing, names, spell, books, faction, guild, level, role, speciality, fish, made, gathered, duels, battles, grounds, honour, gold, inns, hit, renown, keepsake, deepest, wipes, since, festivals, kinhome, racial, kinfoes, longest, calling, escapes, given, forms, work, kinds, greatest, recipes, finest)",
+  "Fields: currently, title, fulltitle, nickname, motto, icon, residence, birthplace, age, eyes, height, build, relationship, ooc, walkup, namecolour, music, traits, bearing, history, physical, glance_mood, glance_lately, glance_company, glance_ambition, glance_marks, stat_<name> (deaths, lands, road, dungeons, foes, rares, slain, jobs, wealth, crafts, standing, names, spell, books, faction, guild, level, role, speciality, fish, made, gathered, duels, battles, grounds, honour, gold, inns, hit, renown, deepest, wipes, since, festivals, kinhome, racial, kinfoes, longest, calling, escapes, given, forms, work, kinds, greatest, recipes, finest)",
 }
 UI.HELP = HELP
 
