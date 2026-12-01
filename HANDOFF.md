@@ -64,6 +64,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
+- Test: /atrp feel lasts an hour and /atrp intent two hours, as the help says; a change to one without the other fails.
 - README: "yours are used when set" now says what happens: she/her and he/him are used, any other set reads as they (see Open: pronouns).
 - Fix: a diary line, goal or journal sentence that already carried quote marks was quoted again (""Never again.""). U.Unquote strips one pair of outer quotes, straight or curly, before quoting, but not when they belong to two separate quotes ("Yes" and "no").
 - Shortened text no longer leaves a comma, dash or colon hanging before the dots ("Selling cloth,..." now reads "Selling cloth...").
