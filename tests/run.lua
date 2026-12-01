@@ -8869,8 +8869,6 @@ do
   for _, g in ipairs({ "RPGDialogueCharDB", "SocialDiaryCharDB", "ChronicleCharDB" }) do
     local db = _G[g]
     if type(db) == "table" then
-      local keys = {}
-      for k in pairs(db) do if type(k) == "string" then keys[#keys + 1] = k end end
       -- Each field, and the fields inside it two levels down.
       local function walk(t, path, depth)
         local ks = {}
