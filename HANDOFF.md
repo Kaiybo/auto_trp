@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: the TRP3 profile with any field three levels deep in the wrong form (102 cases) doesn't stop reading or writing. No fix needed.
 - FIX (robustness): damaged account settings (fields, sources, owned, released, backup not tables) broke the profile. fill() now resets a value that should be a table and isn't, and ns.SanitizeDB covers the records kept outside the defaults. Test included.
 - Test: RPG Dialogue, Social Diary and Chronicle saved data with any field (three levels deep, 402 cases) in the wrong form never stops the profile. No fix needed.
 - FIX (robustness): 13 fields inside the saved records (mood.emo/fights/quests/t/session/..., casts.n, company.lastGrouped, kin.lastCapital, watched.wealth) also broke the profile when damaged; ns.CHAR_SHAPES now lists their kinds and SanitizeChar drops mismatches. A fuzz over every nested field finds nothing left.

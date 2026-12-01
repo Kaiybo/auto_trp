@@ -8914,5 +8914,32 @@ do
   check(#broke == 0 and type(ns.SanitizeDB(nil).fields) == "table", "damaged account settings are reset on load: " .. table.concat(broke, " | "))
 end
 
+-- Total RP 3's own profile in an unexpected shape (another TRP3 version): any field three levels
+-- deep holding the wrong kind of value doesn't stop Auto TRP reading and writing it.
+do
+  local C = ns.Compose
+  local p = ns.TRP.Current()
+  local broke, tried = {}, 0
+  local function walk(t, path, depth)
+    local ks = {}
+    for k in pairs(t) do ks[#ks + 1] = k end
+    for _, k in ipairs(ks) do
+      local keep = t[k]
+      for _, junk in ipairs({ "junk", 5, true }) do
+        t[k] = junk
+        tried = tried + 1
+        local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet(); ns.UI.Update(true) end)
+        t[k] = keep
+        if not ok then broke[#broke + 1] = path .. "." .. tostring(k) .. "=" .. tostring(junk) .. ": " .. tostring(err) end
+      end
+      if type(keep) == "table" and depth < 3 then walk(keep, path .. "." .. tostring(k), depth + 1) end
+    end
+  end
+  if type(p) == "table" then walk(p, "profile", 1) end
+  C.SourcesChanged()
+  check(tried > 50 and #broke == 0, "a Total RP 3 profile in an unexpected shape doesn't stop Auto TRP (" .. tried .. " tried): "
+    .. table.concat(broke, " | "))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
