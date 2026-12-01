@@ -64,6 +64,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
+- README: "yours are used when set" now says what happens: she/her and he/him are used, any other set reads as they (see Open: pronouns).
 - Fix: a diary line, goal or journal sentence that already carried quote marks was quoted again (""Never again.""). U.Unquote strips one pair of outer quotes, straight or curly, before quoting, but not when they belong to two separate quotes ("Yes" and "no").
 - Shortened text no longer leaves a comma, dash or colon hanging before the dots ("Selling cloth,..." now reads "Selling cloth...").
 - Audit: every piece of text read from another addon (Social Diary names and relationships; Chronicle goals, deaths, bosses, professions and quests; RPG Dialogue diary entries) and the player's /atrp intent goes through U.Plain on the way in, so the colour, link and stray-pipe clean-up covers all of it. From the game itself: item names (gear, bags, keepsakes, quest rewards) come from GetItemInfo, which gives the plain name; the raw links are only used to look an item up, never written out.
