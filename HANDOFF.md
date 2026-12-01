@@ -30,6 +30,7 @@ release. The version was never bumped, so nothing was released.
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Docs: README field list named `statistics`, which /atrp claim and release reject (the switch is `stats`); removed. /atrp help now lists age, eyes, height, build. Test checks both, and fails on the old text.
 - README: added the missing "Open to walk-ups" row to the field table; test that the README field-name list covers every field in use (retired statistics excepted).
 - Test: every field has a label and appears exactly once in the write order, and the order names only real fields.
 - Text scan now runs over all 10738 word-list lines (slots and joining spaces allowed); none had a slip. The repeated-word check no longer counts a word repeated across a full stop.

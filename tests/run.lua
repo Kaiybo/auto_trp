@@ -9340,6 +9340,20 @@ do
   for _, st in ipairs(ns.Compose.STATS) do if st.retired then listed["stat_" .. st.key] = true end end
   for key in pairs(ns.TRP.FIELDS) do if not listed[key] then missing[#missing + 1] = key end end
   table.sort(missing)
+  -- ...and names nothing that isn't one (/atrp claim and release would answer "No field called ...").
+  local real = {}
+  for key in pairs(ns.TRP.FIELDS) do real[key] = true end
+  local sentence = (line or ""):match("^(.-)%(") or line or ""
+  for k in sentence:gmatch("`([%w_]+)`") do if not real[k] then missing[#missing + 1] = k .. " (not a field)" end end
+  -- The in-game help names every field that isn't a statistic.
+  local help
+  for _, l in ipairs(ns.UI.HELP or {}) do if type(l) == "string" and l:find("^Fields:") then help = l end end
+  if not help then missing[#missing + 1] = "(no Fields line in /atrp help)" end
+  if help then
+    for key in pairs(ns.TRP.FIELDS) do
+      if not key:find("^stat_") and not help:find("%f[%w_]" .. key .. "%f[^%w_]") then missing[#missing + 1] = key .. " (not in /atrp help)" end
+    end
+  end
   check(line and #missing == 0, "the README lists every field name in use: missing " .. table.concat(missing, ", "))
 end
 
