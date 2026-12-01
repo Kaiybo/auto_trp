@@ -1237,7 +1237,7 @@ local function colour(text, hex)
 end
 Compose.Colour = colour
 
-local function quote(text) return colour("\"" .. text .. "\"", QUOTE_COLOUR) end
+local function quote(text) return colour("\"" .. U.Unquote(text) .. "\"", QUOTE_COLOUR) end
 Compose.Quote = quote
 local function itemName(name, quality) return colour(name, ITEM_COLOUR[quality or 0]) end
 

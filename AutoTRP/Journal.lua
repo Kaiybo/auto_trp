@@ -1484,7 +1484,7 @@ function J.LatestLine(quote)
   local text, key = latest(7)
   if not text then return nil end
   local lead = U.Pick(W.JOURNAL.history, seedFor(key, "hist"))
-  return fill(lead, { when = whenWords(key) }) .. " " .. (quote and quote(text) or ("\"" .. text .. "\""))
+  return fill(lead, { when = whenWords(key) }) .. " " .. (quote and quote(text) or ("\"" .. U.Unquote(text) .. "\""))
 end
 
 -- For the Lately glance when nothing fresher is happening.
@@ -1492,7 +1492,7 @@ function J.LatelyGlance()
   local text, key = latest(2)
   if not text then return nil end
   local first = text:match("^(.-[%.!%?])%s") or text
-  local tx = fill(U.Pick(W.JOURNAL.glance, seedFor(key, "glance")), { when = whenWords(key), q = "\"" .. U.Truncate(first, 160) .. "\"" })
+  local tx = fill(U.Pick(W.JOURNAL.glance, seedFor(key, "glance")), { when = whenWords(key), q = "\"" .. U.Truncate(U.Unquote(first), 160) .. "\"" })
   return { TI = "Lately", IC = "INV_Misc_Book_09", TX = U.Cap(U.Pron(tx)) }
 end
 
