@@ -9505,6 +9505,20 @@ do
     "what the TOC names exists and runs: " .. table.concat(bad, ", "))
 end
 
+-- A full profile stays well under TRP3's "profile is large" warning. TRP3 warns when the profile's uncompressed
+-- size over ChatThrottleLib's 800 bytes a second passes 20 (about 16 KB); keep a margin, at 12 KB.
+do
+  local function size(v)
+    if type(v) == "string" then return #v + 2 elseif type(v) ~= "table" then return #tostring(v) + 1 end
+    local n = 2
+    for k, x in pairs(v) do n = n + size(k) + size(x) + 1 end
+    return n
+  end
+  ns.Compose.SourcesChanged(); ns.UI.Update(true)
+  local bytes = size(ns.TRP.Managed() or {})
+  check(bytes > 2000 and bytes < 12000, "a full profile is " .. bytes .. " bytes, well under TRP3's size warning (about 16 KB)")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
