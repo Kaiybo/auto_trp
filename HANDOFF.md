@@ -64,6 +64,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
+- The five-second glance at the other addons' counters is now a named constant (UI.PULSE), checked against the README's "every five seconds" like the other timings.
 - README timing test extended to what's kept: the mood journal two weeks, the journal 30 days and six weekly look-backs. All matched; the news window (three weeks, 21 days in the code) was also checked by hand.
 - Test: the README's timings (Currently at most every 15 seconds, the story within half a minute, the rest every five minutes, a 30-second ticker) match the code's constants; all did.
 - Test: /atrp feel lasts an hour and /atrp intent two hours, as the help says; a change to one without the other fails.

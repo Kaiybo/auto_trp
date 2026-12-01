@@ -195,9 +195,10 @@ local function pulse()
   return table.concat(parts, ":")
 end
 local lastPulse
+UI.PULSE = 5   -- seconds between glances at the other addons' counters
 ns.Listen("LOGIN", function()
   lastPulse = pulse()
-  ns.Ticker(5, function()
+  ns.Ticker(UI.PULSE, function()
     local now = pulse()
     if now ~= lastPulse then lastPulse = now; ns.Compose.SourcesChanged(); UI.Poke(true) end
   end)
