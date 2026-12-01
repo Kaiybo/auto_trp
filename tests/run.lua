@@ -175,6 +175,8 @@ hooksecurefunc = function(name, hook)
   _G[name] = function(...) local r = { orig(...) }; hook(...); return unpack(r) end
 end
 AbandonQuest = function() end
+local globalsBefore = {}
+for k in pairs(_G) do globalsBefore[k] = true end
 local ns = {}
 for line in io.lines("AutoTRP/AutoTRP.toc") do
   if line:match("%.lua$") then
@@ -9438,6 +9440,23 @@ do
   for k in pairs(sp) do bad[#bad + 1] = k end
   table.sort(bad)
   check(n > 50 and #bad == 0, "no slips in the README's " .. n .. " lines of prose: " .. table.concat(bad, " | "))
+end
+
+-- The addon makes no globals at run time beyond the ones it means to (its saved variables, slash
+-- command and bindings). Globals the test harness itself sets up are listed too.
+do
+  local allowed = { AutoTRPDB = true, AutoTRPCharDB = true, SLASH_AUTOTRP1 = true, SLASH_AUTOTRP2 = true }
+  local f = io.open("tests/run.lua"); local harness = f:read("*a"); f:close()
+  local extra = {}
+  for k in pairs(_G) do
+    k = tostring(k)
+    local mocked = harness:find("[\n ]" .. k .. "[ ,]") ~= nil and harness:find(k .. "[%w_, ]* = ") ~= nil  -- a game API mock the harness sets up later
+    if not globalsBefore[k] and not allowed[k] and not mocked and not k:find("^AutoTRP") and not k:find("^BINDING_") then
+      extra[#extra + 1] = k
+    end
+  end
+  table.sort(extra)
+  check(#extra == 0, "the addon makes no stray globals at run time: " .. table.concat(extra, ", "))
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
