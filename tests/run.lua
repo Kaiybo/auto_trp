@@ -9314,6 +9314,22 @@ do
   check(n > 500 and #bad == 0, "no slips in any of the " .. n .. " word-list lines: " .. table.concat(bad, " | "))
 end
 
+-- Every field has a label and a place in the write order, and the order names no field twice or that doesn't exist.
+do
+  local T, bad, inOrder = ns.TRP, {}, {}
+  for _, key in ipairs(T.ORDER) do
+    if inOrder[key] then bad[#bad + 1] = key .. " twice in ORDER" end
+    if not T.FIELDS[key] then bad[#bad + 1] = key .. " in ORDER but not a field" end
+    inOrder[key] = true
+  end
+  for key in pairs(T.FIELDS) do
+    if not inOrder[key] then bad[#bad + 1] = key .. " missing from ORDER" end
+    if type(T.LABELS[key]) ~= "string" or T.LABELS[key] == "" then bad[#bad + 1] = key .. " has no label" end
+  end
+  table.sort(bad)
+  check(#bad == 0, "every field is labelled and ordered once: " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
