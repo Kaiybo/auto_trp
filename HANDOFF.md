@@ -2,7 +2,7 @@
 
 ## Summary (read this first)
 
-The overnight loop shipped about 100 small PRs (#27 onward). Most add tests; these change the addon itself:
+The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; these change the addon itself:
 
 **Fixes (each needs a CHANGELOG line at the next release):**
 - Custom pronouns "her/hers" read as he/him (#59).
@@ -13,12 +13,18 @@ The overnight loop shipped about 100 small PRs (#27 onward). Most add tests; the
 - The /atrp intent help line read "add what you're up to to Currently" (#76).
 - Damaged saved data, character and account, no longer stops the profile being written (#103, #104, #109, #118).
 - An odd value from the game clock, the level, or the faction and skill counts no longer breaks anything (#111, #112).
+- 32 statistic switches in the settings had no hover tip; all now do, each checked against the code (#149 to #153).
+- The README's field list for /atrp claim and release named `statistics`, which isn't a field; /atrp help left out
+  age, eyes, height and build (#146).
+- The README's field table had no row for Open to walk-ups (#145).
 
 **Check in game (I couldn't verify these game texts here):**
 - Undercity's generic guards are really named "Deathguard Elite" (#60).
 - No real inn is named only "...Hall" or "...Rest" (#62).
 - /chicken and /train produce "With arms flapping, you strut around..." and "You let off a train whistle..." (#65).
 - No TRP3 field is cut short (longest written: History 4660 chars, Currently 108; see the list below).
+- The new statistic tips read well in the settings window; three use made-up examples in the right format
+  (Herbalism 120, Honored with Stormwind, The Deadmines, all 6 masters).
 
 **Needs a decision (see "Open" below):**
 - Deeper damaged-data robustness: ~39 remaining cases two or three levels inside saved records.
