@@ -9408,6 +9408,22 @@ do
   check(#bad == 0, "every settings switch has a hover tip, and every tip a switch: " .. table.concat(bad, ", "))
 end
 
+-- The same scan over the settings window's text: every tip, switch label and help line.
+do
+  local lo, sp, n = {}, {}, 0
+  local function scan(k, v) if type(v) == "string" then n = n + 1; scanText(k, (v:gsub("^%s+", "")), lo, sp) end end
+  for k, v in pairs(ns.UI.TIPS or {}) do scan("tip " .. k, v) end
+  for i, opt in ipairs(ns.UI.OPTIONS or {}) do scan("label " .. i, opt.label) end
+  for i, h in ipairs(ns.UI.HELP or {}) do
+    if type(h) == "table" then scan("help " .. i, h[2]) else scan("help " .. i, h) end
+  end
+  local bad = {}
+  for k in pairs(lo) do bad[#bad + 1] = k end
+  for k in pairs(sp) do bad[#bad + 1] = k end
+  table.sort(bad)
+  check(n > 100 and #bad == 0, "no slips in the " .. n .. " lines of settings and help text: " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
