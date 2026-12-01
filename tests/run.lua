@@ -6369,7 +6369,8 @@ end
 -- bags are are ever told; keys, letters, pets and the rest are never read or named.
 do
   local C, P, K = ns.Compose, ns.Sources.Pack, ns.Keepsakes
-  local saved = { GetItemInfo = GetItemInfo }
+  local saved = { GetItemInfo = GetItemInfo, GetBindLocation = GetBindLocation }
+  GetBindLocation = function() return "Goldshire" end
   local ITEMS = {
     [1004] = { "Workshop Key", 1 }, [1007] = { "Plain Letter", 1 }, [1014] = { "Mechanical Squirrel Box", 1 },
     [1011] = { "Linen Bandage", 1 }, [118] = { "Minor Healing Potion", 1 }, [6948] = { "Hearthstone", 1 },
@@ -6399,10 +6400,11 @@ do
   local phys = C.Physical()
   local all = phys .. table.concat(K.Carry(), ".")
   for _, m in ipairs(K.Marks()) do all = all .. m.title .. m.text end
-  for _, word in ipairs({ "Workshop Key", "Plain Letter", "Squirrel", "Linen Bandage", "Hearthstone", "hearthstone" }) do
+  for _, word in ipairs({ "Workshop Key", "Plain Letter", "Squirrel", "Linen Bandage" }) do
     check(not all:find(word, 1, true), "bags: " .. word .. " is never named")
   end
   check(all:find("twelve Minor Healing Potions", 1, true), "bags: the healing potions are told: " .. all)
+  check(all:find("Goldshire", 1, true), "bags: where the hearthstone is set is told: " .. all)
   check(ns.char.pack.items == nil and ns.char.pack.events == nil, "bags: nothing else is kept")
   check(C.Stats().keepsake == nil, "no keepsake statistic")
 
@@ -6413,7 +6415,7 @@ do
   check(full, "bags: full bags are a mark")
 
   GetContainerNumSlots, GetContainerItemInfo = nil, nil
-  GetItemInfo = saved.GetItemInfo
+  GetItemInfo, GetBindLocation = saved.GetItemInfo, saved.GetBindLocation
   ns.char.pack = nil
   C.SourcesChanged(); C.Refresh()
 end

@@ -3306,7 +3306,7 @@ W.SAY.trainer_usual = { "Still goes back for lessons to {who} in {place}", "Take
 -- from the lists above.
 ---------------------------------------------------------------------------
 -- What the bags tell (Sources/Pack.lua, told in Keepsakes.lua): healing and mana potions
--- carried, and how full the bags are. Nothing else in the bags is named.
+-- carried, how full the bags are, and where the hearthstone is set. Nothing else in the bags is named.
 W.PACK = {
   -- Stacks worth telling, first match wins: pat (name), min (how many is a lot).
   STACKS = {
@@ -3319,6 +3319,8 @@ W.PACK = {
       "Keeps {n} {item} in {their} bags", "Never travels without {n} {item} or so" },
     full = { "{their} bags are full to the last slot", "Has bags packed so full nothing more would fit",
       "Is carrying all {their} bags will hold", "Has not a slot to spare in {their} bags" },
+    hearth = { "{their} hearthstone is set to {town}", "Carries a hearthstone that would take {them} home to {town}",
+      "Keeps a hearthstone bound to {town}", "Has a hearthstone tied to {town}", "{their} hearthstone answers to {town}" },
     light = { "Travels light, {their} bags mostly empty", "Carries little, with plenty of room to spare",
       "Has more empty space in {their} bags than not", "Keeps {their} pack light" },
   },

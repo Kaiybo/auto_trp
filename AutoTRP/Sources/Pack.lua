@@ -1,6 +1,6 @@
 -- What the bags say, and no more than that: how full they are, and the healing and mana
--- potions carried (the biggest stack, and a stock kept up for days, for a habit). Nothing
--- else in the bags is read or named: no keys, letters, pets, toys or keepsakes. What is
+-- potions carried (the biggest stack, and a stock kept up for days, for a habit), and the
+-- town the hearthstone is set to. Nothing else in the bags is read or named: no keys, letters, pets, toys or keepsakes. What is
 -- worn is told elsewhere (Sources/World.lua). Kept per character in AutoTRPCharDB.pack and
 -- read into ns.cache.pack.
 --
@@ -17,6 +17,7 @@ ns.Sources.Pack = P
 
 P.CAP_HOARD = 4      -- potion stacks watched for a habit
 P.GAP = 5            -- seconds between bag reads
+P.HEARTHSTONE = 6948
 
 local function store()
   if not ns.char then return nil end
@@ -26,7 +27,7 @@ local function store()
   d.items, d.events = nil, nil
   if type(d.hoard) ~= "table" then d.hoard = {} end
   for name, h in pairs(d.hoard) do if type(h) ~= "table" or h.kind ~= "potion" then d.hoard[name] = nil end end
-  if type(d.snap) == "table" then d.snap.bags, d.snap.special, d.snap.hearth = nil, nil, nil end
+  if type(d.snap) == "table" then d.snap.bags, d.snap.special = nil, nil end
   return d
 end
 P.Store = store
@@ -72,7 +73,7 @@ function P.Scan()
   local d = store()
   if not d or inCombat() or numSlots(0) == 0 then return false end   -- no bags to read (yet)
   local now = U.Now()
-  local counts, info = {}, {}
+  local counts, info, hearth = {}, {}, false
   local slots, free, used = 0, 0, 0
   for bag = 0, 4 do
     local n = numSlots(bag)
@@ -83,6 +84,7 @@ function P.Scan()
       else
         used = used + 1
         local id = tonumber(it.id) or (type(it.link) == "string" and tonumber(it.link:match("item:(%d+)")))
+        if id == P.HEARTHSTONE then hearth = true end
         if id then
           if info[id] == nil then
             local name, q = itemInfo(id)
@@ -128,7 +130,8 @@ function P.Scan()
   end
   while #stacks > 3 do table.remove(stacks) end
 
-  d.snap = { t = now, slots = slots, free = free, stacks = stacks }
+  d.snap = { t = now, slots = slots, free = free, stacks = stacks,
+    hearth = hearth and U.Plain(U.Call(_G.GetBindLocation)) or nil }
   d.ready, d.scanned = true, now
   return true
 end
@@ -159,7 +162,7 @@ function P.Read()
   local d = store()
   if not d or not d.ready then return nil end
   local s = d.snap or {}
-  local o = { scanned = d.scanned, slots = s.slots or 0, free = s.free or 0, stacks = {}, hoards = {} }
+  local o = { scanned = d.scanned, slots = s.slots or 0, free = s.free or 0, stacks = {}, hoards = {}, hearth = s.hearth }
   for i, st in ipairs(s.stacks or {}) do o.stacks[i] = st end
   for name, h in pairs(d.hoard) do
     if not h.under then o.hoards[#o.hoards + 1] = { name = name, kind = h.kind, q = h.q, n = h.n or 0, first = h.first } end

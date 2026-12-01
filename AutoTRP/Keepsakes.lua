@@ -1,5 +1,5 @@
 -- What the bags tell, from Sources/Pack.lua (read into ns.cache.pack): how full they are, and
--- the healing and mana potions kept to hand. A line in About: Physical, a mark at first
+-- the healing and mana potions kept to hand, and where the hearthstone is set. A line in About: Physical, a mark at first
 -- glance, and a habit in Personality once a stock has been kept up for days. Nothing else
 -- in the bags is named.
 local _, ns = ...
@@ -12,7 +12,7 @@ ns.Keepsakes = K
 
 local function seed(key) return (ns.char and ns.char.seedName or "") .. ":pack:" .. key end
 
--- One line of a list with {item} and {n} filled; pronoun tags are left for U.Pron.
+-- One line of a list with {item}, {n} and {town} filled; pronoun tags are left for U.Pron.
 local function fill(list, vars, key)
   if type(list) ~= "table" or #list == 0 then return nil end
   local line = U.Pick(list, seed(key))
@@ -34,6 +34,7 @@ function K.Carry(fmt)
   end
   if pack.slots >= 16 and pack.free == 0 then out[#out + 1] = fill(C.full, {}, "carry:full")
   elseif pack.slots >= 30 and pack.free >= pack.slots * 0.75 then out[#out + 1] = fill(C.light, {}, "carry:light") end
+  if pack.hearth then out[#out + 1] = fill(C.hearth, { town = pack.hearth }, "carry:hearth") end
   return out
 end
 
