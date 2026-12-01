@@ -9526,6 +9526,22 @@ do
   check(worst > bytes / 2 and worst < 12000, "every field at its longest is " .. worst .. " bytes of text, still under 12 KB")
 end
 
+-- Commands work however they're typed: capitals and extra spaces. (Pause and resume, so it ends as it began.)
+do
+  local was = ns.db.enabled
+  SlashCmdList.AUTOTRP("  OFF  ")
+  local paused = ns.db.enabled == false
+  SlashCmdList.AUTOTRP("On")
+  local resumed = ns.db.enabled == true
+  ns.db.enabled = was
+  local said = {}
+  local orig = ns.Print
+  ns.Print = function(m) said[#said + 1] = tostring(m) end
+  SlashCmdList.AUTOTRP("   HELP")
+  ns.Print = orig
+  check(paused and resumed and #said > 5, "/atrp reads commands in any case and with extra spaces (" .. #said .. " help lines)")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
