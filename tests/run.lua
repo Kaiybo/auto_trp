@@ -8968,5 +8968,22 @@ do
   check(ms < 100, string.format("a full rebuild stays within budget: %.1f ms", ms))
 end
 
+-- The same data gives the same profile: two rebuilds in a row write identical text, so nothing is
+-- rewritten (or logged as changed) for no reason.
+do
+  local C = ns.Compose
+  local function snap()
+    C.SourcesChanged(); C.Refresh()
+    local s, out = C.Sheet(), {}
+    for k, v in pairs(s) do if type(v) ~= "table" then out[tostring(k)] = tostring(v) end end
+    return out
+  end
+  local a, b = snap(), snap()
+  local diff, n = {}, 0
+  for k, v in pairs(a) do n = n + 1; if b[k] ~= v then diff[#diff + 1] = k end end
+  for k in pairs(b) do if a[k] == nil then diff[#diff + 1] = k end end
+  check(n > 10 and #diff == 0, "two rebuilds from the same data write the same text: " .. table.concat(diff, ", "))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
