@@ -197,10 +197,11 @@ local function scanText(k, v, lo, sp)
     local a = v:find(pat)
     if a then sp[k .. " (" .. pat .. "): " .. v:sub(math.max(1, a - 25), a + 25)] = true end
   end
-  local prev
-  for w in v:lower():gmatch("%a+") do
-    if w == prev and #w > 1 and w ~= "ha" and w ~= "no" then sp[k .. " (repeated '" .. w .. "'): " .. v:sub(1, 80)] = true end
-    prev = w
+  -- A word twice with only a space between (not across a full stop: "Close. Close is not dead").
+  local prev, gap
+  for w, after in v:lower():gmatch("(%a+)(%A*)") do
+    if w == prev and gap:find("^ +$") and #w > 1 and w ~= "ha" and w ~= "no" then sp[k .. " (repeated '" .. w .. "'): " .. v:sub(1, 80)] = true end
+    prev, gap = w, after
   end
 end
 do
@@ -9290,6 +9291,27 @@ do
   local lo, sp = {}, {}
   scanText("x", "Ha ha! No, no... Wait. She said: fine.", lo, sp)
   check(#missed == 0 and not next(lo) and not next(sp), "the text scan catches every slip and passes clean text: " .. table.concat(missed, " | "))
+end
+
+-- The same scan over every line in the word lists, including ones the run never happened to pick.
+do
+  local lo, sp, seen, n = {}, {}, {}, 0
+  local function walk(t, path)
+    if seen[t] then return end
+    seen[t] = true
+    for k, v in pairs(t) do
+      -- {slots} become a placeholder word; a leading or trailing space marks a fragment joined onto another line.
+      if type(v) == "string" and #v > 3 and v:find(" ") then
+        n = n + 1
+        scanText(path .. "." .. tostring(k), (v:gsub("{%a+}", "Q"):gsub("^ ", ""):gsub(" $", "")), lo, sp)
+      elseif type(v) == "table" then walk(v, path .. "." .. tostring(k)) end
+    end
+  end
+  walk(ns.Words, "Words")
+  local bad = {}
+  for k in pairs(sp) do bad[#bad + 1] = k end -- ({slots} are expected in templates, so only spacing and repeats)
+  table.sort(bad)
+  check(n > 500 and #bad == 0, "no slips in any of the " .. n .. " word-list lines: " .. table.concat(bad, " | "))
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
