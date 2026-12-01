@@ -64,6 +64,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
+- The settings guard now covers every option in the settings window (colours, badge, quiet, pause when out of character...), not only fields and sources. It treats an unset option and one set to false as the same, since both mean off: quiet and pauseOOC went from unset to false during the run, which changes nothing.
 - Test fix (my own, from #124): the /atrp smoke test ran "all off" and put back only the fields and the on/off switch,
   so the three sources (RPG Dialogue, Social Diary, Chronicle), colours and every other option stayed off for every
   test after it. It now restores every option in the settings window, and the settings guard checks sources too.
