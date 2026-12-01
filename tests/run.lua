@@ -8893,5 +8893,26 @@ do
     .. table.concat(broke, " | "))
 end
 
+-- Damaged account settings: a field that should be a table holding something else is reset on
+-- load, and the profile is still written and saved.
+do
+  local C = ns.Compose
+  local broke = {}
+  local keys = {}
+  for k in pairs(ns.DEFAULTS) do if type(ns.DEFAULTS[k]) == "table" then keys[#keys + 1] = k end end
+  for _, k in ipairs(ns.DB_TABLES) do keys[#keys + 1] = k end
+  for _, k in ipairs(keys) do
+    for _, junk in ipairs({ "junk", 5, true }) do
+      local keep = ns.db[k]
+      ns.db[k] = junk
+      ns.SanitizeDB(ns.db)
+      local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet(); ns.UI.Update(true) end)
+      if not ok then broke[#broke + 1] = k .. "=" .. tostring(junk) .. ": " .. tostring(err) end
+      ns.db[k] = keep
+    end
+  end
+  check(#broke == 0 and type(ns.SanitizeDB(nil).fields) == "table", "damaged account settings are reset on load: " .. table.concat(broke, " | "))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
