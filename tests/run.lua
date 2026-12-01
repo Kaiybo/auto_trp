@@ -8072,9 +8072,17 @@ end
 -- end, so a test that forgets (leaving, say, every field switched off) is caught at once.
 local settingsBefore
 do
-  settingsBefore = { enabled = ns.db.enabled, fields = {}, sources = {} }
+  settingsBefore = { enabled = ns.db.enabled, fields = {}, sources = {}, options = {} }
   for k, v in pairs(ns.db.fields or {}) do settingsBefore.fields[k] = v end
   for k, v in pairs(ns.db.sources or {}) do settingsBefore.sources[k] = v end
+  for _, opt in ipairs(ns.UI.OPTIONS or {}) do
+    if opt.path and opt.path[1] ~= "fields" and opt.path[1] ~= "sources" then
+      local t = ns.db
+      for j = 1, #opt.path - 1 do t = type(t) == "table" and t[opt.path[j]] or nil end
+      local key = table.concat(opt.path, ".")
+      settingsBefore.options[key] = { t = t, k = opt.path[#opt.path], v = type(t) == "table" and t[opt.path[#opt.path]] or nil }
+    end
+  end
 end
 
 -- The kill tally keeps only the creatures killed most once it grows past its cap (and some slack).
@@ -9767,6 +9775,13 @@ do
   local changed = {}
   if ns.db.enabled ~= settingsBefore.enabled then changed[#changed + 1] = "enabled" end
   for k, v in pairs(settingsBefore.sources) do if ns.db.sources[k] ~= v then changed[#changed + 1] = "sources." .. k end end
+  for key, o in pairs(settingsBefore.options) do
+    -- (An option left unset and one set to false both mean off.)
+    local now, was = o.t and o.t[o.k], o.v
+    if now == nil then now = false end
+    if was == nil then was = false end
+    if type(o.t) == "table" and now ~= was then changed[#changed + 1] = key end
+  end
   for k, v in pairs(settingsBefore.fields) do if ns.db.fields[k] ~= v then changed[#changed + 1] = "fields." .. k end end
   for k in pairs(ns.db.fields) do if settingsBefore.fields[k] == nil then changed[#changed + 1] = "fields." .. k end end
   check(#changed == 0, "the later tests leave the settings as they found them: " .. table.concat(changed, ", "))
