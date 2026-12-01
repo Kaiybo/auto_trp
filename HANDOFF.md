@@ -233,3 +233,9 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   sets no maximum length on any field Auto TRP writes. Not checked: the shared edit-box templates
   (TRP3_TitledEditBox, TRP3_TextArea and the like, probably under totalRP3/Core) and the network layer
   (Core/CommunicationProtocol.lua), so the in-game check still stands.
+- Followed up: the edit-box templates (UI/Widgets.xml: TRP3_TitledEditBox letters="0", i.e. no limit; TRP3_TextArea;
+  UI/ScrollingEditBox.xml, whose only maxLetters is commented out) and Core/CommunicationProtocol.lua (serialises,
+  compresses and sends whole, with no size cap) set no limit either. Still unread: the Lua mixins behind those templates
+  (UI/TextUtil.lua, UI/ScrollingEditBox.lua), which could set one at run time, and the profile-exchange code
+  (Modules/Register/Main/RegisterExchange.lua). So: no limit found anywhere read, but one quick in-game look at the
+  History field (4660 chars) is still the surest check.
