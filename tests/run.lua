@@ -9542,6 +9542,20 @@ do
   check(paused and resumed and #said > 5, "/atrp reads commands in any case and with extra spaces (" .. #said .. " help lines)")
 end
 
+-- /atrp claim and release with a field name that doesn't exist say so (and point to help), and change nothing.
+do
+  local said, owned = {}, {}
+  for k, v in pairs(ns.TRP.Owned()) do owned[k] = v end
+  local orig = ns.Print
+  ns.Print = function(m) said[#said + 1] = tostring(m) end
+  local ok = pcall(SlashCmdList.AUTOTRP, "claim nosuchfield") and pcall(SlashCmdList.AUTOTRP, "release nosuchfield")
+  ns.Print = orig
+  local same = true
+  for k, v in pairs(ns.TRP.Owned()) do if owned[k] ~= v then same = false end end
+  check(ok and #said == 2 and said[1]:find("No field called 'nosuchfield'", 1, true) and same,
+    "an unknown field name for claim or release is answered and changes nothing (" .. tostring(said[1]) .. ")")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
