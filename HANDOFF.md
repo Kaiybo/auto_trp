@@ -30,6 +30,7 @@ release. The version was never bumped, so nothing was released.
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Switched-off test now takes back every statistic and glance first, so it checks 59 fields instead of 1.
 - Test: a statistic the player edited, switched off, is left for them (released), not taken down. Note: earlier tests leave every statistic released, so the switched-off test only reaches one field.
 - Test: switching fields off takes down Auto TRP's statistics and glances and leaves other fields alone.
 - Test: a second update with nothing new changes no field and adds nothing to the write log.
