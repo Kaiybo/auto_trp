@@ -9162,6 +9162,20 @@ do
     "a glance switched off is hidden and comes back on ('" .. tostring(first) .. "' / '" .. tostring(gone) .. "' / '" .. tostring(back) .. "')")
 end
 
+-- A field the player took over and then handed back is written by Auto TRP again on the next update.
+do
+  local T, C = ns.TRP, ns.Compose
+  local key, profile = "stat_level", T.Managed()
+  local def = T.FIELDS[key]
+  T.Claim(key); C.SourcesChanged(); ns.UI.Update(true)
+  local auto = def.read(profile)
+  def.write(profile, "Mine now"); C.SourcesChanged(); ns.UI.Update(true)
+  local mineStatus, mineText = T.Status(key), def.read(profile)
+  T.Claim(key); C.SourcesChanged(); ns.UI.Update(true)
+  check(mineStatus == "yours" and mineText == "Mine now" and T.Status(key) == "auto" and def.read(profile) == auto,
+    "a field handed back is written again (" .. mineStatus .. ", then " .. T.Status(key) .. ": '" .. tostring(def.read(profile)) .. "')")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
