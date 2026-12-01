@@ -9697,6 +9697,7 @@ do
   both(ns.UI.STORY_GAP == 30 and readme:find("within half a minute", 1, true), "story within half a minute")
   both(ns.UI.STORY_EVERY == 300 and readme:find("every five minutes", 1, true), "the rest every five minutes")
   both(ns.Mood.TICK == 30 and readme:find("ticker every thirty seconds", 1, true), "a ticker every thirty seconds")
+  both(ns.UI.PULSE == 5 and readme:find("a few counters every five seconds", 1, true), "other addons' counters every five seconds")
   both(ns.Mood.KEEP_DAYS == 14 and readme:find("for two weeks", 1, true), "the mood journal keeps two weeks")
   both(ns.Journal.KEEP_DAYS == 30 and readme:find("the last 30 days are kept", 1, true), "the journal keeps 30 days")
   both(ns.Journal.KEEP_WEEKS == 6 and readme:find("six weekly", 1, true), "six weekly look-backs")
