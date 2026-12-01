@@ -30,7 +30,7 @@ release. The version was never bumped, so nothing was released.
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
-- Checked the rest of the statistic tips against Compose.Stats; corrected Days on the road (days since the first day on record, not days played).
+- Statistic tips checked against the code (Compose.Stats, Register.lua, Renown.Stat, Keepsakes.Stat): corrected Days on the road, Faction (adds honour rank), Level (adds the Title rank) and Standing. Not yet checked against code: foes by kind, greatest kill, work by kind, names earned, most cast spell.
 - Statistic tips checked against the code; six corrected (foes, rares, crafts, standing, deepest, wipes).
 - Hover tips for the 32 statistic switches that had none; the test now requires a tip on every field switch.
 - Test: every field in use has a settings switch, and every non-statistic field a hover tip.
