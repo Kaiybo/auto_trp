@@ -30,6 +30,7 @@ release. The version was never bumped, so nothing was released.
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Test: a statistic switched off then on again is cleared, then written back unchanged.
 - Switched-off test also takes back plain fields, so it now checks 18 are left as they are (was 0).
 - Switched-off test now takes back every statistic and glance first, so it checks 59 fields instead of 1.
 - Test: a statistic the player edited, switched off, is left for them (released), not taken down. Note: earlier tests leave every statistic released, so the switched-off test only reaches one field.

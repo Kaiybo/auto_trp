@@ -9130,6 +9130,22 @@ do
     "an edited statistic switched off is left for the player (wrote '" .. tostring(wrote) .. "', now " .. tostring(status) .. ")")
 end
 
+-- A statistic switched off and on again is written back.
+do
+  local T, C = ns.TRP, ns.Compose
+  local key, profile = "stat_level", T.Managed()
+  local def, was = T.FIELDS[key], ns.db.fields[key]
+  T.Claim(key); ns.db.fields[key] = true; C.SourcesChanged(); ns.UI.Update(true)
+  local first = def.read(profile)
+  ns.db.fields[key] = false; C.SourcesChanged(); ns.UI.Update(true)
+  local gone = def.read(profile)
+  ns.db.fields[key] = true; C.SourcesChanged(); ns.UI.Update(true)
+  local back = def.read(profile)
+  ns.db.fields[key] = was; C.SourcesChanged(); ns.UI.Update(true)
+  check(first ~= "" and gone == "" and back == first,
+    "a statistic switched off and on is written back ('" .. tostring(first) .. "' / '" .. tostring(gone) .. "' / '" .. tostring(back) .. "')")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
