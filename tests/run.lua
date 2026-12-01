@@ -9210,6 +9210,23 @@ do
     "a statistic switched off while editing comes down once the editor closes ('" .. tostring(during) .. "' / '" .. tostring(after) .. "')")
 end
 
+-- A statistic switched off while another TRP3 profile is in use comes down when the player returns.
+do
+  local T, C = ns.TRP, ns.Compose
+  local key, profile = "stat_level", T.Managed()
+  local def, was, home = T.FIELDS[key], ns.db.fields[key], currentID
+  T.Claim(key); ns.db.fields[key] = true; C.SourcesChanged(); ns.UI.Update(true)
+  local first = def.read(profile)
+  currentID = "abc*"
+  ns.db.fields[key] = false; C.SourcesChanged(); ns.UI.Update(true)
+  local during = def.read(profile)
+  currentID = home; ns.UI.Update(true)
+  local after = def.read(profile)
+  ns.db.fields[key] = was; C.SourcesChanged(); ns.UI.Update(true)
+  check(first ~= "" and during == first and after == "",
+    "a statistic switched off on another profile comes down on return ('" .. tostring(during) .. "' / '" .. tostring(after) .. "')")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
