@@ -9176,6 +9176,23 @@ do
     "a field handed back is written again (" .. mineStatus .. ", then " .. T.Status(key) .. ": '" .. tostring(def.read(profile)) .. "')")
 end
 
+-- A statistic switched off in combat stays up until the fight ends, then comes down.
+do
+  local T, C = ns.TRP, ns.Compose
+  local key, profile = "stat_level", T.Managed()
+  local def, was = T.FIELDS[key], ns.db.fields[key]
+  T.Claim(key); ns.db.fields[key] = true; C.SourcesChanged(); ns.UI.Update(true)
+  local first = def.read(profile)
+  state.combat = true
+  ns.db.fields[key] = false; C.SourcesChanged(); ns.UI.Update(true)
+  local during = def.read(profile)
+  state.combat = false; ns.UI.Update(true)
+  local after = def.read(profile)
+  ns.db.fields[key] = was; C.SourcesChanged(); ns.UI.Update(true)
+  check(first ~= "" and during == first and after == "",
+    "a statistic switched off in combat comes down once the fight ends ('" .. tostring(during) .. "' / '" .. tostring(after) .. "')")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
