@@ -30,6 +30,7 @@ release. The version was never bumped, so nothing was released.
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- Run-wide scan also catches a word written twice in a row ("the the"); none found.
 - Run-wide scan also checks every written value for doubled spaces, space before punctuation, stray "..", and leading/trailing whitespace (none found).
 - Template-leftover check now scans every value written across the whole test run (4899), not one snapshot.
 - Test: nothing written to the profile carries template leftovers ("nil", %s/%d, an unfilled {slot}).
