@@ -64,6 +64,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
+- Test: after the whole run, the player's original TRP3 profile is exactly as it was before Auto TRP loaded (every field compared, not just Currently), the promise the setup window makes. Checked to fail on a planted change.
 - Checked the other direction: the only fields off by default are ooc, ooc_doing (Register.lua) and walkup, and the README and the settings tips say so for all three.
 - Fix (my own, from #145): the README's Open to walk-ups row didn't say it's off by default; it is, and now says so. Test: every README row marked "Off by default" (walk-ups, OOC note) and the OOC "what you're doing" switch are off in DEFAULTS.
 - The five-second glance at the other addons' counters is now a named constant (UI.PULSE), checked against the README's "every five seconds" like the other timings.
