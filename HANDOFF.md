@@ -228,3 +228,8 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   currently 108, ooc 84, build 54, motto 41, fulltitle 31, title 19, nickname 15. Auto TRP doesn't cap field
   lengths itself (only a few inputs: goals 120, a diary quote 280). Worth comparing with TRP3's own field limits in
   game; I couldn't check those here, so nothing was changed.
+- Looked for TRP3's field limits in its public source (Total-RP/Total-RP-3, main): the profile module
+  (Modules/Register: RegisterCharacteristics.lua, RegisterMisc.lua, RegisterAbout.lua, the Register XML, MSP/Fields.lua)
+  sets no maximum length on any field Auto TRP writes. Not checked: the shared edit-box templates
+  (TRP3_TitledEditBox, TRP3_TextArea and the like, probably under totalRP3/Core) and the network layer
+  (Core/CommunicationProtocol.lua), so the in-game check still stands.
