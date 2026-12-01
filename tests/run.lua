@@ -8958,5 +8958,15 @@ do
   check(type(now) == "number" and ok, "a clock, a level or a count of factions or skills of the wrong kind doesn't break anything: " .. tostring(err))
 end
 
+-- Rebuilding stays cheap: a full rebuild takes about a millisecond here; the budget is generous so
+-- only a real slowdown (say, a loop over something unbounded) trips it.
+do
+  local C = ns.Compose
+  local t0 = os.clock()
+  for _ = 1, 20 do C.SourcesChanged(); C.Refresh() end
+  local ms = (os.clock() - t0) / 20 * 1000
+  check(ms < 100, string.format("a full rebuild stays within budget: %.1f ms", ms))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
