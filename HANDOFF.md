@@ -64,6 +64,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
+- Fix (my own, from #145): the README's Open to walk-ups row didn't say it's off by default; it is, and now says so. Test: every README row marked "Off by default" (walk-ups, OOC note) and the OOC "what you're doing" switch are off in DEFAULTS.
 - The five-second glance at the other addons' counters is now a named constant (UI.PULSE), checked against the README's "every five seconds" like the other timings.
 - README timing test extended to what's kept: the mood journal two weeks, the journal 30 days and six weekly look-backs. All matched; the news window (three weeks, 21 days in the code) was also checked by hand.
 - Test: the README's timings (Currently at most every 15 seconds, the story within half a minute, the rest every five minutes, a 30-second ticker) match the code's constants; all did.
