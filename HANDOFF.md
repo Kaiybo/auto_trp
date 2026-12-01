@@ -1,5 +1,32 @@
 # Handoff
 
+## Summary (read this first)
+
+The overnight loop shipped about 100 small PRs (#27 onward). Most add tests; these change the addon itself:
+
+**Fixes (each needs a CHANGELOG line at the next release):**
+- Custom pronouns "her/hers" read as he/him (#59).
+- Named Deathguard quest-givers were left out of the people dealt with (#60).
+- The Hall of Explorers, Hall of Champions and Valor's Rest counted as inns (#62).
+- /chicken and /train weren't counted as playful emotes (#65).
+- Exactly 100 or 1000 read as "more than a hundred" / "well over a thousand" (#72).
+- The /atrp intent help line read "add what you're up to to Currently" (#76).
+- Damaged saved data, character and account, no longer stops the profile being written (#103, #104, #109, #118).
+- An odd value from the game clock, the level, or the faction and skill counts no longer breaks anything (#111, #112).
+
+**Check in game (I couldn't verify these game texts here):**
+- Undercity's generic guards are really named "Deathguard Elite" (#60).
+- No real inn is named only "...Hall" or "...Rest" (#62).
+- /chicken and /train produce "With arms flapping, you strut around..." and "You let off a train whistle..." (#65).
+- No TRP3 field is cut short (longest written: History 4660 chars, Currently 108; see the list below).
+
+**Needs a decision (see "Open" below):**
+- Deeper damaged-data robustness: ~39 remaining cases two or three levels inside saved records.
+- Whether to prune per-profile records for profiles deleted in TRP3.
+
+**Tooling:** tools/check.sh (syntax, stray globals, TOC, help/README, one version), run by checks.yml and before a
+release. The version was never bumped, so nothing was released.
+
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
