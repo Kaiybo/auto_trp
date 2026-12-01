@@ -54,6 +54,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Test: /atrp reads commands typed in capitals or with extra spaces ("  OFF  ", "On", "   HELP").
 - README: the tools/check.sh line now lists everything it checks, including tonight's Lua 5.1 and print() guards.
 - Test: the worst case, every field at the longest it reached anywhere in the run, is 6464 bytes of text (plus the profile's own structure, roughly 1-2 KB), also under 12 KB.
 - Test: a full profile (7266 bytes at the end of the run) stays under 12 KB, three quarters of TRP3's ~16 KB size-warning threshold, so growth toward it is caught.
