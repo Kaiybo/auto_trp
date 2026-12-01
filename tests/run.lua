@@ -8941,5 +8941,19 @@ do
     .. table.concat(broke, " | "))
 end
 
+-- Game functions returning the wrong kind of value: the clock falls back to time(), and a level
+-- that isn't a number is left out rather than break the profile.
+do
+  local C = ns.Compose
+  local kST, kUL = GetServerTime, UnitLevel
+  GetServerTime = function() return "junk" end
+  local now = ns.U.Now()
+  UnitLevel = function() return "junk", "junk" end
+  local ok, err = pcall(function() C.SourcesChanged(); C.Refresh(); C.Sheet() end)
+  GetServerTime, UnitLevel = kST, kUL
+  C.SourcesChanged()
+  check(type(now) == "number" and ok, "a clock or a level of the wrong kind doesn't break anything: " .. tostring(err))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)

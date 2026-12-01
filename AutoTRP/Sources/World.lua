@@ -495,7 +495,7 @@ function World.Snapshot()
   s.instance = inInstance and kind ~= "none" and kind or nil
   s.grouped = (call("IsInGroup") or call("IsInRaid")) and true or false
   s.groupSize = call("GetNumGroupMembers") or 0
-  s.level = call("UnitLevel", "player")
+  s.level = tonumber((call("UnitLevel", "player")))
   s.race = select(2, call("UnitRace", "player"))
   s.sex = call("UnitSex", "player")   -- 2 male, 3 female
   s.class = select(2, call("UnitClass", "player"))

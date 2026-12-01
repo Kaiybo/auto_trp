@@ -298,7 +298,8 @@ local U = {}
 ns.U = U
 
 function U.Now()
-  if GetServerTime then return GetServerTime() end
+  local t = GetServerTime and GetServerTime()
+  if type(t) == "number" then return t end
   return time()
 end
 
