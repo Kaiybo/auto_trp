@@ -203,6 +203,9 @@ local function fill(db, defaults)
       if type(v) == "table" then db[k] = {}; fill(db[k], v) else db[k] = v end
     elseif type(v) == "table" and type(db[k]) == "table" then
       fill(db[k], v)
+    elseif type(v) == "table" then
+      -- Should be a table and isn't (a damaged file, an old version): back to the default.
+      db[k] = {}; fill(db[k], v)
     end
   end
   return db
@@ -219,6 +222,14 @@ ns.CHAR_SHAPES = {
   kin = { lastCapital = "number" },
   watched = { wealth = "number" },
 }
+-- The account-wide settings, the same way: tables that aren't (the defaults' and the per-profile
+-- records kept outside them) are reset.
+ns.DB_TABLES = { "owned", "released", "backup" }
+function ns.SanitizeDB(d)
+  if type(d) ~= "table" then d = {} end
+  for _, k in ipairs(ns.DB_TABLES) do if d[k] ~= nil and type(d[k]) ~= "table" then d[k] = nil end end
+  return fill(d, ns.DEFAULTS)
+end
 function ns.SanitizeChar(c)
   if type(c) ~= "table" then c = {} end
   for _, k in ipairs(ns.CHAR_TABLES) do if c[k] ~= nil and type(c[k]) ~= "table" then c[k] = nil end end
@@ -235,7 +246,7 @@ end
 
 ns.On("ADDON_LOADED", function(_, loaded)
   if loaded ~= addonName then return end
-  AutoTRPDB = fill(type(AutoTRPDB) == "table" and AutoTRPDB or {}, ns.DEFAULTS)
+  AutoTRPDB = ns.SanitizeDB(AutoTRPDB)
   -- 0.4.0: reactive by default (was 90 seconds).
   if AutoTRPDB.currentlyEvery == 90 then AutoTRPDB.currentlyEvery = 15 end
   AutoTRPCharDB = ns.SanitizeChar(AutoTRPCharDB)

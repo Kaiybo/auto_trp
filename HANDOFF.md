@@ -3,6 +3,7 @@
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
 
 ## Done
+- FIX (robustness): damaged account settings (fields, sources, owned, released, backup not tables) broke the profile. fill() now resets a value that should be a table and isn't, and ns.SanitizeDB covers the records kept outside the defaults. Test included.
 - Test: RPG Dialogue, Social Diary and Chronicle saved data with any field (three levels deep, 402 cases) in the wrong form never stops the profile. No fix needed.
 - FIX (robustness): 13 fields inside the saved records (mood.emo/fights/quests/t/session/..., casts.n, company.lastGrouped, kin.lastCapital, watched.wealth) also broke the profile when damaged; ns.CHAR_SHAPES now lists their kinds and SanitizeChar drops mismatches. A fuzz over every nested field finds nothing left.
 - FIX (robustness): a damaged saved field (mood, seen, casts, changes, days, finds, honours, lastFight, milestones, watched holding a non-table, or seedName a non-string) broke rebuilding the profile. ns.SanitizeChar drops such fields on load (Core.lua); a test damages each one three ways.
@@ -94,7 +95,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   escaped, letters-only, or plain-text finds; no magic-character bugs found. Short unanchored name patterns were the
   real risk (pronouns, Deathguard) and are fixed.
 - Releases: the release workflow publishes when the TOC version changes on main, so the loop never bumps the
-  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (#62), /chicken and /train as playful (#65), "a hundred"/"a thousand" (#72), damaged saved data no longer breaks the profile (next).
+  version. Pending CHANGELOG lines for the next release: the pronoun fix (#59), named Deathguards (#60), inns by whole word (#62), /chicken and /train as playful (#65), "a hundred"/"a thousand" (#72), damaged saved data no longer breaks the profile (#103, #104, and account settings next).
 - Scanned the full test-run output for typographical glitches (double spaces, space before punctuation, "nil",
   a/an, doubled words). The only hits are deliberate dumps of text before pronoun tags are filled ({their},
   stripped tags in the rumour test); nothing reaches a written field.
