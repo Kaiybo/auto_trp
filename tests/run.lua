@@ -9669,6 +9669,24 @@ do
     "quoting text that already has quotes doesn't double them (" .. plain(Q('"Never again."')) .. ")")
 end
 
+-- How long /atrp feel and /atrp intent last matches what the help tells the player (an hour; two hours).
+do
+  local help = {}
+  for _, h in ipairs(ns.UI.HELP or {}) do if type(h) == "table" then help[h[1]:match("^/atrp (%a+)") or ""] = h[2] end end
+  local orig, wasIntent = ns.Print, ns.char.intent
+  ns.Print = function() end
+  local t0 = ns.U.Now()
+  ns.Mood.SetManual("weary")
+  local feelFor = (ns.char.mood.manual or {}).untilT and ns.char.mood.manual.untilT - t0
+  ns.Mood.SetManual(nil)
+  SlashCmdList.AUTOTRP("intent Testing how long this lasts")
+  local intentFor = ns.char.intent and ns.char.intent.untilT - t0
+  ns.char.intent = wasIntent
+  ns.Print = orig
+  check((help.feel or ""):find("next hour") and feelFor == 3600 and (help.intent or ""):find("two hours") and intentFor == 7200,
+    "/atrp feel and intent last as long as the help says (" .. tostring(feelFor) .. "s, " .. tostring(intentFor) .. "s)")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
