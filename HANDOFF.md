@@ -120,3 +120,6 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   replacement eats the % signs in Lua patterns.)
 - The same game-function fuzzes with each function returning nothing at all (42 plain functions, 15 C_* functions,
   every event fired): no errors. No fix needed.
+- Saved size at the end of the test run: a character ~75 KB (journal 34 KB, writeLog 11 KB, mood 6 KB, the rest
+  under 4 KB each) and the account ~40 KB. Every growing list is capped (journal 30 entries / 3 raw days / 6 weeks,
+  writeLog UI.KEEP_LOG, and the caps tested above), so it levels off rather than growing with play time.
