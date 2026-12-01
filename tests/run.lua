@@ -9372,6 +9372,26 @@ do
   check(next(listed) and #bad == 0, "/atrp help names every statistic in use and nothing else: " .. table.concat(bad, ", "))
 end
 
+-- Every field in use has a switch in the settings window, and each switch has a hover tip.
+do
+  local paths, tips, bad = {}, {}, {}
+  for _, row in ipairs(ns.UI.OPTIONS or {}) do
+    if type(row) == "table" and type(row.path) == "table" and row.path[1] == "fields" then paths[row.path[2]] = true end
+  end
+  for k in pairs(ns.UI.TIPS or {}) do tips[k] = true end
+  local retired = {}
+  for _, st in ipairs(ns.Compose.STATS) do if st.retired then retired["stat_" .. st.key] = true end end
+  for key in pairs(ns.TRP.FIELDS) do
+    if not retired[key] then
+      if not paths[key] then bad[#bad + 1] = key .. " (no switch)"
+      -- (Statistics: many have no tip yet; see HANDOFF. Every other field must have one.)
+      elseif not key:find("^stat_") and not tips["fields." .. key] then bad[#bad + 1] = key .. " (no tip)" end
+    end
+  end
+  table.sort(bad)
+  check(next(paths) and #bad == 0, "every field in use has a settings switch, and every non-statistic one a tip: " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
