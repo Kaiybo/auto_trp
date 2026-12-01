@@ -9400,8 +9400,12 @@ do
       if not (ns.UI.TIPS or {})[key] then bad[#bad + 1] = key end
     end
   end
+  -- ...and no tip is left over for a switch that no longer exists.
+  local paths = {}
+  for _, opt in ipairs(ns.UI.OPTIONS or {}) do if opt.path then paths[table.concat(opt.path, ".")] = true end end
+  for key in pairs(ns.UI.TIPS or {}) do if not paths[key] then bad[#bad + 1] = key .. " (tip with no switch)" end end
   table.sort(bad)
-  check(#bad == 0, "every settings switch has a hover tip: missing " .. table.concat(bad, ", "))
+  check(#bad == 0, "every settings switch has a hover tip, and every tip a switch: " .. table.concat(bad, ", "))
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
