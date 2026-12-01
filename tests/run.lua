@@ -9424,6 +9424,22 @@ do
   check(n > 100 and #bad == 0, "no slips in the " .. n .. " lines of settings and help text: " .. table.concat(bad, " | "))
 end
 
+-- And over the README's prose (code spans and table pipes set aside).
+do
+  local lo, sp, n = {}, {}, 0
+  local i = 0
+  for l in io.lines("README.md") do
+    i = i + 1
+    local t = l:gsub("`[^`]*`", "Q"):gsub("|", " "):gsub("^[%s#>*-]+", ""):gsub("%s+$", "")
+    t = t:gsub("  +", " "):gsub(" !(%a)", " %1")  -- cells are spaced on purpose; "!ClassColors" is an addon's name
+    if t:find("%a %a") then n = n + 1; scanText("README:" .. i, t, lo, sp) end
+  end
+  local bad = {}
+  for k in pairs(sp) do bad[#bad + 1] = k end
+  table.sort(bad)
+  check(n > 50 and #bad == 0, "no slips in the README's " .. n .. " lines of prose: " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
