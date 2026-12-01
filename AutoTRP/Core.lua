@@ -391,6 +391,9 @@ function U.Truncate(s, n)
   end
   local cut = s:sub(1, k)
   cut = cut:gsub("%s+%S*$", "")
+  -- No comma, dash or stray space left hanging before the dots ("cloth,..." reads "cloth...").
+  local trimmed = cut:gsub("[%s,;:%-]+$", "")
+  if trimmed ~= "" then cut = trimmed end
   return cut .. "..."
 end
 
