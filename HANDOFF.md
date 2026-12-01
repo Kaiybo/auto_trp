@@ -22,7 +22,8 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - Undercity's generic guards are really named "Deathguard Elite" (#60).
 - No real inn is named only "...Hall" or "...Rest" (#62).
 - /chicken and /train produce "With arms flapping, you strut around..." and "You let off a train whistle..." (#65).
-- No TRP3 field is cut short (longest written: History 4660 chars, Currently 108; see the list below).
+- TRP3 cuts no field short (checked in its source), but see whether its "profile is large" warning shows for a
+  full profile (it fires over an estimated 20 messages; History is up to 4660 chars). See the list below.
 - The new statistic tips read well in the settings window; three use made-up examples in the right format
   (Herbalism 120, Honored with Stormwind, The Deadmines, all 6 masters).
 
@@ -239,3 +240,8 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   (UI/TextUtil.lua, UI/ScrollingEditBox.lua), which could set one at run time, and the profile-exchange code
   (Modules/Register/Main/RegisterExchange.lua). So: no limit found anywhere read, but one quick in-game look at the
   History field (4660 chars) is still the surest check.
+- Last pieces read: UI/TextUtil.lua and UI/ScrollingEditBox.lua set no cap (ScrollingEditBox applies a maxLetters only
+  if a frame has one, and none does). Modules/Register/Main/RegisterExchange.lua caps nothing either, but it has
+  ALERT_FOR_SIZE = 20: when a profile's estimated load is over 20 messages, TRP3 logs it and shows a toast about the
+  profile's size. Conclusion: TRP3 cuts no field short, but a long History (4660 chars at most in the test run) plus a
+  full About might bring that size warning up. Worth a look in game; if it shows, About's History is the place to trim.
