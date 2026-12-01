@@ -52,6 +52,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Test: the worst case, every field at the longest it reached anywhere in the run, is 6464 bytes of text (plus the profile's own structure, roughly 1-2 KB), also under 12 KB.
 - Test: a full profile (7266 bytes at the end of the run) stays under 12 KB, three quarters of TRP3's ~16 KB size-warning threshold, so growth toward it is caught.
 - check.sh: fails on a bare print() in the addon (everything it says goes through ns.Print, so one is a debug leftover); none today. Checked to fail on a planted one.
 - check.sh: also fails on string escapes and pattern classes Lua 5.1 silently misreads (\\x41 reads as "x41", %g matches nothing, \\z, \\u{}); none today. Checked to fail on each kind.
