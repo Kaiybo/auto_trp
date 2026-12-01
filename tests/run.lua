@@ -9573,6 +9573,22 @@ do
   check(#bad == 0, "/atrp slot with unusable input shows its usage and moves nothing: " .. table.concat(bad, ", "))
 end
 
+-- /atrp name with a number or name it doesn't know says so and leaves the chosen name alone.
+do
+  local was = ns.char.chosenName
+  local said, bad = {}, {}
+  local orig = ns.Print
+  ns.Print = function(m) said[#said + 1] = tostring(m) end
+  for _, a in ipairs({ "name 0", "name -1", "name 999", "name 1.5", "name nobody at all" }) do
+    local n = #said
+    local ok = pcall(SlashCmdList.AUTOTRP, a)
+    if not ok or #said ~= n + 1 or not said[#said]:find("^No earned name") or ns.char.chosenName ~= was then bad[#bad + 1] = a end
+  end
+  ns.Print = orig
+  ns.char.chosenName = was
+  check(#bad == 0, "/atrp name with an unknown number or name says so and changes nothing: " .. table.concat(bad, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
