@@ -9004,5 +9004,28 @@ do
   check(#broke == 0, "six other client languages run every event and a rebuild without an error: " .. table.concat(broke, " | "))
 end
 
+-- Total RP 3 missing or disabled: every event, a rebuild, an update and every /atrp command run
+-- without an error, and nothing is written anywhere.
+do
+  local C, keep = ns.Compose, TRP3_API
+  TRP3_API = nil
+  local broke = {}
+  local ok, err = pcall(function()
+    for _, fr in ipairs(frames) do
+      for e in pairs(fr.events) do if fr.scripts.OnEvent then fr.scripts.OnEvent(fr, e, "player") end end
+    end
+    C.SourcesChanged(); C.Refresh(); C.Sheet(); ns.UI.Update(true)
+  end)
+  if not ok then broke[#broke + 1] = "events/rebuild: " .. tostring(err) end
+  for _, c in ipairs({ "", "help", "preview", "update", "setup", "use", "status", "restore", "claim", "release", "mood" }) do
+    local ok2, err2 = pcall(SlashCmdList.AUTOTRP, c)
+    if not ok2 then broke[#broke + 1] = "/atrp " .. c .. ": " .. tostring(err2) end
+  end
+  local loaded = ns.TRP.Loaded()
+  TRP3_API = keep
+  C.SourcesChanged()
+  check(not loaded and #broke == 0, "without Total RP 3 nothing throws: " .. table.concat(broke, " | "))
+end
+
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
 os.exit(fails == 0 and 0 or 1)
