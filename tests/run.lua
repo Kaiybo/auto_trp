@@ -10539,6 +10539,26 @@ do
     .. table.concat(missing, ", "))
 end
 
+-- Talent points on Classic Era, which has no GetTalentTabInfo: read as its own talent window does, through
+-- C_SpecializationInfo.GetSpecializationInfo (_, name, _, icon, _, _, points).
+do
+  local St = ns.Sources.Style
+  local kInfo, kNum, kCSI = GetTalentTabInfo, GetNumTalentTabs, C_SpecializationInfo
+  local trees = { { "Discipline", 5 }, { "Holy", 31 }, { "Shadow", 0 } }
+  GetTalentTabInfo = nil
+  GetNumTalentTabs = function() return 3 end
+  local asked
+  C_SpecializationInfo = {
+    GetActiveSpecGroup = function() return 1 end,
+    GetSpecializationInfo = function(i, inspect, pet, _, _, group) asked = group; local t = trees[i]; return i, t[1], "", 135940, 0, 0, t[2] end,
+  }
+  local spec = St.Spec()
+  GetTalentTabInfo, GetNumTalentTabs, C_SpecializationInfo = kInfo, kNum, kCSI
+  check(spec and spec.name == "Holy" and spec.points == 31 and spec.split == "5/31/0" and asked == 1,
+    "talent points are read through C_SpecializationInfo where GetTalentTabInfo is gone: "
+      .. tostring(spec and spec.name) .. " " .. tostring(spec and spec.split))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
