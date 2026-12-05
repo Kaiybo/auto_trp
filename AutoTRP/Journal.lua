@@ -1046,8 +1046,14 @@ function J.Compose(key)
   end
   if #misc.skills > 0 then
     local names = {}
-    for i, s in ipairs(misc.skills) do names[i] = s.name:lower() end
-    put(work, pick(JW.skill, key, "sk" .. names[1], { list = U.Join(names) }))
+    -- (A skill the game names in another language is left out rather than written into English prose.)
+    local OTHER = { Defense = true, Unarmed = true, Riding = true, Lockpicking = true }
+    local weapons = ns.Sources.Style and ns.Sources.Style.WEAPONS or {}
+    for _, s in ipairs(misc.skills) do
+      local en = U.CraftName(s.name) or ((weapons[s.name] or OTHER[s.name]) and s.name)
+      if en then names[#names + 1] = en:lower() end
+    end
+    if #names > 0 then put(work, pick(JW.skill, key, "sk" .. names[1], { list = U.Join(names) })) end
   end
   if #misc.books == 1 then put(work, pick(JW.book_one, key, "book1", { title = misc.books[1] }))
   elseif #misc.books > 1 then

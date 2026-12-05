@@ -470,7 +470,8 @@ ns.On("PLAYER_REGEN_DISABLED", function()
     local kind = ns.World.Safe(U.Call(UnitClassification, "target"))
     local named = kind and kind ~= "normal" and kind ~= "minus" and kind ~= "trivial"
     if U.Call(UnitIsPlayer, "target") then
-      local class = ns.World.Safe(U.Call(UnitClass, "target"))
+      local class = ns.World.Safe(select(2, U.Call(UnitClass, "target")))
+      class = type(class) == "string" and (class == "DEATHKNIGHT" and "death knight" or class:lower()) or nil
       local faction = ns.World.Safe(U.Call(UnitFactionGroup, "target"))
       name = (type(faction) == "string" and faction ~= "Neutral" and (faction .. " ") or "")
         .. (type(class) == "string" and class:lower() or "enemy")
@@ -690,8 +691,10 @@ ns.On("PLAYER_TARGET_CHANGED", function()
   local theirs, mine = ns.World.Safe(U.Call(UnitFactionGroup, "target")), ns.World.Safe(U.Call(UnitFactionGroup, "player"))
   if type(theirs) == "string" and type(mine) == "string" and theirs ~= mine and theirs ~= "Neutral" then
     metAt[name] = now
-    local race = ns.World.Safe(U.Call(UnitRace, "target"))
-    Mood.Push("tense", 15, "face to face with " .. (type(race) == "string" and ("an enemy " .. race:lower()) or "the enemy"))
+    -- (The race by the game's own token, "NightElf", so it reads in English on any client.)
+    local race = ns.World.Safe(select(2, U.Call(UnitRace, "target")))
+    race = type(race) == "string" and W.RACE_NOUN and W.RACE_NOUN[race]
+    Mood.Push("tense", 15, "face to face with " .. (race and ("an enemy " .. race) or "the enemy"))
   end
 end)
 
