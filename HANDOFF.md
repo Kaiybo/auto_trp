@@ -304,6 +304,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Test: every ns.Compose function is wrapped so its output (strings, and tables two deep) gets the a/an check too: 1.15M outputs, clean; planting U.Article as always "a" now fails ("a imp", "a orc"), which the written-values scan missed. Adds ~3s to the run.
 - The Compose-output scan also flags leftover tags (not pronoun or gear tags, which are filled later), nil, %s, nan, doubled spaces and a space before punctuation. It found sentence() leaving "someone ." when text ended in a space (an intent saved with a trailing space); sentence() now trims.
 - The Compose-output scan also flags a word twice running, a stray '..', '!.' / '?.' and '".' after a stop, and inf; clean (a test fixture's "Thing Thing" is let through), and a planted "unhurried unhurried" fails.
+- The Compose-output scan also flags a sentence opening in lowercase after a stop; clean (the damaged-data tests' quoted "junk" is let through: a diary line is quoted as the player wrote it), and fails with U.Cap planted as a no-op.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
