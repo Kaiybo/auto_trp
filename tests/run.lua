@@ -9197,6 +9197,58 @@ do
   check(#broke == 0, "six other client languages run every event and a rebuild without an error: " .. table.concat(broke, " | "))
 end
 
+-- And on a German client, the words the game gives in German (a pet's family, a creature's kind, a
+-- class or race, a craft or skill) never reach the profile's English prose.
+do
+  local C = ns.Compose
+  local DE = { Cat = "Katze", Wolf = "Wolfi", Beast = "Wildtier", Humanoid = "Humanoide", ["Night Elf"] = "Nachtelf",
+    Human = "Mensch", Orc = "Orkin", Warrior = "Krieger", Hunter = "Jäger", Priest = "Priesterin", Alchemy = "Alchemie",
+    Cooking = "Kochkunst", Fishing = "Angeln", Herbalism = "Kräuterkunde", Swords = "Schwerter", Tailoring = "Schneiderei" }
+  local names = { "UnitCreatureFamily", "UnitCreatureType", "UnitClass", "UnitRace", "GetTradeSkillLine",
+    "GetCraftDisplaySkillLine", "GetSkillLineInfo" }
+  local keep, keepLoc = {}, GetLocale
+  for _, n in ipairs(names) do
+    keep[n] = _G[n]
+    if type(keep[n]) == "function" then
+      _G[n] = function(...)
+        local r = { keep[n](...) }
+        if type(r[1]) == "string" and DE[r[1]] then r[1] = DE[r[1]] end
+        return unpack(r, 1, 12)
+      end
+    end
+  end
+  -- (A hunter with a cat out, so the pet's family is read.)
+  local kE, kN, kC, kF = UnitExists, UnitName, UnitClass, UnitCreatureFamily
+  UnitExists = function(u) if u == "pet" then return true end return kE(u) end
+  UnitName = function(u) if u == "pet" then return "Claw" end return kN(u) end
+  UnitClass = function(u) if u == "player" then return "Jäger", "HUNTER" end return kC(u) end
+  UnitCreatureFamily = function(u) if u == "pet" then return "Katze" end return kF(u) end
+  GetLocale = function() return "deDE" end
+  local ok, err = pcall(function()
+    for _, fr in ipairs(frames) do
+      for e in pairs(fr.events) do if fr.scripts.OnEvent then fr.scripts.OnEvent(fr, e, "player") end end
+    end
+    C.SourcesChanged(); C.Refresh()
+  end)
+  local sheet = ok and C.Sheet() or {}
+  UnitExists, UnitName, UnitClass, UnitCreatureFamily = kE, kN, kC, kF
+  for _, n in ipairs(names) do _G[n] = keep[n] end
+  GetLocale = keepLoc
+  C.SourcesChanged(); C.Refresh()
+  local leaks = {}
+  for k, v in pairs(sheet) do
+    -- (The Crafts statistic names each craft as the game does: a label, not prose.)
+    if k ~= "stat_crafts" then
+      local text = type(v) == "string" and v or (type(v) == "table" and ((v.TI or "") .. " " .. (v.TX or ""))) or ""
+      for _, de in pairs(DE) do
+        if text:lower():find(de:lower(), 1, true) then leaks[#leaks + 1] = tostring(k) .. ": " .. de end
+      end
+    end
+  end
+  table.sort(leaks)
+  check(ok and #leaks == 0, "a German client's own words stay out of the profile: " .. tostring(err or "") .. table.concat(leaks, ", "))
+end
+
 -- Total RP 3 missing or disabled: every event, a rebuild, an update and the main /atrp commands
 -- run without an error.
 do

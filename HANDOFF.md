@@ -338,6 +338,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Same audit, two more: the mood cause for an enemy player ("face to face with an enemy nachtelf", "Alliance krieger") now reads the race and class by the game's tokens (UnitRace/UnitClass second return, W.RACE_NOUN); the journal's skill-ups keep only skills named in English (crafts, Style.WEAPONS, Defense, Unarmed, Riding, Lockpicking). Both tested; both fail on the old code.
 - Compose.RankWord: a guild rank is lowercased for prose ("the rank of officer") unless it has an acronym or odd capitals ("GM", "PvP Lead"), which were written "gm", "pvp lead". Tested in History; fails on the old code.
 - Goals' quest tag: the game's tag name (in its language: "Schlachtzug") overrode the tag id, so a raid or dungeon quest had no kind on other clients; the id now decides when the name isn't English. Tested; fails on the old code.
+- Test: a German client's own words stay out of the profile. The name-giving calls (UnitCreatureFamily/Type, UnitClass/Race first return, GetTradeSkillLine, GetCraftDisplaySkillLine, GetSkillLineInfo) return German words, with a hunter's cat out; every event and a rebuild run, and no German word may appear in what's written (Crafts statistic excepted, a label). Clean; catches U.PetFamily planted to pass anything ("physical: Katze").
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
