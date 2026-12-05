@@ -11091,6 +11091,42 @@ do -- The same character's profile under 20 other seeds, so the scan reads the o
     .. built .. " built, " .. distinct .. " different Histories")
 end
 
+do -- A full bestiary, to reach the lines a modest one never does (first of a kind, killed again, rare
+  -- quarry hunted or let be, bigger foes, world bosses), each through the output scan.
+  local C = ns.Compose
+  local keepBe = ns.cache.bestiary
+  local function build(hunt)
+    local seen = {}
+    for i = 1, 6 do seen[i] = { name = "Rare" .. i, class = "rare", killed = hunt and 1 or 0, fought = hunt } end
+    return {
+      kills = 900, deaths = 9, fromStart = true, strongKills = 40,
+      types = {
+        { type = "Beast", kills = 500, deaths = 1, firstName = "Mangy Wolf", firstZone = "Elwynn Forest", recent = 0 },
+        { type = "Humanoid", kills = 300, deaths = 2, firstName = "Kobold Miner", firstZone = "Elwynn Forest", recent = 0 },
+        { type = "Undead", kills = 60, deaths = 6, firstName = "Skeletal Warrior", firstZone = "Duskwood", recent = 5 },
+        { type = "Dragonkin", kills = 30, deaths = 0, firstName = "Black Whelp", firstZone = "Burning Steppes", recent = 0 },
+      },
+      families = { { type = "Beast", family = "Wolf", kills = 300 } },
+      seen = seen, seenBy = { ["Black Whelp"] = { class = "normal" } },
+      greatest = { name = "Mor'Ladim", class = "rareelite", type = "Undead", w = 9, kills = 3, level = 35, mine = 31 },
+      notable = { { kind = "foe", name = "Hogger" }, { kind = "leader", name = "Thrall" } },
+      worldBosses = { { name = "Azuregos" } },
+    }
+  end
+  local n = 0
+  for _, hunt in ipairs({ true, false }) do
+    for i = 1, 6 do
+      ns.char.seedName = "bst" .. tostring(hunt) .. i
+      ns.cache.bestiary = build(hunt)
+      local ok1, a = pcall(C.FoughtLines, ns.cache)
+      local ok2, b = pcall(C.BestiaryTraits, 4)
+      if ok1 and ok2 and type(a) == "table" and type(b) == "table" then n = n + #a + #b end
+    end
+  end
+  ns.cache.bestiary = keepBe
+  check(n > 20, "a full bestiary's lines are written (and scanned): " .. n)
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
