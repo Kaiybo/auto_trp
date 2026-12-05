@@ -57,23 +57,24 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Exactly 100 or 1,000 read as *"more than a hundred"* or *"well over a thousand"*.
   - Damaged saved data, for the character or the account, no longer stops the profile being written; nor does an odd
     value from the game's clock, your level, or the faction and skill counts.
+  - `/atrp log` with a count below 1 lists the last five writes, instead of saying *"The last -5 writes"* and listing none.
+  - Text Auto TRP shortens (your intent, a quoted goal or diary line) keeps to its length and no longer breaks an accented letter in two.
+  - A quoted diary line or goal that already had quote marks no longer shows them doubled, and a lone "|" in your own
+    text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
+  - The *Given to others* statistic no longer says *"1 raised, all of them strangers"*; one stranger is *"a stranger"*.
+  - Creature and item names in the plural: *Shamans*, *Humans*, *Chiefs*, *Matriarchs*, *Tauren* and *Raptor Flesh*, no longer *"Shamen"*, *"Humen"*, *"Chieves"*, *"Matriarches"*, *"Taurens"* or *"Fleshes"*; likewise *Heroes*, *Knives*, *Feet*, *Succubi*, and fish such as *Smallfish* and *Trout* stay as they are.
+  - With they/them pronouns, a glance no longer reads *"They rais an eyebrow"* or *"They los the thread"*.
+  - The glance for leading a group says who's leading (*"Mira is leading three others"*), as its other lines already did.
+  - A Horde character's Personality no longer reads *"Doesn't let a Alliance fighter pass unchallenged"*.
+  - A quoted quest title or line that ends in *!*, *?* or a full stop no longer gets a second full stop after its closing quote (*"Princess Must Die!".*).
+  - *Currently* keeps to its length with a long `/atrp intent` (the intent is shortened to fit when nothing else can go).
 - **Settings and help.** Every statistic's switch now explains itself on hover (32 had no tip). `/atrp help` lists
   age, eyes, height and build among the fields; the README no longer offers `statistics` as a field for
   `/atrp claim` and `/atrp release`, and its field table has a row for *Open to walk-ups*.
 - The intent help line reads *"add your plans to Currently for two hours"*.
-- `/atrp log` with a count below 1 lists the last five writes, instead of saying *"The last -5 writes"* and listing none.
-- Text Auto TRP shortens (your intent, a quoted goal or diary line) keeps to its length and no longer breaks an accented letter in two.
-- A quoted diary line or goal that already had quote marks no longer shows them doubled, and a lone "|" in your own
-  text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
-- The *Given to others* statistic no longer says *"1 raised, all of them strangers"*; one stranger is *"a stranger"*.
-- Creature and item names in the plural: *Shamans*, *Humans*, *Chiefs*, *Matriarchs*, *Tauren* and *Raptor Flesh*, no longer *"Shamen"*, *"Humen"*, *"Chieves"*, *"Matriarches"*, *"Taurens"* or *"Fleshes"*; likewise *Heroes*, *Knives*, *Feet*, *Succubi*, and fish such as *Smallfish* and *Trout* stay as they are.
-- With they/them pronouns, a glance no longer reads *"They rais an eyebrow"* or *"They los the thread"*.
-- The glance for leading a group says who's leading (*"Mira is leading three others"*), as its other lines already did.
-- A Horde character's Personality no longer reads *"Doesn't let a Alliance fighter pass unchallenged"*.
-- A quoted quest title or line that ends in *!*, *?* or a full stop no longer gets a second full stop after its closing quote (*"Princess Must Die!".*).
-- *Currently* keeps to its length with a long `/atrp intent` (the intent is shortened to fit when nothing else can go).
 
 ## Done
+- HANDOFF: the Draft CHANGELOG lines grouped: every fix (the ten added this session and the three from #182-#191) now sits under **Fixes.**, then Settings and help, then the help-line wording, so the block pastes under a version heading as it stands. No wording changed.
 - Fix (my own, #224): the intent's shortening left no room for the full stop a sentence gets, so Currently could still reach 201 (Golakka Hot Springs, Brambleblade Ravine). Now one letter is kept spare. The test now covers every zone and every one of the ~340 known subzones with a 120-letter intent (was seven places), and fails on #224's code.
 - Fix: Currently could run past its own 200-letter cap (Compose.CURRENTLY_MAX) with a long /atrp intent in a place with a long line: 202 in the Lion's Pride Inn with a 120-letter intent ("learning from a master of the craft in the Lion's Pride Inn"), since even the shortest build kept the whole intent. Now, as a last step, the intent is shortened (U.Truncate, keeping at least 20 letters) to fit. Test: a 120-letter intent in seven places stays within the cap and keeps the intent; fails on the old code. Harmless before (TRP3 cuts nothing), but the cap is the addon's own promise.
 - Measured History against the README's "past about 2,300 letters the least gives way": the story itself peaks at 2,639 visible letters in the run (the news, roots and drives are never shed, so it can run a little over), and the statistics record at its foot adds up to 1,674 more. That record is what takes the field to the 4,660 characters noted under Open (with colour markup). README now says the statistics come on top of the 2,300.
