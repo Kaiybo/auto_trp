@@ -90,6 +90,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- HANDOFF: "Next ideas" rewritten with what's left after this session (in-game checks, decisions, the resource used for the Classic Era checks).
 - Audit: finished the Classic Era API sweep; every remaining namespaced call has a native fallback (see Audits).
 - Fix: Classic Era's API list has neither C_QuestLog.GetTitleForQuestID nor GetAllCompletedQuestIDs, which the addon used for a quest's title by ID (Journal, Deeds, Goals, Renown, Seasons, Work: e.g. the job named when QUEST_TURNED_IN gives only an ID) and for the backfill of name-earning jobs done before Auto TRP was installed (Deeds.Backfill, which did nothing at all there). New U.QuestTitle (GetTitleForQuestID, else Classic Era's C_QuestLog.GetQuestInfo) and U.CompletedQuestIDs (GetAllCompletedQuestIDs, else the keys of GetQuestsCompleted()) in Core; every caller uses them. Test: with only Classic Era's calls a title comes back by ID and the backfill finds Princess Must Die!; fails on the old code. Check in game: that C_QuestLog.GetQuestInfo(id) returns the title is from memory (the list only says it exists).
 - Fix: Classic Era's API list has C_SpellBook.IsSpellKnown but neither IsPlayerSpell nor IsSpellKnown. New U.SpellKnownFn() prefers it, then the old names; used by Goals (the next class quest), Trade (trade specialisations) and World (only your own casts counted). Test: with only C_SpellBook a warlock's next class quest still follows the spells known (fails on the old code). GetTalentTabInfo (Style's talent points) is still unplaced: the list has GetNumTalentTabs but no tab-info call, so worth a look in game.
@@ -287,7 +288,16 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 
 ## Next ideas
 
-- Untested by name (many reached through events): Calling, Company, Delves, Goals handlers. Kin is mostly covered by the event-driven block in tests/run.lua (search "The clock: time in the capital"); the gaps (AFK, fights, homecoming rules, combat log edges, Older, Standing) now have tests too. Search for a function's events before assuming it's untested. (Kills, pets and players are already covered by PARTY_KILL tests.)
+- Needs a look in game first (couldn't be checked here): Style's talent points use GetTalentTabInfo, which isn't in
+  Classic Era's API list (GetNumTalentTabs is); C_QuestLog.GetQuestInfo returning the title (#249); one look on a
+  German client at the language pass (#228-#233, #240).
+- For a decision (see Open): spells by ID on non-English clients; festival dates from C_Calendar (it is in Classic
+  Era's list: GetNumDayEvents, GetDayEvent, GetHolidayInfo, OpenCalendar); emotes by DoEmote's token; inns by
+  IsResting with an innkeeper nearby.
+- Handlers untested by name are mostly reached through events (Calling, Company, Delves, Goals); search a function's
+  events in tests/run.lua before assuming it's untested.
+- Useful resource: Ketho/BlizzardInterfaceResources (branch classic_era) has GlobalStrings per client, GlobalAPI and
+  Events. Read it as text only (copy strings into tests as literals); never run its files.
 
 ## Not touched
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.
