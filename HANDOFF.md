@@ -86,6 +86,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Test: the English-only message guard (#232) now scans every Lua file of the addon (38) for a message read by "^You ..."/"^Your ..." without U.IsMsg/U.MatchMsg, not seven named files. Allowed: the English fallback after a localised match, and the five emote handlers the README names as English-only (listed in the test). Checked to fail on a planted line in War.lua.
 - HANDOFF: the summary at the top now covers this session (#205-#236); README's Language note also names emotes aimed at you, most-used emotes and poses as English-only.
 - Docs: battleground deeds (War.OnBGSystem: flags, bases assaulted/defended, graveyards, returns) are read from the battleground's own English lines, which the client has no format string for, so they can't be localised the way steps 1-5 were. The README's Language section now says so; battles fought and won (from GetBattlefieldWinner) count in any language.
 - Docs: the README's Language section said everything but a few named places works in any language; spells are looked up by English name in six modules (Calling, Kin, Self, Mood, Trade, World), so the calling, racial gifts and the like count nothing on other clients. The README now says so, and lists what does work (the game's own messages, after steps 1-5). A fix is proposed under Open: spells.
