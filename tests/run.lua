@@ -10843,6 +10843,8 @@ do -- "a" or "an" goes by the sound: Unholy, Unicorn, hour, one-handed, Uther's,
     { "Hearthstone", "a Hearthstone" }, { "|cff1eff00Emerald Ring|r", "an |cff1eff00Emerald Ring|r" },
     { "\"Eye of the Beast\"", "an \"Eye of the Beast\"" }, { "Universal Remote", "a Universal Remote" }, { "8-slot bag", "an 8-slot bag" },
     { "one's own", "a one's own" }, { "ones", "a ones" }, { "Urok Doomhowl", "an Urok Doomhowl" }, { "Onyxia", "an Onyxia" },
+    { "RPG Dialogue addon", "an RPG Dialogue addon" }, { "NPC", "an NPC" }, { "GM", "a GM" }, { "UI", "a UI" }, { "OOC note", "an OOC note" },
+    { "UNHURRIED pace", "an UNHURRIED pace" },
   }
   local bad = {}
   for _, c in ipairs(cases) do local got = U.Article(c[1]); if got ~= c[2] then bad[#bad + 1] = c[1] .. " -> " .. got end end
