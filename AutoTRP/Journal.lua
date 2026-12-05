@@ -1039,7 +1039,7 @@ function J.Compose(key)
   end
   if (made.n or 0) > 0 then
     local top = most(made.items)
-    local prof = most(made.prof)
+    local prof = U.CraftName(most(made.prof))
     if made.n == 1 and top then put(work, pick(JW.craft_one, key, "craft1", { item = itemWord(top) }))
     elseif prof then put(work, pick(JW.craft_many, key, "craftm", { n = U.Number(made.n), craft = prof:lower(), top = top and ns.Compose.Plural(top) or "" }))
     else put(work, pick(JW.craft_plain, key, "craftp", { n = U.Number(made.n), top = top and ns.Compose.Plural(top) or "" })) end

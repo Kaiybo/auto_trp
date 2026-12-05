@@ -555,13 +555,19 @@ function T.Stats(tr)
   local function figure(n) return n >= 100 and U.Number(n) or tostring(n) end
   local out = {}
   if tr.knownTotal > 0 then
-    local parts = {}
-    for i = 1, math.min(3, #tr.known) do parts[i] = figure(tr.known[i].n) .. " " .. tr.known[i].prof:lower() end
-    out.recipes = #tr.known == 1 and parts[1] or (figure(tr.knownTotal) .. ": " .. table.concat(parts, ", "))
+    local parts, unnamed = {}, false
+    for i = 1, math.min(3, #tr.known) do
+      local craft = U.CraftName(tr.known[i].prof)
+      if not craft then unnamed = true end
+      parts[i] = figure(tr.known[i].n) .. " " .. (craft or ""):lower()
+    end
+    -- (A craft named in another game language leaves just the count.)
+    if unnamed then out.recipes = figure(tr.knownTotal)
+    else out.recipes = #tr.known == 1 and parts[1] or (figure(tr.knownTotal) .. ": " .. table.concat(parts, ", ")) end
   end
   local f = tr.finest
   if f then
-    out.finest = f.name .. ", " .. (QUALITY_WORD[f.q or 1] or "common") .. (f.prof and (", " .. f.prof:lower()) or "")
+    out.finest = f.name .. ", " .. (QUALITY_WORD[f.q or 1] or "common") .. (U.CraftName(f.prof) and (", " .. U.CraftName(f.prof):lower()) or "")
   end
   return out
 end

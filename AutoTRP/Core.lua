@@ -520,6 +520,19 @@ function U.PetFamily(raw)
   return nil
 end
 
+-- A craft as the game names it, kept only when it's one Auto TRP knows in English (W.LIFE.MADE, W.CRAFT,
+-- W.GOAL_PROFS): on another game language the game gives its own word ("Kochkunst"), which would sit oddly in
+-- English prose, so the caller leaves the craft unnamed.
+function U.CraftName(raw)
+  if type(raw) ~= "string" then return nil end
+  local W = ns.Words
+  if not W then return raw end
+  for _, t in ipairs({ W.LIFE and W.LIFE.MADE, W.CRAFT, W.GOAL_PROFS }) do
+    if type(t) == "table" then for name in pairs(t) do if name:lower() == raw:lower() then return name end end end
+  end
+  return nil
+end
+
 function U.Cap(s)
   if type(s) ~= "string" then return s end
   return (s:gsub("^%l", string.upper))
