@@ -1372,6 +1372,14 @@ local function topicName(id)
   return t
 end
 
+-- A guild rank as prose says it: "officer", "guild master"; a rank with an acronym or odd capitals ("GM",
+-- "PvP Lead") is kept as the guild wrote it.
+function Compose.RankWord(rank)
+  if type(rank) ~= "string" then return rank end
+  if rank:find("%u%u") or rank:find("%l%u") then return rank end
+  return rank:lower()
+end
+
 -- A stance with its topic in place, the verb agreeing with it: "thinks humans are wrong", "feels the
 -- Forsaken were abandoned", "feels the night elves abandoned their own".
 local SINGULAR_S = { ["the Defias"] = false }
@@ -3197,7 +3205,7 @@ function Compose.History()
     local tracked = (ns.char.company and ns.char.company.since) or now
     local since = gi.since and now - gi.since or 0
     local vars = { name = name, guild = guildName(world.guild),
-      rank = world.guildRank and (" and holds the rank of " .. world.guildRank:lower() .. " there") or "" }
+      rank = world.guildRank and (" and holds the rank of " .. Compose.RankWord(world.guildRank) .. " there") or "" }
     local line
     if since >= 86400 then
       vars.span = Co.Span(since) .. ((gi.since or 0) <= tracked + 600 and " at least" or "")
@@ -3205,7 +3213,7 @@ function Compose.History()
     elseif toldRecent.guild and lastOf.guild and lastOf.guild.kind ~= "left" then
       -- The news has just told of joining: not "took up the colours of X" and then "Wears
       -- the colours of X" again. Only the rank, if there is one.
-      line = world.guildRank and ("Holds the rank of " .. world.guildRank:lower() .. " in " .. vars.guild) or nil
+      line = world.guildRank and ("Holds the rank of " .. Compose.RankWord(world.guildRank) .. " in " .. vars.guild) or nil
     else
       line = cw("h_guild_now", vars, world.guild)
     end
