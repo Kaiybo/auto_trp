@@ -381,7 +381,7 @@ function K.OnCombatLog(...)
   end
 end
 ns.On("COMBAT_LOG_EVENT_UNFILTERED", function()
-  local fn = _G.CombatLogGetCurrentEventInfo
+  local fn = U.CombatLogFn()
   if type(fn) == "function" then K.OnCombatLog(U.CallAll(fn)) end
 end)
 

@@ -10446,6 +10446,34 @@ do
   check(got[1] == 133, "a spell learned is noticed on Classic Era's event: " .. tostring(got[1]))
 end
 
+-- The combat log is read through C_CombatLog where the old global is gone (Classic Era's API lists only that).
+do
+  local K = ns.Sources.Kin
+  local d = K.Store()
+  local kRace, kFoes, kG, kC = UnitRace, d.foes, CombatLogGetCurrentEventInfo, C_CombatLog
+  UnitRace = function() return "Human", "Human" end
+  K.ResetFoes(); d.foes = {}
+  local me = UnitGUID("player")
+  CombatLogGetCurrentEventInfo = nil
+  C_CombatLog = { GetCurrentEventInfo = function() return NOW, "PARTY_KILL", false, me, "Me", 0, 0, "Creature-0-1-0-1-6-09", "Defias Pillager", 0, 0 end }
+  event("COMBAT_LOG_EVENT_UNFILTERED")
+  local n = (d.foes.defias or {}).n
+  CombatLogGetCurrentEventInfo, C_CombatLog = kG, kC
+  K.ResetFoes()
+  UnitRace, d.foes = kRace, kFoes
+  local direct = {}
+  local list = io.popen("ls AutoTRP/*.lua AutoTRP/Sources/*.lua 2>/dev/null")
+  for f in (list and list:read("*a") or ""):gmatch("[^\n]+") do
+    local h = io.open(f)
+    local src = h and h:read("*a") or ""
+    if h then h:close() end
+    if not f:find("Core%.lua$") and src:find("CombatLogGetCurrentEventInfo", 1, true) then direct[#direct + 1] = f end
+  end
+  if list then list:close() end
+  check(n == 1 and #direct == 0, "the combat log is read through C_CombatLog where the old global is gone, and only through U.CombatLogFn: "
+    .. tostring(n) .. " " .. table.concat(direct, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

@@ -360,7 +360,7 @@ ns.On("CHAT_MSG_LOOT", function(_, msg) Dv.OnLoot(msg) end)
 -- Deaths in the group: only UNIT_DIED, only inside, only for someone in the group.
 ns.On("COMBAT_LOG_EVENT_UNFILTERED", function()
   if not active then return end
-  local _, sub, _, _, _, _, _, dest = U.CallAll(_G.CombatLogGetCurrentEventInfo)
+  local _, sub, _, _, _, _, _, dest = U.CallAll(U.CombatLogFn())
   if sub ~= "UNIT_DIED" or not dest or not members[dest] then return end
   Dv.Died(false)
 end)

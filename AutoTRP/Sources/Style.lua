@@ -255,7 +255,7 @@ function Style.OnCombatLog(_, sub, _, src, _, _, _, dest, _, destFlags, _, a12, 
   end
 end
 ns.On("COMBAT_LOG_EVENT_UNFILTERED", function()
-  Style.OnCombatLog(U.CallAll(_G.CombatLogGetCurrentEventInfo))
+  Style.OnCombatLog(U.CallAll(U.CombatLogFn()))
 end)
 
 -- Minutes in the world, for fights an hour (away from the keyboard doesn't count).

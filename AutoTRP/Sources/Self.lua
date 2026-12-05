@@ -130,7 +130,7 @@ end
 local WANTED = { SPELL_HEAL = true, SPELL_AURA_APPLIED = true, SPELL_RESURRECT = true }
 local me
 ns.On("COMBAT_LOG_EVENT_UNFILTERED", function()
-  local info = _G.CombatLogGetCurrentEventInfo
+  local info = U.CombatLogFn()
   if type(info) ~= "function" then return end
   local _, sub, _, src = info()
   if not WANTED[sub] then return end
