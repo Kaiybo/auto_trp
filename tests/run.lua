@@ -10245,6 +10245,42 @@ do
       .. " winner=" .. tostring(args and args[1]))
 end
 
+-- Reputation and skill-ups are read in any language: a German standing ("Wohlwollend") maps back to Honored, and the
+-- arguments come in the format's own order.
+do
+  local U = ns.U
+  local keep = { FACTION_STANDING_CHANGED, FACTION_STANDING_LABEL6, SKILL_RANK_UP }
+  FACTION_STANDING_CHANGED = "Euer Ruf bei %2$s ist jetzt %1$s."
+  FACTION_STANDING_LABEL6 = "Wohlwollend"
+  SKILL_RANK_UP = "Eure Fertigkeit in %s hat sich auf %d erhöht."
+  U.ResetMsgFormats()
+  local kHon = ns.char.honours
+  ns.char.honours = {}
+  local kIn = IsInInstance
+  IsInInstance = function() return false end
+  -- Today's page may be full after the run (J.MAX_EVENTS): a fresh one for this test, put back after.
+  local days = ns.char.journal and ns.char.journal.days or {}
+  local kDay = days[ns.Mood.Day()]
+  days[ns.Mood.Day()] = nil
+  event("CHAT_MSG_COMBAT_FACTION_CHANGE", "Euer Ruf bei Sturmwind ist jetzt Wohlwollend.")
+  event("CHAT_MSG_SKILL", "Eure Fertigkeit in Kräuterkunde hat sich auf 125 erhöht.")
+  IsInInstance = kIn
+  local h = ns.char.honours[#ns.char.honours]
+  local d = ns.char.journal and ns.char.journal.days[ns.Mood.Day()]
+  local stand, skill
+  for _, e in ipairs(d and d.ev or {}) do
+    if e.k == "standing" and e.faction == "Sturmwind" then stand = e.word end
+    if e.k == "skill" and e.name == "Kräuterkunde" then skill = e.rank end
+  end
+  ns.char.honours = kHon
+  days[ns.Mood.Day()] = kDay
+  FACTION_STANDING_CHANGED, FACTION_STANDING_LABEL6, SKILL_RANK_UP = keep[1], keep[2], keep[3]
+  U.ResetMsgFormats()
+  check(h and h.standing == "Honored" and h.faction == "Sturmwind" and stand == "honoured" and skill == 125,
+    "reputation and skill-ups are read in any language: " .. tostring(h and h.standing) .. "/" .. tostring(h and h.faction)
+      .. " journal " .. tostring(stand) .. " skill " .. tostring(skill))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

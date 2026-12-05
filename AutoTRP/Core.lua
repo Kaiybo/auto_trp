@@ -309,6 +309,7 @@ end
 -- anything. Also the order of the captures' arguments, since a language may swap them
 -- ("%2$s wurde von %1$s besiegt").
 local formatPatterns = {}
+local standingWords
 local function formatPattern(name)
   local cached = formatPatterns[name]
   if cached ~= nil then return cached or nil end
@@ -358,7 +359,24 @@ function U.IsMsg(msg, names, english)
   end
   return english ~= nil and msg:find(english) ~= nil
 end
-function U.ResetMsgFormats() formatPatterns = {} end
+function U.ResetMsgFormats() formatPatterns = {}; standingWords = nil end
+
+-- A standing as the client says it ("Freundlich", "Honorée") back to the English one the
+-- addon keys on ("Friendly", "Honored"), from FACTION_STANDING_LABEL1..8 and their _FEMALE forms.
+local STANDING_EN = { "Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored", "Revered", "Exalted" }
+function U.Standing(word)
+  if type(word) ~= "string" then return nil end
+  if not standingWords then
+    standingWords = {}
+    for i, en in ipairs(STANDING_EN) do
+      standingWords[en] = en
+      for _, g in ipairs({ "FACTION_STANDING_LABEL" .. i, "FACTION_STANDING_LABEL" .. i .. "_FEMALE" }) do
+        if type(_G[g]) == "string" then standingWords[_G[g]] = en end
+      end
+    end
+  end
+  return standingWords[word] or word
+end
 
 -- Strips colour codes, textures and links.
 function U.Plain(s)

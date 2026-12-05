@@ -579,7 +579,10 @@ end)
 local repAt = {}
 local STANDINGS = { Honored = true, Revered = true, Exalted = true }
 local function standing(msg)
-  local word, faction = msg:match("^You are now (%a+) with (.-)%.?$")
+  local args = U.MatchMsg(msg, { "FACTION_STANDING_CHANGED" })
+  local word, faction
+  if args then word, faction = args[1], args[2] else word, faction = msg:match("^You are now (%a+) with (.-)%.?$") end
+  word, faction = U.Standing(word), faction and faction:gsub("%.$", "")
   if not word or not STANDINGS[word] or not ns.char then return false end
   Mood.Push("proud", word == "Exalted" and 50 or 30, word:lower() .. " with " .. faction)
   ns.char.honours = ns.char.honours or {}
@@ -591,8 +594,9 @@ ns.On("CHAT_MSG_COMBAT_FACTION_CHANGE", function(_, msg)
   msg = ns.World.Safe(msg)
   if type(msg) ~= "string" or standing(msg) then return end
   if U.Call(IsInInstance) then return end
-  local up = msg:match("^Reputation with (.-) increased")
-  local down = msg:match("^Reputation with (.-) decreased")
+  local inc, dec = U.MatchMsg(msg, { "FACTION_STANDING_INCREASED" }), U.MatchMsg(msg, { "FACTION_STANDING_DECREASED" })
+  local up = inc and inc[1] or msg:match("^Reputation with (.-) increased")
+  local down = dec and dec[1] or msg:match("^Reputation with (.-) decreased")
   local faction = up or down
   if not faction then return end
   local now = U.Now()
