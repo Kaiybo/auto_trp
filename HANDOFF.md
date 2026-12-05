@@ -88,6 +88,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Gear already named in the plural keeps its name in the journal and the profile: *"mostly Linen Boots"*, not *"Linen Bootses"*; likewise *Boar Ribs*, *Lion Chops* and *Boiled Clams*.
   - *"a"* or *"an"* goes by the sound: *a Unicorn Horn*, *a one-handed sword*, *an hour*, *an Honorable...*, and an item name in colour counts by its first letter, not its colour code.
   - Text ending in a space (an intent kept from an older version, say) no longer leaves a gap before its full stop.
+  - A rogue's habit line no longer reads *"wondering what she carry"*; it's the stranger's pockets now.
 - **Settings and help.** Every statistic's switch now explains itself on hover (32 had no tip). `/atrp help` lists
   age, eyes, height and build among the fields; the README no longer offers `statistics` as a field for
   `/atrp claim` and `/atrp release`, and its field table has a row for *Open to walk-ups*.
@@ -311,6 +312,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - ...and two determiners together ("a the", "the a", "the their", "a his"); clean once the ambition test's {what} fixture ("the {their} x") was given a real shape ("a horn of {their} own", like "a felsteed of {their} own"); a planted "with the an easy" fails. Only lines the run reaches are covered.
 - The word-list scan checks the same determiner pairs on each raw line, before {slots} are blanked ("the {their} nose"), so lines the run never reaches are covered too; a planted "with the {their} nose" in ACTIVITY.reading (missed by the Compose scan) now fails. An apostrophe no longer starts an article ("Jammal'an the Prophet").
 - ...and a verb after {they} (or {they} plus often/never/still...) that agrees only with she/he: "{they} reads" (wants "read{s}"), "{they} is". None today; planted "as {they} reads" and "as {they} often reads" both fail.
+- ...and a word after {they} that agrees only with they (no ending tag, not past, modal or adverb): found the rogue habit "wondering what {they} carry" (read "what she carry", and meant the stranger anyway); now "wondering what's in their pockets". A grep over all of AutoTRP finds no other.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas

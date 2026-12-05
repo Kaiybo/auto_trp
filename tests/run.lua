@@ -9446,6 +9446,18 @@ do
         local function agreesOnlyWithOne(verb)
           return verb == "is" or verb == "has" or verb == "was" or verb == "does" or (verb:find("[^s]s$") and not ADV[verb])
         end
+        -- ...and one that agrees only with they: "{they} carry" reads "she carry" (it wants "carr{ies}"). A word
+        -- after {they} is a past tense, a modal, an adverb, or takes its ending tag.
+        local AFTER_THEY = { can = true, could = true, would = true, should = true, ["won't"] = true, ["can't"] = true,
+          had = true, went = true, came = true, got = true, wrote = true, won = true, took = true, saw = true, grew = true,
+          brought = true, thought = true, spent = true, put = true, kept = true, gave = true, found = true, fell = true,
+          caught = true, meant = true, last = true, first = true, mostly = true, ever = true, might = true, must = true,
+          will = true, did = true, ["didn't"] = true, made = true, left = true, lost = true, met = true, ran = true, sat = true }
+        for w1, nxt in v:gmatch("{they} ([%l']+)(.?)") do
+          if nxt ~= "{" and not AFTER_THEY[w1] and not ADV[w1] and not w1:find("ed$") then
+            sp[path .. "." .. tostring(k) .. " ({they} " .. w1 .. ", no ending tag): " .. v:sub(1, 60)] = true
+          end
+        end
         for w1, rest in v:gmatch("{they} (%l+)(%f[^%l'].?)") do
           local verb = w1
           if ADV[w1] then verb = v:match("{they} " .. w1 .. " (%l+)%f[^%l'{]") or "" end
