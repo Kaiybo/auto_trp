@@ -3148,10 +3148,6 @@ W.SAY = {
     "{name} gets on well with {list}", "{name} is close to {list}" },
   rival = { "There is no love lost between {them} and {who}", "Is at odds with {who}", "Doesn't get on with {who}",
     "Has never seen eye to eye with {who}", "Has no time for {who}", "Is on poor terms with {who}" },
-  delved = { "Has gone down into {list} and come back up", "Has been down into {list}, and come out again",
-    "Has seen the inside of {list}", "Knows the dark of {list} at first hand" },
-  bosses = { "Has helped bring down {n} named foes, the latest {who}", "Has been in at the end of {n} named foes, most recently {who}",
-    "Has seen {n} named foes fall, {who} the latest", "Counts {n} named foes brought down, the last of them {who}" },
   rares = { "Has tracked down {n} rare beasts", "Has hunted down {n} rare beasts", "Has found and killed {n} rare beasts",
     "Has run {n} rare beasts to ground" },
   jobs = { "Has seen {n} jobs through for the people who asked", "Has done {n} jobs for the people who asked",
@@ -3165,8 +3161,6 @@ W.SAY = {
     "{they've} not long set out", "It's early days on the road for {them}", "{they're} still new to the road" },
   home = { "Home these days is {inn}", "Calls {inn} home", "Has made {inn} {their} home", "{inn} is home for now",
     "Comes back to {inn} between roads" },
-  lastplace = { "The last new place {they} reached was {place}", "Most recently reached {place}", "{place} is the newest land on {their} road",
-    "Has lately reached {place}" },
   -- History: how a run of recent events opens, and how the older record does.
   when_near = { "In the last day or two", "Only in the last couple of days", "Just these past days", "Not two days ago",
     "Within the last couple of days" },
@@ -3559,7 +3553,6 @@ for k, v in pairs({
   ev_wield = { "took up {item}", "started carrying {item}" },
   ev_book = { "read {list}", "found time to read {list}" },
   ev_close = { "only just came through a fight{who} in {zone}", "came within a breath of losing a fight{who} in {zone}" },
-  ev_made = { "spent a long stretch at {what} in {zone}", "put in a good while at {what} in {zone}" },
   rankpace = { ", only {n} after the rank before", ", {n} after the one before" },
   -- History, the longer record: what fills the gaps between roads
   life_pastimes = { "and {they've} {list}", "and so far {they've} {list}" },
@@ -4791,8 +4784,6 @@ W.SAY.getson = { "gets on well with {who}", "is friendly with {who}", "is on goo
 -- Marks: how they are right now.
 W.SAY.mark_wounded = { "Freshly wounded, and moving carefully.", "Hurt, and favouring the hurt side.",
   "Moving stiffly around a fresh wound.", "Bloodied, and trying not to let on how badly." }
-W.SAY.mark_drunk = { "Unsteady on {their} feet, and smelling of drink.", "Smells of ale from a few paces off.",
-  "Loose in the knees, and fragrant with drink.", "Has had a drink or three, and walks like it." }
 W.SAY.mark_mad = { "{their} eyes never settle on anything for long.", "Glances at things no one else is looking at.",
   "Has a restless, wandering look that doesn't go away.", "Mutters now and then, and doesn't seem to notice." }
 W.SAY.mark_taint = { "Something about {them} is off, in a way that's hard to name.",
