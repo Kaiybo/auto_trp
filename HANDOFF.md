@@ -80,6 +80,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Docs: the README's Language section said everything but a few named places works in any language; spells are looked up by English name in six modules (Calling, Kin, Self, Mood, Trade, World), so the calling, racial gifts and the like count nothing on other clients. The README now says so, and lists what does work (the game's own messages, after steps 1-5). A fix is proposed under Open: spells.
 - Fix (language pass, step 5): Self counted your own emotes only when the text started "You " (English), so on other languages the emote count, social hours and the Habits statistic's emotes stayed at nothing. It now also takes an emote sent by you (sender is the player), as Mood already did. Which emote it was is still read in English; the README's Language section now says so. Test: a German emote by you counts, one aimed at you by someone else doesn't; fails on the old code.
 - Fix (language pass, step 4): every "You receive..." and "You create..." check (Journal's rare loot, Mood's loot and crafting moods, Delves' run loot, Seasons' festival items, Calling's picked pockets) now goes through shared lists in Core (U.RECEIVED, U.LOOTED, U.CREATED) and U.IsMsg. Test: German loot and pushed-item lines reach the journal, and a check over the addon's files fails if any handler reads "You receive", "You create", "You are now" or "Your skill in" in English only. Fails on the old code.
 - Fix (language pass, step 3): reputation (FACTION_STANDING_CHANGED, _INCREASED, _DECREASED in Mood and Journal) and skill-ups (SKILL_RANK_UP in Journal) are read in any language. New U.Standing maps the client's standing word (FACTION_STANDING_LABEL1..8 and _FEMALE) back to the English key the addon uses, so a German "Wohlwollend" counts as Honored (pride, the honours History tells, the journal). Test: German lines, standing and faction swapped; fails on the old code. Note: the journal holds at most J.MAX_EVENTS (150) a day, and the test run fills it, so the test sets the day aside.
@@ -288,6 +289,15 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   only; Crafts is up to three professions with skill; Deepest run is the place with most masters beaten in one run;
   Wipes adds who caused most. The examples in those tips (Honored with Stormwind, The Deadmines, all 6 masters)
   follow the code's format but are made up. Jobs done is quests turned in, as the tip says.
+
+## Open: spells on non-English clients (for a decision)
+- Calling (every class's work: its four statistics, habits, marks), Kin (racial gifts), Self (playful spells), Mood (spells
+  with a feeling), Trade (enchant/transmute/smelt) and World (some casting context) look spells up by their English name
+  (GetSpellInfo returns the client's own name), so on other languages they count nothing. The README's Language section now
+  says so (it used to say everything else works the same).
+- Proposed fix: keep the English tables, add one spell ID per name (e.g. Charge 100), and at load map
+  GetSpellInfo(id), the client's own name, to the same key. A missing or wrong ID only loses that one spell on other
+  clients, but there are about 80 names and I couldn't check IDs here, so they'd want checking against a database or in game.
 
 ## Open: pronouns beyond she, he and they (for a decision)
 - U.Pronouns reads TRP3's Pronouns entry: one starting with the whole word she or her reads as she, he or him as he,
