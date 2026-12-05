@@ -11046,6 +11046,22 @@ do -- The same character's profile under 20 other seeds, so the scan reads the o
     pcall(C.Sheet)
   end
   ns.Mood.SetManual(nil)
+  -- And at each hour of the day, in a spread of lands.
+  local kT, kZ = GetGameTime, state.zone
+  local lands = { "Elwynn Forest", "Duskwood", "Tanaris", "Winterspring", "Durotar", "Undercity", "Stormwind City",
+    "The Barrens", "Deadwind Pass", "Silithus", "Blackrock Depths", "Ironforge" }
+  for h = 0, 21, 3 do
+    for i, land in ipairs(lands) do
+      if (h / 3 + i) % 4 == 0 then
+        GetGameTime = function() return h, 15 end
+        state.zone = land
+        ns.char.seedName = "t" .. h .. land
+        C.SourcesChanged(); C.Refresh()
+        pcall(C.Sheet)
+      end
+    end
+  end
+  GetGameTime, state.zone = kT, kZ
   ns.char.seedName = keep
   C.SourcesChanged(); C.Refresh()
   check(built == 20 and distinct >= 10, "the profile builds under 20 other seeds, worded differently (each scanned): "
