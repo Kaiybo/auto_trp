@@ -34,6 +34,10 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - README's Language section now says what needs English (spells, battleground lines, which emote, inns, festival signs, mounts) (#234, #235, #238, #239). Open items added: spells on non-English clients, festival dates (#243).
 - The language pass's format names and their wordings were then checked against the real Classic Era GlobalStrings for enUS, deDE, frFR, esES, ruRU, koKR and zhCN (#240): all exist, and all 84 are read back. Still worth one look on a non-English client.
 
+**Since then (#259 to #276):**
+- Wording fixes: gear and food already in the plural ("Linen Bootses", "Boar Ribses") (#260, #261); a or an by the sound, in one shared U.An/U.Article ("a Unicorn Horn", "an hour") (#262); a gap before the full stop when text ended in a space (#266); the rogue habit "wondering what she carry" (#275); beliefs about a people ("thinks humans is wrong", "abandoned its own") via Compose.Stance (#276).
+- Tests: every ns.Compose function's output (about 1.15M strings a run) is now scanned for a wrong a/an, leftover tags, nil/nan/%s, stray spaces and stops, a word twice, lowercase after a stop, one/many with the wrong noun, pronoun-verb agreement and two determiners together (#263-#272). Every word-list line, reached or not, is checked for determiner pairs and for verbs after {they} that need an ending tag (#273-#275). The run takes about 9s.
+
 **Check in game (I couldn't verify these game texts here):**
 - Undercity's generic guards are really named "Deathguard Elite" (#60).
 - No real inn is named only "...Hall" or "...Rest" (#62).
@@ -315,6 +319,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - ...and a verb after {they} (or {they} plus often/never/still...) that agrees only with she/he: "{they} reads" (wants "read{s}"), "{they} is". None today; planted "as {they} reads" and "as {they} often reads" both fail.
 - ...and a word after {they} that agrees only with they (no ending tag, not past, modal or adverb): found the rogue habit "wondering what {they} carry" (read "what she carry", and meant the stranger anyway); now "wondering what's in their pockets". A grep over all of AutoTRP finds no other.
 - Compose.Stance fills a stance's {t} and makes the verb agree with a plural topic (humans, the night elves, the Forsaken, the undead...): is/was/has -> are/were/have, "its own" -> "their own". Personality's beliefs and their "Used to..." use it. Tested over 11 topic/stance pairs; fails with the agreement turned off.
+- HANDOFF summary brought up to #276.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
