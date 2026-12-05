@@ -34,22 +34,24 @@ end
 
 -- The quest's kind from the game's tag: "dungeon", "raid", "elite" or "group".
 local TAG_IDS = { [81] = "dungeon", [62] = "raid", [88] = "raid", [89] = "raid", [1] = "group" }
+local function english(s)
+  if type(s) ~= "string" then return nil end
+  s = s:lower()
+  for _, k in ipairs({ "dungeon", "raid", "elite", "group" }) do
+    if s:find(k) then return k end
+  end
+  return nil
+end
 local function tagOf(third, questID)
-  local kind
-  if type(third) == "string" then kind = third:lower()
-  elseif type(third) == "number" and third > 1 then kind = "group" end
+  -- The tag's name is in the game's language, so its id decides when the name isn't English ("Schlachtzug").
+  local fromName, fromId
   local fn = _G.GetQuestTagInfo or (C_QuestLog and C_QuestLog.GetQuestTagInfo)
   if questID and type(fn) == "function" then
     local id, name = U.Call(fn, questID)
     if type(id) == "table" then id, name = id.tagID, id.tagName end
-    if type(name) == "string" and name ~= "" then kind = name:lower()
-    elseif TAG_IDS[id] then kind = TAG_IDS[id] end
+    fromName, fromId = english(name), TAG_IDS[id]
   end
-  if not kind then return nil end
-  for _, k in ipairs({ "dungeon", "raid", "elite", "group" }) do
-    if kind:find(k) then return k end
-  end
-  return nil
+  return fromName or fromId or english(third) or ((type(third) == "number" and third > 1) and "group" or nil)
 end
 
 -- One read of the whole log: { n, quests = { { title, level, header, tag, complete, failed,
