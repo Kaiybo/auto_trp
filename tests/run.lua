@@ -10217,6 +10217,34 @@ do
     "game messages are known in any language from the game's own formats: " .. table.concat(got, ",") .. " made=" .. tostring(made))
 end
 
+-- Duels and auction sales are read in any language, the duel's names in the format's own order.
+do
+  local U, L = ns.U, ns.Sources.Life
+  local keep = { DUEL_WINNER_KNOCKOUT, DUEL_WINNER_RETREAT, ERR_AUCTION_SOLD_S }
+  DUEL_WINNER_KNOCKOUT = "%2$s wurde von %1$s in einem Duell besiegt."
+  DUEL_WINNER_RETREAT = "%2$s ist vor %1$s aus einem Duell geflohen."
+  ERR_AUCTION_SOLD_S = "Für Eure Auktion von %s wurde ein Käufer gefunden."
+  U.ResetMsgFormats()
+  local me = UnitName("player")
+  local duels, kDuel = {}, L.Duel
+  L.Duel = function(won) duels[#duels + 1] = tostring(won) end
+  L.OnSystem("Brann wurde von " .. me .. " in einem Duell besiegt.")
+  L.OnSystem(me .. " ist vor Brann aus einem Duell geflohen.")
+  L.OnSystem("Brann wurde von Mira in einem Duell besiegt.")
+  L.Duel = kDuel
+  local d = ns.char.life
+  local before = d and d.money and d.money.auctions or 0
+  L.OnSystem("Für Eure Auktion von Leinenstoff wurde ein Käufer gefunden.")
+  local after = d and d.money and d.money.auctions or 0
+  if d and d.money then d.money.auctions = before end
+  local args = U.MatchMsg("Brann wurde von Aldric in einem Duell besiegt.", { "DUEL_WINNER_KNOCKOUT" })
+  DUEL_WINNER_KNOCKOUT, DUEL_WINNER_RETREAT, ERR_AUCTION_SOLD_S = keep[1], keep[2], keep[3]
+  U.ResetMsgFormats()
+  check(table.concat(duels, ",") == "true,false" and after == before + 1 and args and args[1] == "Aldric" and args[2] == "Brann",
+    "duels and auction sales are read in any language: " .. table.concat(duels, ",") .. " sales+" .. tostring(after - before)
+      .. " winner=" .. tostring(args and args[1]))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

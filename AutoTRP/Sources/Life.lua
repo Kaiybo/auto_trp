@@ -517,13 +517,18 @@ end
 ns.On("PLAYER_MONEY", L.OnMoney)
 
 -- System lines: duels and auctions.
-local SOLD = type(_G.ERR_AUCTION_SOLD_S) == "string" and ("^" .. _G.ERR_AUCTION_SOLD_S:gsub("%%s", "(.+)"):gsub("%.$", "")) or nil
+-- In any language: DUEL_WINNER_KNOCKOUT ("%1$s has defeated %2$s in a duel") and
+-- DUEL_WINNER_RETREAT ("%2$s has fled from %1$s in a duel") both give the winner first.
+local DUELS = { "DUEL_WINNER_KNOCKOUT", "DUEL_WINNER_RETREAT" }
 function L.OnSystem(msg)
   msg = ns.World and ns.World.Safe(msg) or msg
   if type(msg) ~= "string" then return end
   local who = U.Call(UnitName, "player")
   who = type(who) == "string" and who:match("^([^%-]+)") or who
-  local winner, loser = msg:match("^(.-) has defeated (.-) in a duel")
+  local winner, loser
+  local args = U.MatchMsg(msg, DUELS)
+  if args then winner, loser = args[1], args[2] end
+  if not winner then winner, loser = msg:match("^(.-) has defeated (.-) in a duel") end
   if not winner then
     local fled, other = msg:match("^(.-) has fled from (.-) in a duel")
     if fled then winner, loser = other, fled end
@@ -533,7 +538,7 @@ function L.OnSystem(msg)
     if winner == who then L.Duel(true) elseif loser == who then L.Duel(false) end
     return
   end
-  if msg:find("^A buyer has been found for your auction of") or (SOLD and msg:find(SOLD)) then
+  if U.IsMsg(msg, { "ERR_AUCTION_SOLD_S" }, "^A buyer has been found for your auction of") then
     local d = store()
     if d then d.money.auctions = (d.money.auctions or 0) + 1 end
   end
