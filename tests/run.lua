@@ -11062,6 +11062,15 @@ do -- The same character's profile under 20 other seeds, so the scan reads the o
     end
   end
   GetGameTime, state.zone = kT, kZ
+  -- And every journal page on record, and the week's, under 10 seeds each.
+  local jdays = ns.char.journal and ns.char.journal.days or {}
+  local jkeys = {}
+  for k in pairs(jdays) do jkeys[#jkeys + 1] = k end
+  for i = 1, 10 do
+    ns.char.seedName = "journal" .. i
+    for _, k in ipairs(jkeys) do pcall(ns.Journal.Compose, k) end
+    if ns.Journal.ComposeWeek then pcall(ns.Journal.ComposeWeek) end
+  end
   ns.char.seedName = keep
   C.SourcesChanged(); C.Refresh()
   check(built == 20 and distinct >= 10, "the profile builds under 20 other seeds, worded differently (each scanned): "

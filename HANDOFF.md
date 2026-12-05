@@ -352,6 +352,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - ...and at levels 3, 18, 38 and 60 with no coin, a little, comfortable and rich (16 builds). Clean.
 - ...and in every mood (Mood.SetManual over W.MOODS, cleared after). Clean.
 - ...and at every third hour of the day across a spread of 12 lands (24 builds). Clean.
+- ...and every journal page on record (three by then) and the week's, under 10 seeds each. Clean. (These variety passes have found nothing since #293; the wording looks settled.)
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
