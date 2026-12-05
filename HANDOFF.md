@@ -355,6 +355,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - ...and at every third hour of the day across a spread of 12 lands (24 builds). Clean.
 - ...and every journal page on record (three by then) and the week's, under 10 seeds each. Clean. (These variety passes have found nothing since #293; the wording looks settled.)
 - The output scan now reads Auto TRP's chat lines too (ns.Print; its two-space separators and the "(only you see this)" aside let through). It found /atrp names writing "finish Princess Must Die!. \"Even a pig...\"": no full stop now after a quest that ends in ! or ?. Fails on the old code.
+- ...and every text Auto TRP puts on its windows (the test frames' SetText is recorded: settings, preview, welcome, tips; 286 texts, colour codes and two-space separators set aside). Clean; a planted "the the" in a settings label fails it.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas

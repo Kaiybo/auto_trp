@@ -11,6 +11,7 @@ end
 -- Game API mock
 ---------------------------------------------------------------------------
 local frames = {}
+local uiTexts = {}
 local function newFrame()
   local f = { scripts = {}, events = {} }
   local mt = {}
@@ -20,6 +21,8 @@ local function newFrame()
     if k == "SetScript" then return function(self, n, fn) self.scripts[n] = fn end end
     if k == "CreateFontString" or k == "CreateTexture" then return function() return newFrame() end end
     if k == "GetChecked" then return function() return true end end
+    -- Every text put on a window is kept, for the scan at the end.
+    if k == "SetText" then return function(self, txt) if type(txt) == "string" then uiTexts[txt] = true end end end
     return function() return nil end
   end
   setmetatable(f, mt)
@@ -11109,6 +11112,24 @@ do
   for k in pairs(composeArticles) do art[#art + 1] = k end
   table.sort(art)
   check(#art == 0, "...and nothing wrong in what the later tests made (" .. composeSeen .. " outputs in all): " .. table.concat(art, " | "))
+end
+
+-- Every text Auto TRP put on its windows (settings, preview, welcome, tips) over the run, through the same scan.
+do
+  local lo, sp, n = {}, {}, 0
+  for txt in pairs(uiTexts) do
+    n = n + 1
+    local plain = txt:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")
+    for line in (plain .. "\n"):gmatch("(.-)\n") do
+      line = line:gsub("^%s+", ""):gsub("%s+$", ""):gsub("  +", " ")
+      if line ~= "" then scanText("ui", line, lo, sp) end
+    end
+  end
+  local bad = {}
+  for k in pairs(lo) do bad[#bad + 1] = k end
+  for k in pairs(sp) do bad[#bad + 1] = k end
+  table.sort(bad)
+  check(n > 20 and #bad == 0, "the " .. n .. " texts on Auto TRP's windows read cleanly: " .. table.concat(bad, " | "))
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
