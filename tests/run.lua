@@ -9993,6 +9993,21 @@ do
   check(#bad == 0, "spans in words read right at their edges: " .. table.concat(bad, " | "))
 end
 
+-- Creature and item plurals that only look irregular: Shamans, Humans, Chiefs, Matriarchs; the real ones still change.
+do
+  local C = ns.Compose
+  local pairsIn = {
+    { "Bloodscalp Shaman", "Bloodscalp Shamans" }, { "Human", "Humans" }, { "Gnoll Chief", "Gnoll Chiefs" },
+    { "Raptor Matriarch", "Raptor Matriarchs" }, { "Grimtotem Tauren", "Grimtotem Tauren" }, { "Raptor Flesh", "Raptor Flesh" },
+    { "Defias Footman", "Defias Footmen" }, { "Fisherman", "Fishermen" }, { "Timber Wolf", "Timber Wolves" },
+    { "Night Elf", "Night Elves" }, { "Mangy Wolf", "Mangy Wolves" }, { "Harpy", "Harpies" }, { "Witch", "Witches" },
+    { "Mageweave Patch", "Mageweave Patches" }, { "Kobold Miner", "Kobold Miners" }, { "Dwarf", "Dwarves" },
+  }
+  local bad = {}
+  for _, p in ipairs(pairsIn) do local got = C.Plural(p[1]); if got ~= p[2] then bad[#bad + 1] = p[1] .. " -> " .. got end end
+  check(#bad == 0, "plurals of creature and item names: " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
