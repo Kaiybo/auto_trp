@@ -11023,6 +11023,18 @@ do -- The same character's profile under 20 other seeds, so the scan reads the o
     end
   end
   UnitClass, UnitRace = kC, kR
+  -- And at each stage of a life and each band of wealth.
+  local kL, kM = UnitLevel, GetMoney
+  for _, lv in ipairs({ 3, 18, 38, 60 }) do
+    for _, money in ipairs({ 0, 2500, 450000, 25000000 }) do
+      UnitLevel = function(u) if u == "player" then return lv end return kL(u) end
+      GetMoney = function() return money end
+      ns.char.seedName = "lv" .. lv .. ":" .. money
+      C.SourcesChanged(); C.Refresh()
+      pcall(C.Sheet)
+    end
+  end
+  UnitLevel, GetMoney = kL, kM
   ns.char.seedName = keep
   C.SourcesChanged(); C.Refresh()
   check(built == 20 and distinct >= 10, "the profile builds under 20 other seeds, worded differently (each scanned): "

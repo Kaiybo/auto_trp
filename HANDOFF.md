@@ -349,6 +349,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The whole profile is also built under 20 other character seeds (20 different Histories), so the scan reads the other ways each line is said. Clean; the run stays ~9s.
 - ...and under 10 seeds for each of she/her, they/them and he/him, so agreement slips in other wordings show. Clean; a planted they/"is" is caught in the late report.
 - ...and as every class and race pair (9 x 8), for the lines each has of its own (temper, calling, kin). Clean; the run stays under 10s.
+- ...and at levels 3, 18, 38 and 60 with no coin, a little, comfortable and rich (16 builds). Clean.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
