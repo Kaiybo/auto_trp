@@ -431,18 +431,22 @@ local function quality(msg)
   local hex = msg:match("|cff(%x%x%x%x%x%x)")
   return hex and QUALITY_HEX[hex:lower()] or nil
 end
+-- The game's own words for "You create: %s." and "You receive loot: %s.", in any language.
+local CREATED = { "LOOT_ITEM_CREATED_SELF", "LOOT_ITEM_CREATED_SELF_MULTIPLE" }
+local LOOTED = { "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE" }
+L.CREATED, L.LOOTED = CREATED, LOOTED
 function L.OnLoot(msg)
   msg = ns.World and ns.World.Safe(msg) or msg
   if type(msg) ~= "string" then return end
   local item = msg:match("%[(.-)%]")
   if not item then return end
   local n = tonumber(msg:match("%]|h|rx(%d+)") or msg:match("%]x(%d+)") or msg:match("x(%d+)%.?$")) or 1
-  if msg:find("^You create") then
+  if U.IsMsg(msg, CREATED, "^You create") then
     local ctx = ns.World and ns.World.Context()
     L.Make(item, n, ctx and ctx.kind == "craft" and ctx.detail or nil)
     return
   end
-  if not msg:find("^You receive loot") and not msg:find("^You loot") then return end
+  if not U.IsMsg(msg, LOOTED, "^You receive loot") and not msg:find("^You loot") then return end
   if not lootKind or U.Now() - (lootAt or 0) > 10 then return end
   if lootKind == "fish" then L.Fish(item, n, quality(msg)) else L.Gather(lootKind, item, n) end
 end

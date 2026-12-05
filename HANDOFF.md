@@ -69,12 +69,14 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - A quoted quest title or line that ends in *!*, *?* or a full stop no longer gets a second full stop after its closing quote (*"Princess Must Die!".*).
   - *Currently* keeps to its length with a long `/atrp intent` (the intent is shortened to fit when nothing else can go).
   - Coin looted from creatures is counted on every game language, not only English.
+  - Things you make and what you gather or fish are counted on every game language, not only English.
 - **Settings and help.** Every statistic's switch now explains itself on hover (32 had no tip). `/atrp help` lists
   age, eyes, height and build among the fields; the README no longer offers `statistics` as a field for
   `/atrp claim` and `/atrp release`, and its field table has a row for *Open to walk-ups*.
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Fix (step 1 of a language pass): many game messages are read by their English words, so on other clients they fail quietly, against the README's "everything else works the same". New U.IsMsg(msg, globals, english) knows a message by the game's own format strings (LOOT_ITEM_SELF and the like: %s/%1$s any text, %d a number, |1..;..; and |4..; grammar codes anything), English as fallback. Now used for crafting ("You create": Trade's things made, Life's made) and gathering/fishing loot ("You receive loot"). Test: German, French-style, positional and Korean-style formats, and a German craft message reaching Trade.Made; fails on the old Trade code. Still English-only, next steps: duels (Life "has defeated ... in a duel"), reputation (Mood/Journal "You are now ... with", "Reputation with ... increased"), skill-ups (Journal "Your skill in"), "You receive" in Mood, Delves, Seasons, Journal and Calling, and the auction sale line. Global names and the German/French wordings are from memory: worth a look on a non-English client.
 - Fix: coin looted (Life.ParseMoney, from CHAT_MSG_MONEY) was read only in English ("Gold", "Silver", "Copper"), so on deDE only the gold counted and on frFR, ruRU and the rest none did, though the README says everything but the named places works in any language. It now builds its patterns from the game's own GOLD_AMOUNT, SILVER_AMOUNT and COPPER_AMOUNT (ruRU's |4 plural forms by their shared start), English kept as the fallback. Test: enUS, deDE, frFR and ruRU strings; fails on the old code. Worth a check on a non-English client; the ruRU format strings are from memory.
 - Audit: repeated list items and big numbers without commas across everything written; none (see Audits).
 - HANDOFF: the Draft CHANGELOG lines grouped: every fix (the ten added this session and the three from #182-#191) now sits under **Fixes.**, then Settings and help, then the help-line wording, so the block pastes under a version heading as it stands. No wording changed.
