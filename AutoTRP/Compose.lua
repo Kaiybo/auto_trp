@@ -4360,7 +4360,8 @@ local function plural(verb)
   if PLURAL_VERB[lw] then return PLURAL_VERB[lw] end
   if not lw:find("s$") or lw:find("ss$") then return verb end
   if lw:find("[^aeiou]ies$") then return verb:sub(1, -4) .. "y" end
-  if lw:find("[cs]hes$") or lw:find("[sxz]es$") or lw:find("oes$") then return verb:sub(1, -3) end
+  -- "watches", "blesses", "flexes", "buzzes", "echoes" drop -es; "raises", "closes", "gazes" only the -s.
+  if lw:find("[cs]hes$") or lw:find("sses$") or lw:find("xes$") or lw:find("zzes$") or lw:find("oes$") then return verb:sub(1, -3) end
   return verb:sub(1, -2)
 end
 
