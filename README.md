@@ -239,7 +239,7 @@ Fields: `currently`, `title`, `fulltitle`, `nickname`, `motto`, `icon`, `residen
 
 ## Language
 
-Auto TRP writes in English. Zones are recognised by their map ID, so zone touches (atmosphere, eerie places, places that matter to your race and class, capitals, flights) work in any game language. City districts, a few subzone places and dungeon descriptions are matched by their English names and are skipped on other languages. Your emotes are counted in any language, but which one it was (a prayer, a playful one, the feeling it moves) is read from the English text, so on other languages they don't move your mood. Everything else works the same.
+Auto TRP writes in English. Zones are recognised by their map ID, so zone touches (atmosphere, eerie places, places that matter to your race and class, capitals, flights) work in any game language. City districts, a few subzone places and dungeon descriptions are matched by their English names and are skipped on other languages. Your emotes are counted in any language, but which one it was (a prayer, a playful one, the feeling it moves) is read from the English text, so on other languages they don't move your mood. Spells are known by their English names too, so on other languages your calling's work (and its statistics), racial gifts, spells that move your mood, enchanting and the like go uncounted. Everything else, the game's own messages included (loot, crafting, duels, reputation, skill-ups, coin), works the same.
 
 ## For developers
 
