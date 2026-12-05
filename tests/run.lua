@@ -278,7 +278,7 @@ do
         local later = { mainhand = true, offhand = true, ranged = true, shield = true, pet = true, pouch = true, item = true }
         if not later[tag] and ns.U.Pron("{" .. tag .. "}"):find("{", 1, true) then composeArticles[name .. " (leftover {" .. tag .. "}): " .. t:sub(1, 60)] = true end
       end
-      for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]", "[^%.]%.%.[^%.]", "[!%?]%.", '[%.!%?]"%.', "%f[%a]inf%f[%A]", "%l[%.!%?] [\"'%(]?%l" }) do
+      for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]", "[^%.]%.%.[^%.]", "[!%?]%.", '[%.!%?]"%.', "%f[%a]inf%f[%A]", "%l[%.!%?] [\"'%(]?%l", "%f[%a][Aa]n? [Tt]he%f[%A]", "%f[%a][Tt]he an?%f[%A]", "%f[%a][Tt]he [Tt]heir%f[%A]", "%f[%a][Aa]n? [Tt]heir%f[%A]", "%f[%a][Aa]n? [Hh]is%f[%A]", "%f[%a][Aa]n? [Hh]er%f[%A]" }) do
         local a = t:find(pat)
         -- (The damaged-data tests fill other addons' records with "junk", which is then quoted as written.)
         if a and t:sub(a, a + 10):find('"junk"', 1, true) then a = nil end
@@ -3666,7 +3666,7 @@ do
   for step, last in pairs(W.CHAIN_STEPS) do if not W.EARNED_QUEST[last] then thin[#thin + 1] = "step " .. step end end
   check(#thin == 0, "every ambition has a title and four lines each way: " .. table.concat(thin, ", "))
   local fill = { q = '"x"', chain = "x", place = "x", zone = "x", mount = "a horse", gold = "x", cost = "x", prof = "x",
-    rank = "x", next = "x", nextlevel = "x", faction = "x", standing = "x", what = "the {their} x", n = "x", left = "x",
+    rank = "x", next = "x", nextlevel = "x", faction = "x", standing = "x", what = "a horn of {their} own", n = "x", left = "x",
     level = "x", goal = "x", t = "x" }
   local oldPron = ns.TRP.CustomPronouns
   for _, pron in ipairs({ "she/her", "they/them" }) do
