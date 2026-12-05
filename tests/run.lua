@@ -278,8 +278,8 @@ do
         local later = { mainhand = true, offhand = true, ranged = true, shield = true, pet = true, pouch = true, item = true }
         if not later[tag] and ns.U.Pron("{" .. tag .. "}"):find("{", 1, true) then composeArticles[name .. " (leftover {" .. tag .. "}): " .. t:sub(1, 60)] = true end
       end
-      for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]", "[^%.]%.%.[^%.]", "[!%?]%.", '[%.!%?]"%.', "%f[%a]inf%f[%A]", "%l[%.!%?] [\"'%(]?%l", "%f[%a][Aa]n? [Tt]he%f[%A]", "%f[%a][Tt]he an?%f[%A]", "%f[%a][Tt]he [Tt]heir%f[%A]", "%f[%a][Aa]n? [Tt]heir%f[%A]", "%f[%a][Aa]n? [Hh]is%f[%A]", "%f[%a][Aa]n? [Hh]er%f[%A]" }) do
-        local a = t:find(pat)
+      for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]", "[^%.]%.%.[^%.]", "[!%?]%.", '[%.!%?]"%.', "%f[%a]inf%f[%A]", "%l[%.!%?] [\"'%(]?%l", "[%s\"%(][Aa]n? [Tt]he%f[%A]", "[%s\"%(][Tt]he an?%f[%A]", "[%s\"%(][Tt]he [Tt]heir%f[%A]", "[%s\"%(][Aa]n? [Tt]heir%f[%A]", "[%s\"%(][Aa]n? [Hh]is%f[%A]", "[%s\"%(][Aa]n? [Hh]er%f[%A]" }) do
+        local a = pat:find("^%[%%s") and (" " .. t):find(pat) or t:find(pat)
         -- (The damaged-data tests fill other addons' records with "junk", which is then quoted as written.)
         if a and t:sub(a, a + 10):find('"junk"', 1, true) then a = nil end
         if a then composeArticles[name .. " (" .. pat .. "): " .. t:sub(math.max(1, a - 30), a + 30)] = true end
@@ -9435,6 +9435,11 @@ do
       if type(v) == "string" and #v > 3 and v:find(" ") then
         n = n + 1
         scanText(path .. "." .. tostring(k), (v:gsub("{%a+}", "Q"):gsub("^ ", ""):gsub(" $", "")), lo, sp)
+        -- Two determiners together, before the {slots} are blanked: "the {their} nose", "a the", "{their} the".
+        for _, pat in ipairs({ "[%s\"%(][Tt]he {their}", "[%s\"%(][Aa]n? {their}", "[%s\"%(][Aa]n? [Tt]he%f[%A]", "[%s\"%(][Tt]he an?%f[%A]",
+            "{their} [Tt]he%f[%A]", "{their} an?%f[%A]", "[%s\"%(][Tt]he [Tt]heir%f[%A]" }) do
+          if (" " .. v):find(pat) then sp[path .. "." .. tostring(k) .. " (" .. pat .. "): " .. v:sub(1, 60)] = true end
+        end
       elseif type(v) == "table" then walk(v, path .. "." .. tostring(k)) end
     end
   end
