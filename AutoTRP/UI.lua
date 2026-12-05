@@ -1588,7 +1588,9 @@ function UI.ListNames()
     if #reach == 0 then return end
     ns.Print("Within reach (in your quest log):")
     for _, r in ipairs(reach) do
-      ns.Print(("  |cffffd100%s|r: finish %s%s"):format(r.nick, r.quest, r.motto and (". \"" .. r.motto .. "\"") or ""))
+      -- (A quest that ends on its own ! or ? takes no full stop after it: "finish Princess Must Die! ...")
+      local stop = tostring(r.quest):find("[%.!%?]$") and "" or "."
+      ns.Print(("  |cffffd100%s|r: finish %s%s"):format(r.nick, r.quest, r.motto and (stop .. " \"" .. r.motto .. "\"") or ""))
     end
   end
   if #all == 0 then

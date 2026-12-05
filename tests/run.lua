@@ -333,7 +333,16 @@ do
   end
   -- (The journal's pages too, which the profile quotes.)
   local function pack(...) return { n = select("#", ...), ... } end
+  -- (What Auto TRP says in chat, too, past its colour codes.)
   local mods = { { ns.Compose, "" }, { ns.Journal, "Journal." } }
+  if type(ns.Print) == "function" then
+    local origPrint = ns.Print
+    ns.Print = function(msg, ...)
+      -- (Chat lines set their parts apart with two spaces, and "(only you see this)" is an aside, on purpose.)
+      if type(msg) == "string" then scanOut("Print", (msg:gsub("  +", " "):gsub("%s*%(only you see this%)", "")), 0) end
+      return origPrint(msg, ...)
+    end
+  end
   for _, extra in ipairs({ "Runs", "Keepsakes", "Mood" }) do
     if type(ns[extra]) == "table" then mods[#mods + 1] = { ns[extra], extra .. ".", true } end
   end
