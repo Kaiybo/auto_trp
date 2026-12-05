@@ -26,6 +26,12 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
   age, eyes, height and build (#146).
 - The README's field table had no row for Open to walk-ups (#145).
 
+**This session (Volatella/auto_trp, PRs #205 to #236):**
+- Wording fixes: "1 raised, all of them strangers" (#210); plurals such as "Shamen", "Chieves", "Heros", "Knifes", "Smallfishes" (#213, #214); "They rais an eyebrow" for they/them (#215); "Leading three others." with no subject (#216); "a Alliance fighter" (#218); a second full stop after a quote ending in ! or ? (#219); Currently past its 200-letter cap with a long intent (#224, #225).
+- Language pass: coin looted (#228), crafting and gathering (#229), duels and auction sales (#230), reputation and skill-ups (#231), everything received or made (#232) and your emote count (#233) now work on any client, read from the game's own format strings (U.IsMsg, U.MatchMsg, U.Standing in Core). Spells, battleground lines and which emote it was still need English: the README's Language section says so, and "Open: spells" proposes a fix.
+- Tests: Kin (#206-#209), span wording (#212), glance verb agreement (#217), the text scan now reads glances and coloured text (#220, #221), Currently over every known subzone (#225), a guard against English-only message checks (#232).
+- Check in game: the language pass's format names (LOOT_ITEM_SELF, FACTION_STANDING_CHANGED, DUEL_WINNER_KNOCKOUT and the rest) and the German, French and Russian sample wordings in the tests are from memory; one look on a German client would settle them.
+
 **Check in game (I couldn't verify these game texts here):**
 - Undercity's generic guards are really named "Deathguard Elite" (#60).
 - No real inn is named only "...Hall" or "...Rest" (#62).
@@ -80,6 +86,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- HANDOFF: the summary at the top now covers this session (#205-#236); README's Language note also names emotes aimed at you, most-used emotes and poses as English-only.
 - Docs: battleground deeds (War.OnBGSystem: flags, bases assaulted/defended, graveyards, returns) are read from the battleground's own English lines, which the client has no format string for, so they can't be localised the way steps 1-5 were. The README's Language section now says so; battles fought and won (from GetBattlefieldWinner) count in any language.
 - Docs: the README's Language section said everything but a few named places works in any language; spells are looked up by English name in six modules (Calling, Kin, Self, Mood, Trade, World), so the calling, racial gifts and the like count nothing on other clients. The README now says so, and lists what does work (the game's own messages, after steps 1-5). A fix is proposed under Open: spells.
 - Fix (language pass, step 5): Self counted your own emotes only when the text started "You " (English), so on other languages the emote count, social hours and the Habits statistic's emotes stayed at nothing. It now also takes an emote sent by you (sender is the player), as Mood already did. Which emote it was is still read in English; the README's Language section now says so. Test: a German emote by you counts, one aimed at you by someone else doesn't; fails on the old code.
