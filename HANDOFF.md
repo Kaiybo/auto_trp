@@ -86,6 +86,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Docs (my own, #238): the README said inns are found by *Inn* or *Tavern*; World's INN_WORDS also has Lodge, Barracks, Hostel and Brewery. Now "a word such as Inn, Tavern, Lodge or Hostel".
 - Docs: three more English-name lookups found and named in the README's Language section: inns (World.IsInn, INN_WORDS on the subzone name: the Inns statistic and the inn lines), festival signs (Seasons.Sign: buffs, quests, items; festivals still known by the calendar) and mount kinds (World.Mount on aura names; falls back to class or race). Not fixable from the client's format strings; inns could perhaps use IsResting() with an innkeeper nearby, left for a decision.
 - Test: the English-only message guard (#232) now scans every Lua file of the addon (38) for a message read by "^You ..."/"^Your ..." without U.IsMsg/U.MatchMsg, not seven named files. Allowed: the English fallback after a localised match, and the five emote handlers the README names as English-only (listed in the test). Checked to fail on a planted line in War.lua.
 - HANDOFF: the summary at the top now covers this session (#205-#236); README's Language note also names emotes aimed at you, most-used emotes and poses as English-only.
