@@ -10168,6 +10168,24 @@ do
   check(#long == 0, "Currently keeps the intent (shortened if need be) and stays within " .. C.CURRENTLY_MAX .. " letters with a 120-letter intent: " .. table.concat(long, " | "))
 end
 
+-- Coin looted is read in any client's words, from the game's own GOLD_AMOUNT, SILVER_AMOUNT and COPPER_AMOUNT.
+do
+  local L = ns.Sources.Life
+  local keep = { GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT }
+  local function with(g, s, c, msg) GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = g, s, c; return L.ParseMoney(msg) end
+  local r = {
+    with(nil, nil, nil, "You loot 2 Silver, 31 Copper"),
+    with("%d Gold", "%d Silver", "%d Copper", "Your share of the loot is 1 Gold, 2 Silver, 3 Copper."),
+    with("%d Gold", "%d Silber", "%d Kupfer", "Ihr erbeutet 1 Gold, 2 Silber, 3 Kupfer."),
+    with("%d Or", "%d Argent", "%d Cuivre", "Vous ramassez 4 Argent, 7 Cuivre."),
+    with("%d |4золотой:золотых:золотых;", "%d |4серебряная:серебряных:серебряных;", "%d |4медная:медных:медных;",
+      "Вы добыли 2 золотых, 1 серебряная, 15 медных."),
+    with("%d Gold", "%d Silver", "%d Copper", "Nothing here"),
+  }
+  GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = keep[1], keep[2], keep[3]
+  check(table.concat(r, ",") == "231,10203,10203,407,20115,0", "coin looted is read in any language: " .. table.concat(r, ","))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

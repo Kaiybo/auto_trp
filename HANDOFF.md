@@ -68,12 +68,14 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - A Horde character's Personality no longer reads *"Doesn't let a Alliance fighter pass unchallenged"*.
   - A quoted quest title or line that ends in *!*, *?* or a full stop no longer gets a second full stop after its closing quote (*"Princess Must Die!".*).
   - *Currently* keeps to its length with a long `/atrp intent` (the intent is shortened to fit when nothing else can go).
+  - Coin looted from creatures is counted on every game language, not only English.
 - **Settings and help.** Every statistic's switch now explains itself on hover (32 had no tip). `/atrp help` lists
   age, eyes, height and build among the fields; the README no longer offers `statistics` as a field for
   `/atrp claim` and `/atrp release`, and its field table has a row for *Open to walk-ups*.
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Fix: coin looted (Life.ParseMoney, from CHAT_MSG_MONEY) was read only in English ("Gold", "Silver", "Copper"), so on deDE only the gold counted and on frFR, ruRU and the rest none did, though the README says everything but the named places works in any language. It now builds its patterns from the game's own GOLD_AMOUNT, SILVER_AMOUNT and COPPER_AMOUNT (ruRU's |4 plural forms by their shared start), English kept as the fallback. Test: enUS, deDE, frFR and ruRU strings; fails on the old code. Worth a check on a non-English client; the ruRU format strings are from memory.
 - Audit: repeated list items and big numbers without commas across everything written; none (see Audits).
 - HANDOFF: the Draft CHANGELOG lines grouped: every fix (the ten added this session and the three from #182-#191) now sits under **Fixes.**, then Settings and help, then the help-line wording, so the block pastes under a version heading as it stands. No wording changed.
 - Fix (my own, #224): the intent's shortening left no room for the full stop a sentence gets, so Currently could still reach 201 (Golakka Hot Springs, Brambleblade Ravine). Now one letter is kept spare. The test now covers every zone and every one of the ~340 known subzones with a 120-letter intent (was seven places), and fails on #224's code.

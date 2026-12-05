@@ -449,11 +449,33 @@ end
 ns.On("CHAT_MSG_LOOT", function(_, msg) L.OnLoot(msg) end)
 
 -- Coin looted: "You loot 2 Silver, 31 Copper", "Your share of the loot is ...".
+-- The game's own "%d Gold" (GOLD_AMOUNT and the rest) as a pattern, so any client's words
+-- are read; ruRU's plural forms ("|4золотой:золотых:золотых;") by what they share at the start.
+local function amountPattern(fmt)
+  if type(fmt) ~= "string" or not fmt:find("%d", 1, true) then return nil end
+  fmt = fmt:gsub("|4([^;]*);", function(forms)
+    local stem
+    for f in forms:gmatch("[^:]+") do
+      if not stem then stem = f else
+        local i = 0
+        while i < #stem and i < #f and stem:byte(i + 1) == f:byte(i + 1) do i = i + 1 end
+        stem = stem:sub(1, i)
+      end
+    end
+    return stem or ""
+  end)
+  local p = fmt:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%%%d", "(%%d+)")
+  return p
+end
+local function amount(msg, global, english)
+  local p = amountPattern(_G[global])
+  return tonumber(p and msg:match(p)) or tonumber(msg:match(english)) or 0
+end
 function L.ParseMoney(msg)
   if type(msg) ~= "string" then return 0 end
-  local g = tonumber(msg:match("(%d+) [Gg]old")) or 0
-  local s = tonumber(msg:match("(%d+) [Ss]ilver")) or 0
-  local c = tonumber(msg:match("(%d+) [Cc]opper")) or 0
+  local g = amount(msg, "GOLD_AMOUNT", "(%d+) [Gg]old")
+  local s = amount(msg, "SILVER_AMOUNT", "(%d+) [Ss]ilver")
+  local c = amount(msg, "COPPER_AMOUNT", "(%d+) [Cc]opper")
   return g * 10000 + s * 100 + c
 end
 ns.On("CHAT_MSG_MONEY", function(_, msg)
