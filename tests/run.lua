@@ -10394,6 +10394,40 @@ do
   check(title == "Die Mine von Fargodeep", "a failed job is known in any language: " .. tostring(title))
 end
 
+-- Coin looted, with the game's real money formats on seven clients (Classic Era GlobalStrings, copied as text):
+-- "You loot 2 Gold, 3 Silver, 15 Copper" in each, ruRU's plural forms both ways, reads as 20315 copper.
+do
+  local L = ns.Sources.Life
+  local MONEY = {
+    { "enUS", "%d Gold", "%d Silver", "%d Copper", "You loot %s" },
+    { "deDE", "%d Gold", "%d Silber", "%d Kupfer", "Ihr plündert %s" },
+    { "frFR", "%d Or", "%d Argent", "%d Cuivre", "Vous ramassez %s" },
+    { "esES", "%d Oro", "%d Plata", "%d Cobre", "Despojas %s" },
+    { "ruRU", "%d |4золотая:золотые:золотых;", "%d |4серебряная:серебряные:серебряных;", "%d |4медная монета:медные монеты:медных монет;", "Ваша добыча: %s." },
+    { "koKR", "%d 골드", "%d 실버", "%d 코퍼", "아이템을 획득했습니다: %s" },
+    { "zhCN", "%d金币", "%d银币", "%d铜币", "你拾取了%s" },
+  }
+  local keep = { GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT }
+  local bad, n = {}, 0
+  for _, m in ipairs(MONEY) do
+    for _, which in ipairs({ "first", "last" }) do
+      local function amount(fmt, v)
+        return (fmt:gsub("%%d", tostring(v)):gsub("|4([^;]*);", function(f)
+          return which == "first" and f:match("^([^:]*)") or f:match("([^:]*)$")
+        end))
+      end
+      GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = m[2], m[3], m[4]
+      local coins = amount(m[2], 2) .. ", " .. amount(m[3], 3) .. ", " .. amount(m[4], 15)
+      local msg = m[5]:gsub("%%s", coins)
+      n = n + 1
+      local got = L.ParseMoney(msg)
+      if got ~= 20315 then bad[#bad + 1] = m[1] .. " (" .. which .. "): " .. msg .. " -> " .. tostring(got) end
+    end
+  end
+  GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = keep[1], keep[2], keep[3]
+  check(n == 14 and #bad == 0, "coin looted reads right with the real money formats on seven clients: " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
