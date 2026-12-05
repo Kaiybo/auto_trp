@@ -305,31 +305,56 @@ end
 
 -- One of the game's own message formats (a GlobalStrings name such as LOOT_ITEM_SELF,
 -- "You receive loot: %s.") as a pattern, so a message is known in any client's language:
--- %s and %1$s match any text, %d a number, and grammar codes (|1a;b; |4a:b;) anything.
+-- %s and %1$s match any text, %d a number (each captured), and grammar codes (|1a;b; |4a:b;)
+-- anything. Also the order of the captures' arguments, since a language may swap them
+-- ("%2$s wurde von %1$s besiegt").
 local formatPatterns = {}
 local function formatPattern(name)
   local cached = formatPatterns[name]
   if cached ~= nil then return cached or nil end
   local fmt = _G[name]
-  local p = false
+  local out = false
   if type(fmt) == "string" and fmt ~= "" then
-    local slots = {}
-    local f = fmt:gsub("|%d[^;]*;[^;]*;", function() slots[#slots + 1] = ".-"; return "\0" .. #slots .. "\0" end)
-      :gsub("|4[^;]*;", function() slots[#slots + 1] = ".-"; return "\0" .. #slots .. "\0" end)
-      :gsub("%%%d?%$?([sd])", function(k) slots[#slots + 1] = k == "d" and "%d+" or ".-"; return "\0" .. #slots .. "\0" end)
+    local slots, args, nextArg = {}, {}, 0
+    local function slot(pat) slots[#slots + 1] = pat; return "\0" .. #slots .. "\0" end
+    local f = fmt:gsub("|%d[^;]*;[^;]*;", function() return slot(".-") end)
+      :gsub("|4[^;]*;", function() return slot(".-") end)
+      :gsub("%%(%d?)%$?([sd])", function(i, k)
+        nextArg = nextArg + 1
+        args[#args + 1] = tonumber(i) or nextArg
+        return slot(k == "d" and "(%d+)" or "(.-)")
+      end)
     f = f:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
-    p = "^" .. f:gsub("%z(%d+)%z", function(i) return slots[tonumber(i)] end)
+    local p = "^" .. f:gsub("%z(%d+)%z", function(i) return slots[tonumber(i)] end)
+    -- A capture at the very end would match nothing at all: there it takes the rest.
+    p = p:gsub("%(%.%-%)$", "(.+)")
+    out = { p = p, args = args }
   end
-  formatPatterns[name] = p
-  return p or nil
+  formatPatterns[name] = out
+  return out or nil
+end
+-- The arguments of the first of these messages that msg is, in the format's own order
+-- (argument 1 first), or nil.
+function U.MatchMsg(msg, names)
+  if type(msg) ~= "string" then return nil end
+  for _, name in ipairs(names) do
+    local fp = formatPattern(name)
+    local caps = fp and { msg:match(fp.p) }
+    if caps and caps[1] ~= nil then
+      local out = {}
+      for i, a in ipairs(fp.args) do out[a] = caps[i] end
+      return out, name
+    end
+  end
+  return nil
 end
 -- Is msg one of these game messages? names: GlobalStrings format names; english: a pattern
 -- for when the client gives none of them (and for tests).
 function U.IsMsg(msg, names, english)
   if type(msg) ~= "string" then return false end
   for _, name in ipairs(names) do
-    local p = formatPattern(name)
-    if p and msg:find(p) then return true end
+    local fp = formatPattern(name)
+    if fp and msg:find(fp.p) then return true end
   end
   return english ~= nil and msg:find(english) ~= nil
 end
