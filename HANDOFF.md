@@ -64,6 +64,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
+- Test: Kin's clock. Time away from the keyboard isn't counted; in a fight the place isn't read again and the time goes to where they were; logging out in the capital and back in days later is no homecoming, leaving and coming back is. Each fault (AFK time counted, homecoming without leaving) was caught only by this test.
 - Test: Kin's combat log. A fear, snare, poison or bleed on the player makes Will of the Forsaken, Escape Artist or Stoneform count as mattering for a few seconds; the same on someone else, a buff, a sheep, fire damage or another sub-event doesn't. Kills by the player or their pet count against old enemies; another player's kills and player targets don't. Checked to fail on a planted missing "on the player" check and on counting others' kills.
 - Test: Kin.Older, History's long view ("come back to Stormwind City three times...", "made the journey to Redridge Mountains, the Ruins of Lordaeron and Stromgarde Keep", "cut down twenty Blackrock orcs"): the oldest three journeys, home soil left out, a recent place already told as news left out unless known before, enemies from twenty, homecomings from two. Checked to fail on a planted threshold of 19 and on dropping the home-soil filter.
 - Test: Kin.Place (new once, again only after an hour away, known-before in the record's first hour, other peoples' places ignored), Kin.Kill (old enemies by kind, first and last kept), Kin.Standing (home city's regard, what it was before a change), Kin.Span and Kin.PlaceName. Checked to fail on a planted one-minute revisit gap and a dropped previous standing.
@@ -219,7 +220,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 
 ## Next ideas
 
-- Untested by name (many reached through events): Calling, Company, Delves, Goals, Kin handlers. (Kills, pets and players are already covered by PARTY_KILL tests.)
+- Untested by name (many reached through events): Calling, Company, Delves, Goals handlers. Kin is mostly covered by the event-driven block in tests/run.lua (search "The clock: time in the capital"); the gaps (AFK, fights, homecoming rules, combat log edges, Older, Standing) now have tests too. Search for a function's events before assuming it's untested. (Kills, pets and players are already covered by PARTY_KILL tests.)
 
 ## Not touched
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.

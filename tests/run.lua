@@ -9917,6 +9917,43 @@ do
   UnitRace, UnitGUID, d.foes, NOW = kRace, kGUID, kFoes, kNow
 end
 
+-- Kin's clock: time away from the keyboard isn't counted; in a fight the place isn't read again (the time goes to
+-- where they were); logging out in the capital and back in days later is no homecoming, leaving and coming back is.
+do
+  local K = ns.Sources.Kin
+  local kRace, kAFK, kLock, kKin, kNow = UnitRace, UnitIsAFK, InCombatLockdown, ns.char.kin, NOW
+  local kZone, kSub = state.zone, state.sub
+  local afk, fighting = false, false
+  UnitRace = function() return "Dwarf", "Dwarf" end
+  UnitIsAFK = function() return afk end
+  InCombatLockdown = function() return fighting end
+  ns.char.kin = nil
+  K.ResetClock()
+  local d = K.Store()
+  d.since = NOW - 30 * 86400
+  local function at(zone) state.zone, state.sub = zone, zone; K.Tick() end
+  at("Wetlands"); NOW = NOW + 30
+  afk = true; at("Wetlands"); NOW = NOW + 30
+  afk = false; at("Wetlands")
+  local abroadAfk = d.time.abroad
+  fighting = true; state.zone, state.sub = "Ironforge", "Ironforge"; NOW = NOW + 30; K.Tick(); NOW = NOW + 30; K.Tick()
+  local abroadFight, capFight = d.time.abroad, d.time.capital
+  fighting = false; NOW = NOW + 30; K.Tick(); NOW = NOW + 30; K.Tick()
+  local capAfter = d.time.capital
+  local visits0 = d.visits.n or 0
+  K.ResetClock(); NOW = NOW + 5 * 86400; at("Ironforge")
+  local loggedBack = d.visits.n or 0
+  NOW = NOW + 30; at("Dun Morogh"); NOW = NOW + 4 * 86400; at("Ironforge")
+  local cameHome = d.visits.n or 0
+  check(abroadAfk == 30 and abroadFight == 90 and capFight == nil and capAfter == 30 and visits0 == 0 and loggedBack == 0 and cameHome == 1
+    and d.lastHome == NOW,
+    "the clock skips time away from the keyboard, holds the place through a fight, and a homecoming needs leaving first: "
+      .. table.concat({ tostring(abroadAfk), tostring(abroadFight), tostring(capFight), tostring(capAfter), loggedBack, cameHome }, ","))
+  UnitRace, UnitIsAFK, InCombatLockdown, ns.char.kin, NOW = kRace, kAFK, kLock, kKin, kNow
+  state.zone, state.sub = kZone, kSub
+  K.ResetClock()
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
