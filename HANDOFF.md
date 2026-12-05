@@ -73,6 +73,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - A quoted quest title or line that ends in *!*, *?* or a full stop no longer gets a second full stop after its closing quote (*"Princess Must Die!".*).
 
 ## Done
+- Measured History against the README's "past about 2,300 letters the least gives way": the story itself peaks at 2,639 visible letters in the run (the news, roots and drives are never shed, so it can run a little over), and the statistics record at its foot adds up to 1,674 more. That record is what takes the field to the 4,660 characters noted under Open (with colour markup). README now says the statistics come on top of the 2,300.
 - Audit: glance titles and texts for a/an, lowercase sentence starts, singular counts and title case; none (see Audits).
 - Test gap closed: the run-wide text scan (hooked on TRP.Apply) only read string values, so every glance's title and text (passed as a table) went unscanned. It now reads TI and TX too: 7257 values scanned over the run (was ~4900), all clean. Checked to fail on a planted " ." in glance text.
 - Test: the text scan now also reads coloured text with its {col:...}/{/col} tags stripped, since a tag can sit between a slip's two halves (how #219's '"Die!"{/col}.' went unseen). 659 coloured values in the run (physical, history, bearing) pass. Self-test plants two coloured slips and catches both. Note: the run itself never writes a quote ending in "!", so the run-wide scan alone wouldn't have caught #219; its wiring test does.
