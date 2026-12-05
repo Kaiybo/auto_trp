@@ -16,6 +16,14 @@ local FAST = { walkup = true, currently = true, glance_mood = true, glance_latel
 local PAUSE_FILLS = { currently = true, glance_mood = true, glance_lately = true, glance_company = true, glance_marks = true,
   glance_ambition = true }
 
+-- A quote that already ends its sentence takes no second full stop: 'finishing: "Princess Must Die!".'
+-- reads 'finishing: "Princess Must Die!"' (with or without the quote's colour around it).
+local function endQuote(s)
+  if type(s) ~= "string" then return s end
+  return (s:gsub('([%.!%?]")%.', "%1"):gsub('([%.!%?]"{/col})%.', "%1"))
+end
+UI.EndQuote = endQuote
+
 local function values(sheet)
   local v = {
     currently = sheet.currently, title = sheet.title, fulltitle = sheet.fulltitle,
@@ -34,6 +42,10 @@ local function values(sheet)
   for _, st in ipairs(ns.Compose.STATS) do v["stat_" .. st.key] = st.info and sheet.stats and sheet.stats[st.key] or nil end
   local record = sheet.stats and ns.Compose.Record(sheet.stats, function(key) return TRP.Enabled("stat_" .. key) end)
   if record then v.history = (sheet.history and (sheet.history .. "\n\n") or "") .. record end
+  for k, x in pairs(v) do
+    if type(x) == "string" then v[k] = endQuote(x)
+    elseif type(x) == "table" and type(x.TX) == "string" then x.TX = endQuote(x.TX) end
+  end
   return v
 end
 
