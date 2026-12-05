@@ -321,7 +321,9 @@ end)
 ns.On("CHAT_MSG_SKILL", function(_, msg)
   msg = ns.World.Safe(msg)
   if type(msg) ~= "string" then return end
-  local skill, rank = msg:match("^Your skill in (.-) has increased to (%d+)")
+  local args = U.MatchMsg(msg, { "SKILL_RANK_UP" })
+  local skill, rank
+  if args then skill, rank = args[1], args[2] else skill, rank = msg:match("^Your skill in (.-) has increased to (%d+)") end
   if not skill then return end
   local d = day()
   if not d then return end
@@ -530,8 +532,10 @@ local STANDING = { Friendly = "friendly", Honored = "honoured", Revered = "rever
 ns.On("CHAT_MSG_COMBAT_FACTION_CHANGE", function(_, msg)
   msg = ns.World.Safe(msg)
   if type(msg) ~= "string" then return end
-  local word, faction = msg:match("^You are now (%a+) with (.-)%.?$")
-  faction = U.Plain(faction)
+  local args = U.MatchMsg(msg, { "FACTION_STANDING_CHANGED" })
+  local word, faction
+  if args then word, faction = args[1], args[2] else word, faction = msg:match("^You are now (%a+) with (.-)%.?$") end
+  word, faction = U.Standing(word), U.Plain(faction and faction:gsub("%.$", ""))
   if not word or not STANDING[word] or not faction then return end
   add({ k = "standing", word = STANDING[word], faction = faction })
 end)
