@@ -359,6 +359,11 @@ function U.IsMsg(msg, names, english)
   end
   return english ~= nil and msg:find(english) ~= nil
 end
+-- Something the player received ("You receive loot: %s.", "You receive item: %s.") and
+-- looted ("You receive loot" only), in the client's words.
+U.RECEIVED = { "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_PUSHED_SELF", "LOOT_ITEM_PUSHED_SELF_MULTIPLE" }
+U.LOOTED = { "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE" }
+U.CREATED = { "LOOT_ITEM_CREATED_SELF", "LOOT_ITEM_CREATED_SELF_MULTIPLE" }
 function U.ResetMsgFormats() formatPatterns = {}; standingWords = nil end
 
 -- A standing as the client says it ("Freundlich", "Honorée") back to the English one the

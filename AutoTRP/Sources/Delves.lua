@@ -345,7 +345,7 @@ function Dv.OnLoot(msg)
   msg = U.Unsecret(msg)
   if type(msg) ~= "string" then return end
   -- Only what the character receives ("You receive loot", "You receive item"), not others' rolls.
-  if not msg:find("^You receive") then return end
+  if not U.IsMsg(msg, U.RECEIVED, "^You receive") then return end
   local item = msg:match("%[(.-)%]")
   if not item then return end
   local q = tonumber(msg:match("|cnIQ(%d+):"))

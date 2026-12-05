@@ -10281,6 +10281,40 @@ do
       .. " journal " .. tostring(stand) .. " skill " .. tostring(skill))
 end
 
+-- Things received are known in any language: a German rare drop reaches the journal; and no handler is left reading
+-- "You receive" in English only (a check over the addon's files).
+do
+  local U = ns.U
+  local keep = { LOOT_ITEM_SELF, LOOT_ITEM_PUSHED_SELF }
+  LOOT_ITEM_SELF, LOOT_ITEM_PUSHED_SELF = "Ihr bekommt Beute: %s.", "Ihr erhaltet Gegenstand: %s."
+  U.ResetMsgFormats()
+  local days = ns.char.journal and ns.char.journal.days or {}
+  local kDay = days[ns.Mood.Day()]
+  days[ns.Mood.Day()] = nil
+  event("CHAT_MSG_LOOT", "Ihr bekommt Beute: |cff0070dd|Hitem:2100::::::::1:::::::|h[Precisely Calibrated Boomstick]|h|r.")
+  event("CHAT_MSG_LOOT", "Ihr erhaltet Gegenstand: |cffa335ee|Hitem:2099::::::::1:::::::|h[Dwarven Hand Cannon]|h|r.")
+  local d = ns.char.journal and ns.char.journal.days[ns.Mood.Day()]
+  local got = {}
+  for _, e in ipairs(d and d.ev or {}) do if e.k == "loot" then got[#got + 1] = e.item end end
+  days[ns.Mood.Day()] = kDay
+  LOOT_ITEM_SELF, LOOT_ITEM_PUSHED_SELF = keep[1], keep[2]
+  U.ResetMsgFormats()
+  local english = {}
+  for _, f in ipairs({ "Journal.lua", "Mood.lua", "Sources/Delves.lua", "Sources/Seasons.lua", "Sources/Calling.lua", "Sources/Life.lua",
+      "Sources/Trade.lua" }) do
+    local h = io.open("AutoTRP/" .. f)
+    local src = h and h:read("*a") or ""
+    if h then h:close() end
+    for _, pat in ipairs({ '[fm][ia][nt][dc]h?%("%^You receive', '[fm][ia][nt][dc]h?%("%^You create', 'match%("%^You are now', 'match%("%^Your skill in' }) do
+      for line in src:gmatch("[^\n]+") do
+        if line:find(pat) and not line:find("U%.IsMsg") and not line:find("else") then english[#english + 1] = f .. ": " .. line:gsub("^%s+", "") end
+      end
+    end
+  end
+  check(table.concat(got, ",") == "Precisely Calibrated Boomstick,Dwarven Hand Cannon" and #english == 0,
+    "things received are known in any language, and no handler reads them in English only: " .. table.concat(got, ",") .. " | " .. table.concat(english, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

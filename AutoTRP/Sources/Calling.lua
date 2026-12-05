@@ -280,7 +280,7 @@ end)
 ns.On("CHAT_MSG_LOOT", function(_, msg)
   if not pocketLootAt or U.Now() - pocketLootAt > 5 then return end
   msg = ns.World and ns.World.Safe(msg) or msg
-  if type(msg) == "string" and msg:find("^You receive loot") then bump("pocketItems") end
+  if type(msg) == "string" and U.IsMsg(msg, U.LOOTED, "^You receive loot") then bump("pocketItems") end
 end)
 
 -- A trade: conjured food and drink, and healthstones, handed over. Who to is never kept.

@@ -547,7 +547,7 @@ ns.On("CHAT_MSG_LOOT", function(_, msg)
   -- Only "You receive loot/item": a roll won says "You won: [x]" and then "You receive
   -- loot: [x]" for the same piece, which would count the find twice (and the roll itself
   -- is felt below).
-  if type(msg) ~= "string" or not msg:find("^You receive") then return end
+  if type(msg) ~= "string" or not U.IsMsg(msg, U.RECEIVED, "^You receive") then return end
   local q = tonumber(msg:match("|cnIQ(%d+):"))
   if not q then local hex = msg:match("|cff(%x%x%x%x%x%x)"); q = hex and QUALITY_HEX[hex:lower()] end
   local item = msg:match("%[(.-)%]")
@@ -617,7 +617,7 @@ function Mood.CheckHome()
 end
 ns.On("CHAT_MSG_LOOT", function(_, msg)
   msg = ns.World.Safe(msg)
-  local item = type(msg) == "string" and msg:match("^You create: .-%[(.-)%]")
+  local item = U.IsMsg(msg, U.CREATED, "^You create") and msg:match("%[(.-)%]")
   if item then Mood.Push("satisfied", 8, "made " .. item) end
 end)
 
