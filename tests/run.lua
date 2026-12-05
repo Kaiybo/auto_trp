@@ -9857,6 +9857,33 @@ do
     "place names take \"the\" where they should: " .. table.concat(names, "|"))
 end
 
+-- Kin.Older: the long view in History (homecomings, journeys to their people's places, old enemies), only when backed.
+do
+  local K = ns.Sources.Kin
+  local home = ns.Words.KIN.HOME.Human
+  local function lines(k, told) return table.concat(K.Older({ kin = k }, told), " / ") end
+  local function place(name, days, before) return { name = name, t = NOW - days * 86400, before = before } end
+  local full = lines({ race = "Human", home = home, visits = 3,
+    places = { place("Stormwind Keep", 1), place("Stromgarde Keep", 30), place("Westfall", 40), place("Ruins of Lordaeron", 50),
+      place("Redridge Mountains", 60) },
+    foes = { { key = "blackrock", say = "Blackrock orcs", n = 20 } } })
+  local okFull = full:find("Stormwind City " .. ns.U.Times(3), 1, true)
+    and full:find("Redridge Mountains, the Ruins of Lordaeron and Stromgarde Keep", 1, true)
+    and full:find(" twenty Blackrock orcs", 1, true) and not full:find("Westfall", 1, true) and select(2, full:gsub(" / ", "")) == 2
+  local two = { place("Stormwind Keep", 1), place("Stromgarde Keep", 30) }
+  local plain = lines({ race = "Human", home = home, visits = 1, places = two, foes = {} })
+  local told = lines({ race = "Human", home = home, visits = 1, places = two, foes = {} }, { ["kin:place"] = true })
+  local known = lines({ race = "Human", home = home, visits = 1, places = { place("Stormwind Keep", 1, true), place("Stromgarde Keep", 30) },
+    foes = {} }, { ["kin:place"] = true })
+  local thin = lines({ race = "Human", home = home, visits = 1, places = { place("Stromgarde Keep", 30), place("Westfall", 40) },
+    foes = { { key = "defias", say = "of the Defias Brotherhood", n = 19 } } })
+  local homeless = lines({ race = "Goblin", visits = 5, places = {}, foes = {} })
+  check(okFull and plain:find("Stromgarde Keep and Stormwind Keep", 1, true) and told == "" and known:find("Stromgarde Keep and Stormwind Keep", 1, true)
+    and thin == "" and homeless == "" and #K.Older(nil) == 0 and #K.Older({}) == 0,
+    "History's long view tells homecomings, journeys and old enemies only when the record backs them: "
+      .. table.concat({ full, plain, "[" .. told .. "]", known, "[" .. thin .. "]", "[" .. homeless .. "]" }, " || "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

@@ -64,6 +64,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 
 ## Done
+- Test: Kin.Older, History's long view ("come back to Stormwind City three times...", "made the journey to Redridge Mountains, the Ruins of Lordaeron and Stromgarde Keep", "cut down twenty Blackrock orcs"): the oldest three journeys, home soil left out, a recent place already told as news left out unless known before, enemies from twenty, homecomings from two. Checked to fail on a planted threshold of 19 and on dropping the home-soil filter.
 - Test: Kin.Place (new once, again only after an hour away, known-before in the record's first hour, other peoples' places ignored), Kin.Kill (old enemies by kind, first and last kept), Kin.Standing (home city's regard, what it was before a change), Kin.Span and Kin.PlaceName. Checked to fail on a planted one-minute revisit gap and a dropped previous standing.
 - The settings guard now covers every option in the settings window (colours, badge, quiet, pause when out of character...), not only fields and sources. It treats an unset option and one set to false as the same, since both mean off: quiet and pauseOOC went from unset to false during the run, which changes nothing.
 - Test fix (my own, from #124): the /atrp smoke test ran "all off" and put back only the fields and the on/off switch,
