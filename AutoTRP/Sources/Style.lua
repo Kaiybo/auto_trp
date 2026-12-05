@@ -268,7 +268,8 @@ end
 -- Talents and weapon skills, read from the game when asked (out of the combat log)
 ---------------------------------------------------------------------------
 -- Points in each talent tree: { { name, points, index, icon }, ... } in the game's order, or nil.
--- Classic returns (name, icon, points, ...); later clients (id, name, description, icon, points, ...).
+-- Classic returns (name, icon, points, ...); later clients (id, name, description, icon, points, ...); Classic Era
+-- only C_SpecializationInfo.GetSpecializationInfo (_, name, _, icon, _, _, points, ...).
 function Style.Talents()
   local n = U.Call(_G.GetNumTalentTabs)
   if type(n) ~= "number" or n < 1 then return nil end
@@ -281,6 +282,13 @@ function Style.Talents()
     elseif type(b) == "string" then
       name, ic = b, d
       pts = U.Call(function(tab) return (select(5, _G.GetTalentTabInfo(tab))) end, i)
+    end
+    -- Classic Era has no GetTalentTabInfo: its own talent window reads the tab this way.
+    local CSI = _G.C_SpecializationInfo
+    if not name and type(CSI) == "table" and type(CSI.GetSpecializationInfo) == "function" then
+      local group = type(CSI.GetActiveSpecGroup) == "function" and U.Call(CSI.GetActiveSpecGroup, false, false) or nil
+      local _, nm, _, icon, _, _, spent = U.Call(CSI.GetSpecializationInfo, i, false, false, nil, nil, group)
+      if type(nm) == "string" then name, ic, pts = nm, icon, spent end
     end
     out[#out + 1] = { name = U.Plain(name), points = type(pts) == "number" and pts or 0, index = i,
       icon = (type(ic) == "number" or (type(ic) == "string" and ic ~= "")) and ic or nil }

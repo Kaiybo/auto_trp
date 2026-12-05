@@ -30,7 +30,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - Wording fixes: "1 raised, all of them strangers" (#210); plurals such as "Shamen", "Chieves", "Heros", "Knifes", "Smallfishes" (#213, #214); "They rais an eyebrow" for they/them (#215); "Leading three others." with no subject (#216); "a Alliance fighter" (#218); a second full stop after a quote ending in ! or ? (#219); Currently past its 200-letter cap with a long intent (#224, #225).
 - Language pass: coin looted (#228), crafting and gathering (#229), duels and auction sales (#230), reputation and skill-ups (#231), everything received or made (#232) and your emote count (#233) now work on any client, read from the game's own format strings (U.IsMsg, U.MatchMsg, U.Standing in Core). Spells, battleground lines and which emote it was still need English: the README's Language section says so, and "Open: spells" proposes a fix.
 - Tests: Kin (#206-#209), span wording (#212), glance verb agreement (#217), the text scan now reads glances and coloured text (#220, #221), Currently over every known subzone (#225), a guard against English-only message checks (#232).
-- Checked against Classic Era's published lists (Ketho/BlizzardInterfaceResources classic_era: GlobalStrings for seven clients, GlobalAPI, Events; read as text, never executed): Russian, French and Korean grammar codes broke message matching (#240); every game string exists (#241); coin parsing holds on seven clients (#242); C_PvP, C_Item (#244) and C_CombatLog (#246) are preferred where the old globals aren't native; LEARNED_SPELL_IN_TAB is gone in Classic Era, so learning a spell went unnoticed (#245). C_SpellBook.IsSpellKnown now stands in for IsPlayerSpell (#248). Still unknown: GetTalentTabInfo isn't in the list.
+- Checked against Classic Era's published lists (Ketho/BlizzardInterfaceResources classic_era: GlobalStrings for seven clients, GlobalAPI, Events; read as text, never executed): Russian, French and Korean grammar codes broke message matching (#240); every game string exists (#241); coin parsing holds on seven clients (#242); C_PvP, C_Item (#244) and C_CombatLog (#246) are preferred where the old globals aren't native; LEARNED_SPELL_IN_TAB is gone in Classic Era, so learning a spell went unnoticed (#245). C_SpellBook.IsSpellKnown now stands in for IsPlayerSpell (#248). GetTalentTabInfo falls back to C_SpecializationInfo.GetSpecializationInfo, as Blizzard's Classic Era talent window does (#254).
 - README's Language section now says what needs English (spells, battleground lines, which emote, inns, festival signs, mounts) (#234, #235, #238, #239). Open items added: spells on non-English clients, festival dates (#243).
 - The language pass's format names and their wordings were then checked against the real Classic Era GlobalStrings for enUS, deDE, frFR, esES, ruRU, koKR and zhCN (#240): all exist, and all 84 are read back. Still worth one look on a non-English client.
 
@@ -79,6 +79,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Coin looted from creatures is counted on every game language, not only English.
   - Learning a new spell is noticed again on Classic Era (its game event was renamed), for your mood and your trade's specialisation.
   - On Classic Era, a job handed in is known by name again, and names earned from jobs done before Auto TRP was installed are found (the game's calls for both changed).
+  - On Classic Era, your talent trees are read (*Holy, 31 points*), through the game's newer call.
   - Things you make and what you gather or fish are counted on every game language, not only English.
   - Duels and auction sales are counted on every game language, not only English.
   - New standings, reputation changes and skill-ups are noticed on every game language. Reputation gains and losses now move your mood in English too (the game's line wasn't recognised before).
@@ -90,6 +91,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Fix: GetTalentTabInfo isn't in Classic Era's API list, and Blizzard's own Classic Era talent window (Gethe/wow-ui-source, classic_era, Blizzard_TalentUI/Classic, read as text) reads each tab with C_SpecializationInfo.GetSpecializationInfo(i, inspect, pet, nil, nil, group) as (_, name, _, icon, _, _, pointsSpent, ...). Style.Talents now falls back to that for the active group, so the talent statistic ("Holy, 31 points") and the fighting style built on it work there. Test: with only C_SpecializationInfo, a priest's trees read Holy 5/31/0; fails on the old code.
 - Test guard: tests/classic_era_events.txt holds Classic Era's 1483 event names (from Ketho/BlizzardInterfaceResources, copied as data) and a test checks every event the addon registers (349: ns.On, ns.OnUnit, RegisterEvent, and the lists registered in loops) is among them; LEARNED_SPELL_IN_TAB is allowed as the old name kept beside LEARNED_SPELL_IN_SKILL_LINE. Would have caught #245. Checked to fail on a planted unknown event. Refresh the file from that repository if Classic Era adds events the addon wants.
 - Audit: the settings window's templates and backdrops against Classic Era; all fine (see Audits).
 - HANDOFF: "Next ideas" rewritten with what's left after this session (in-game checks, decisions, the resource used for the Classic Era checks).
@@ -290,8 +292,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 
 ## Next ideas
 
-- Needs a look in game first (couldn't be checked here): Style's talent points use GetTalentTabInfo, which isn't in
-  Classic Era's API list (GetNumTalentTabs is); C_QuestLog.GetQuestInfo returning the title (#249); one look on a
+- Needs a look in game first (couldn't be checked here): C_QuestLog.GetQuestInfo returning the title (#249); one look on a
   German client at the language pass (#228-#233, #240).
 - For a decision (see Open): spells by ID on non-English clients; festival dates from C_Calendar (it is in Classic
   Era's list: GetNumDayEvents, GetDayEvent, GetHolidayInfo, OpenCalendar); emotes by DoEmote's token; inns by
