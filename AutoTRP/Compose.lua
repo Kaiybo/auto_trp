@@ -298,7 +298,7 @@ local function deathCount(c)
 end
 
 local function sentence(s)
-  s = U.Cap(U.Pron(s))   -- after the pronouns: "{their} Crown" opens a sentence as "His Crown"
+  s = U.Cap(U.Pron(s)):gsub("%s+$", "")   -- "...someone ." when the text ended in a space   -- after the pronouns: "{their} Crown" opens a sentence as "His Crown"
   local tail = s:gsub("{/col}$", "")
   if not (tail:find("[%.!%?]$") or tail:find("[%.!%?]\"$")) then s = s .. "." end
   return s

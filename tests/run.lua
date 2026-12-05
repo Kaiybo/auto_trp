@@ -268,6 +268,14 @@ do
       for art, w in (" " .. t):gmatch("[%s%(\"]([Aa]n?) [\"'%(]?([%a][%w'%-]*)") do
         if ns.U.An(w) ~= art:lower() then composeArticles[name .. ": " .. art .. " " .. w] = true end
       end
+      for tag in t:gmatch("{([%a']+)}") do
+        local later = { mainhand = true, offhand = true, ranged = true, shield = true, pet = true, pouch = true, item = true }
+        if not later[tag] and ns.U.Pron("{" .. tag .. "}"):find("{", 1, true) then composeArticles[name .. " (leftover {" .. tag .. "}): " .. t:sub(1, 60)] = true end
+      end
+      for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]" }) do
+        local a = t:find(pat)
+        if a then composeArticles[name .. " (" .. pat .. "): " .. t:sub(math.max(1, a - 30), a + 30)] = true end
+      end
     elseif type(v) == "table" and depth < 2 then
       for _, x in pairs(v) do scanOut(name, x, depth + 1) end
     end
@@ -9368,7 +9376,7 @@ do
   local art = {}
   for k in pairs(composeArticles) do art[#art + 1] = k end
   table.sort(art)
-  check(composeSeen > 1000 and #art == 0, "every a or an in Compose's " .. composeSeen .. " outputs fits the word after it: " .. table.concat(art, " | "))
+  check(composeSeen > 1000 and #art == 0, "no wrong a or an, leftover tag, nil or stray space in Compose's " .. composeSeen .. " outputs: " .. table.concat(art, " | "))
 end
 
 -- The scan catches each slip it looks for, and passes clean text.
