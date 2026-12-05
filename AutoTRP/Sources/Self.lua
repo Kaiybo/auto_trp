@@ -250,9 +250,13 @@ ns.On("CHAT_MSG_SAY", function(_, _, sender) if mine(sender) then bump("says"); 
 ns.On("CHAT_MSG_YELL", function(_, _, sender) if mine(sender) then bump("says"); social() end end)
 ns.On("CHAT_MSG_EMOTE", function(_, _, sender) if mine(sender) then bump("emotes"); social() end end)
 ns.On("CHAT_MSG_WHISPER_INFORM", function() bump("whispers"); social() end)
-ns.On("CHAT_MSG_TEXT_EMOTE", function(_, msg)
-  -- Your own emotes start "You ..."; /chicken alone is the one that doesn't.
-  if type(msg) ~= "string" or not (msg:find("^You ") or msg:find("^With arms flapping, you ")) then return end
+ns.On("CHAT_MSG_TEXT_EMOTE", function(_, msg, sender)
+  -- Your own emotes: sent by you (in any language), or, in English, starting "You ..." (/chicken
+  -- alone doesn't).
+  if type(msg) ~= "string" then return end
+  local me = U.Call(UnitName, "player")
+  local byMe = type(sender) == "string" and type(me) == "string" and sender:match("^[^%-]+") == me
+  if not (byMe or msg:find("^You ") or msg:find("^With arms flapping, you ")) then return end
   bump("emotes"); social()
   local l = msg:lower()
   if l:find("^you pray") then bump("prayers") end
