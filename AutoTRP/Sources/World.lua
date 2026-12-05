@@ -502,7 +502,8 @@ function World.Snapshot()
   s.faction = call("UnitFactionGroup", "player")
   s.name = call("UnitName", "player")
   s.bind = U.Plain(call("GetBindLocation"))
-  s.pvpZone = call("GetZonePVPInfo")
+  -- Classic Era keeps it under C_PvP; the old global where a client still has it.
+  s.pvpZone = U.Call((C_PvP and C_PvP.GetZonePVPInfo) or _G.GetZonePVPInfo)
   s.pvpFlag = call("UnitIsPVP", "player") and true or false
   local hp, max = World.Safe(call("UnitHealth", "player")), World.Safe(call("UnitHealthMax", "player"))
   if type(hp) == "number" and type(max) == "number" and max > 0 then s.health = hp / max end

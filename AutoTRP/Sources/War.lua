@@ -368,7 +368,7 @@ local function whoIs(guid)
   return type(class) == "string" and class or nil, type(race) == "string" and race or nil
 end
 local function here()
-  return (ns.World.Zone()), U.Call(GetZonePVPInfo)
+  return (ns.World.Zone()), U.Call((_G.C_PvP and _G.C_PvP.GetZonePVPInfo) or _G.GetZonePVPInfo)
 end
 
 function War.Resolve()

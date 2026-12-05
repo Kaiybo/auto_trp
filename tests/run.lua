@@ -10428,6 +10428,15 @@ do
   check(n == 14 and #bad == 0, "coin looted reads right with the real money formats on seven clients: " .. table.concat(bad, " | "))
 end
 
+-- Classic Era's namespaced calls are used where the old globals are gone: a contested zone from C_PvP.GetZonePVPInfo.
+do
+  local kG, kC = GetZonePVPInfo, C_PvP
+  GetZonePVPInfo, C_PvP = nil, { GetZonePVPInfo = function() return "contested" end }
+  local snap = ns.World.Snapshot()
+  GetZonePVPInfo, C_PvP = kG, kC
+  check(snap and snap.pvpZone == "contested", "the zone's PvP state comes from C_PvP where the old global is gone: " .. tostring(snap and snap.pvpZone))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
