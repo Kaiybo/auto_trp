@@ -78,6 +78,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - *Currently* keeps to its length with a long `/atrp intent` (the intent is shortened to fit when nothing else can go).
   - Coin looted from creatures is counted on every game language, not only English.
   - Learning a new spell is noticed again on Classic Era (its game event was renamed), for your mood and your trade's specialisation.
+  - On Classic Era, a job handed in is known by name again, and names earned from jobs done before Auto TRP was installed are found (the game's calls for both changed).
   - Things you make and what you gather or fish are counted on every game language, not only English.
   - Duels and auction sales are counted on every game language, not only English.
   - New standings, reputation changes and skill-ups are noticed on every game language. Reputation gains and losses now move your mood in English too (the game's line wasn't recognised before).
@@ -89,6 +90,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Fix: Classic Era's API list has neither C_QuestLog.GetTitleForQuestID nor GetAllCompletedQuestIDs, which the addon used for a quest's title by ID (Journal, Deeds, Goals, Renown, Seasons, Work: e.g. the job named when QUEST_TURNED_IN gives only an ID) and for the backfill of name-earning jobs done before Auto TRP was installed (Deeds.Backfill, which did nothing at all there). New U.QuestTitle (GetTitleForQuestID, else Classic Era's C_QuestLog.GetQuestInfo) and U.CompletedQuestIDs (GetAllCompletedQuestIDs, else the keys of GetQuestsCompleted()) in Core; every caller uses them. Test: with only Classic Era's calls a title comes back by ID and the backfill finds Princess Must Die!; fails on the old code. Check in game: that C_QuestLog.GetQuestInfo(id) returns the title is from memory (the list only says it exists).
 - Fix: Classic Era's API list has C_SpellBook.IsSpellKnown but neither IsPlayerSpell nor IsSpellKnown. New U.SpellKnownFn() prefers it, then the old names; used by Goals (the next class quest), Trade (trade specialisations) and World (only your own casts counted). Test: with only C_SpellBook a warlock's next class quest still follows the spells known (fails on the old code). GetTalentTabInfo (Style's talent points) is still unplaced: the list has GetNumTalentTabs but no tab-info call, so worth a look in game.
 - HANDOFF: summary at the top brought up to #247.
 - Fix: Classic Era's API list has C_CombatLog.GetCurrentEventInfo but not the old global CombatLogGetCurrentEventInfo, which eleven places in ten files read (kills, deaths, racials, war, fighting style, runs, trade, calling). It likely survives as a shim, but if a client drops it all of those go quiet at once. New U.CombatLogFn() in Core returns the namespaced call or the old global, looked up at each call; every reader uses it. Test: with only C_CombatLog present a kill still reaches Kin's old enemies (fails on the old code), and no file but Core names the old global.

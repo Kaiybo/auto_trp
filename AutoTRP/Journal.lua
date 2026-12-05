@@ -178,8 +178,7 @@ local pendingQuest
 ns.On("QUEST_COMPLETE", function() pendingQuest = { title = U.Plain(U.Call(GetTitleText)), id = U.Call(GetQuestID) } end)
 ns.On("QUEST_TURNED_IN", function(_, questID)
   local title
-  local QL = _G.C_QuestLog
-  if QL and QL.GetTitleForQuestID and questID then title = U.Plain(U.Call(QL.GetTitleForQuestID, questID)) end
+  if questID then title = U.QuestTitle(questID) end
   if not title and pendingQuest and (not pendingQuest.id or not questID or pendingQuest.id == questID) then title = pendingQuest.title end
   pendingQuest = nil
   if not title then return end

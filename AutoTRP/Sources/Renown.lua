@@ -278,8 +278,7 @@ function R.QuestTurnedIn(title)
 end
 ns.On("QUEST_COMPLETE", function() questTitle = U.Plain(U.Call(GetTitleText)) end)
 ns.On("QUEST_TURNED_IN", function(_, questID)
-  local QL = _G.C_QuestLog
-  local title = QL and QL.GetTitleForQuestID and questID and U.Plain(U.Call(QL.GetTitleForQuestID, questID)) or nil
+  local title = questID and U.QuestTitle(questID) or nil
   R.QuestTurnedIn(title or questTitle)
   questTitle = nil
 end)

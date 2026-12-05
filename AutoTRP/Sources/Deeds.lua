@@ -183,8 +183,7 @@ ns.On("QUEST_COMPLETE", function()
 end)
 ns.On("QUEST_TURNED_IN", function(_, questID)
   local title
-  local QL = _G.C_QuestLog
-  if QL and QL.GetTitleForQuestID and questID then title = U.Plain(U.Call(QL.GetTitleForQuestID, questID)) end
+  if questID then title = U.QuestTitle(questID) end
   if not title and pending and (not pending.id or not questID or pending.id == questID) then title = pending.title end
   pending = nil
   if title then D.Quest(title, questID) end
@@ -251,14 +250,13 @@ ns.On("PLAYER_CONTROL_GAINED", function() onTaxi = false end)
 -- (their time unknown, so they count as the earliest). Once per session, a little after
 -- login; nothing happens where the game can't say.
 function D.Backfill()
-  local QL = _G.C_QuestLog
   local d = store()
-  if not d or not QL or type(QL.GetTitleForQuestID) ~= "function" then return 0 end
-  local ids = U.Call(QL.GetAllCompletedQuestIDs)
+  if not d then return 0 end
+  local ids = U.CompletedQuestIDs()
   if type(ids) ~= "table" then return 0 end
   local added = 0
   for _, id in ipairs(ids) do
-    local title = U.Plain(U.Call(QL.GetTitleForQuestID, id))
+    local title = U.QuestTitle(id)
     if title and not d.quests[title] and D.EarnsName(title) then
       d.n = d.n + 1
       d.quests[title] = { t = 1, id = id, n = d.n, before = true }
