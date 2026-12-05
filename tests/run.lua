@@ -11006,6 +11006,23 @@ do -- The same character's profile under 20 other seeds, so the scan reads the o
     end
   end
   ns.TRP.CustomPronouns = keepP
+  -- And as every class and every race, for the lines each has of its own.
+  local kC, kR = UnitClass, UnitRace
+  local classes = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+  local races = { { "Human", "Human" }, { "Dwarf", "Dwarf" }, { "Night Elf", "NightElf" }, { "Gnome", "Gnome" },
+    { "Orc", "Orc" }, { "Undead", "Scourge" }, { "Tauren", "Tauren" }, { "Troll", "Troll" } }
+  for i, cl in ipairs(classes) do
+    for j, ra in ipairs(races) do
+      do
+        UnitClass = function(u) if u == "player" then return cl:sub(1, 1) .. cl:sub(2):lower(), cl end return kC(u) end
+        UnitRace = function(u) if u == "player" then return ra[1], ra[2] end return kR(u) end
+        ns.char.seedName = cl .. ra[2]
+        C.SourcesChanged(); C.Refresh()
+        pcall(C.Sheet)
+      end
+    end
+  end
+  UnitClass, UnitRace = kC, kR
   ns.char.seedName = keep
   C.SourcesChanged(); C.Refresh()
   check(built == 20 and distinct >= 10, "the profile builds under 20 other seeds, worded differently (each scanned): "
