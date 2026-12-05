@@ -66,6 +66,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The *Given to others* statistic no longer says *"1 raised, all of them strangers"*; one stranger is *"a stranger"*.
 
 ## Done
+- Test: spans in words at their singular edges (Seasons.Span, Seasons.Hours, Keepsakes.Days): "an hour", "a day", "two weeks", "two months", "a year", never "one hours"/"one days". Audited every other number-before-plural in the addon (Compose daysWords, Kin.Days/Span, Company spans, Runs ago, Mood reasons): each has a guard before a count of one. Checked to fail on planted removals of "an hour" and "a day".
 - Audit: singular counts beside plural words across the addon's text; none left after #210 (see Audits).
 - Fix: the "Given to others" statistic said "1 raised, all of them strangers", "1 Fortitude, all of them on strangers" and "2 raised, 1 of them strangers". One stranger now reads "a stranger" ("1 raised, a stranger", "3 Fortitudes, 1 of them on a stranger"). Test fails on the old code.
 - Test: Kin's clock. Time away from the keyboard isn't counted; in a fight the place isn't read again and the time goes to where they were; logging out in the capital and back in days later is no homecoming, leaving and coming back is. Each fault (AFK time counted, homecoming without leaving) was caught only by this test.
