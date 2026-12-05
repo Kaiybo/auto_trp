@@ -611,6 +611,10 @@ local function lower(s)
   if w and (KEEP_CAP[w] or w:find("^%u%u")) then return s end
   return (s:gsub("^%u", string.lower))
 end
+-- "a, and b", where b doesn't bring its own "and" ("..., and and that was the end of ...").
+local function andJoin(a, b)
+  return a .. ", and " .. (b:gsub("^[Aa]nd ", ""))
+end
 
 local article = U.Article
 -- An item as a person names one: "a Linen Bandage", but "Heavy Linen Gloves".
@@ -709,7 +713,10 @@ local function joinClauses(list)
   if #list == 0 then return nil end
   if #list == 1 then return list[1] end
   local out = list[1]
-  for i = 2, #list do out = out .. (i == #list and ", and " or ", ") .. lower(list[i]) end
+  for i = 2, #list do
+    local c = lower(list[i])
+    if i == #list then out = andJoin(out, c) else out = out .. ", " .. c end
+  end
   return out
 end
 
@@ -970,7 +977,7 @@ function J.Compose(key)
     else
       local a = arrival(s, i)
       if #pass > 0 then
-        a = pick(JW.pass, key, "pass" .. i, { list = U.Join(pass) }) .. ", and " .. lower(a)
+        a = andJoin(pick(JW.pass, key, "pass" .. i, { list = U.Join(pass) }), lower(a))
         pass = {}
       end
       clauses[1] = a
@@ -990,7 +997,7 @@ function J.Compose(key)
         elseif won > 0 and lost > 0 then text = pick(JW.bg_mixed, key, "bgm" .. i, { won = U.Number(won), lost = U.Number(lost) })
         else text = pick(won > 0 and JW.bg_won or JW.bg_lost, key, "bgr" .. i) end
         if i == lastBg and (d.kb or 0) > 0 then
-          text = text .. ", and " .. lower(pick(JW.kb, key, "kb", { n = U.Number(d.kb) }))
+          text = andJoin(text, lower(pick(JW.kb, key, "kb", { n = U.Number(d.kb) })))
         end
         line(text, "travel")
       end
@@ -1156,7 +1163,7 @@ function J.Compose(key)
     while i <= #list do
       local a, b = list[i], list[i + 1]
       if b and #a.text + #b.text < 110 and not a.text:find(";") and not b.text:find(";") and not (a.own and not b.own) then
-        line(a.text .. ", and " .. (b.proper and b.text or lower(b.text)), kind); i = i + 2
+        line(andJoin(a.text, b.proper and b.text or lower(b.text)), kind); i = i + 2
       else
         line(a.text, kind); i = i + 1
       end
