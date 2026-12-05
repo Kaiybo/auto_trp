@@ -95,6 +95,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Likewise a craft in another game language is no longer written into the profile (*"30 alchemie"*, *"busy at kochkunst"*); Recipes known shows the count.
   - On other game languages, meeting an enemy reads *"face to face with an enemy night elf"*, and the journal no longer names a skill in that language.
   - A guild rank such as *GM* or *PvP Lead* keeps its capitals (*"holds the rank of GM"*, not *"gm"*).
+  - On other game languages, raid and dungeon quests are known as such again (the quest tag's id decides, not its translated name).
   - *"a"* or *"an"* goes by the sound: *a Unicorn Horn*, *a one-handed sword*, *an hour*, *an Honorable...*, and an item name in colour counts by its first letter, not its colour code.
   - Text ending in a space (an intent kept from an older version, say) no longer leaves a gap before its full stop.
   - A rogue's habit line no longer reads *"wondering what she carry"*; it's the stranger's pockets now.
@@ -336,6 +337,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - ...and the stories a character has (Compose.Hooks), which lowercased Chronicle's profession name into Personality ("alchemie"). The Crafts statistic still shows the game's own name ("Alchemie 150"), as a label rather than prose.
 - Same audit, two more: the mood cause for an enemy player ("face to face with an enemy nachtelf", "Alliance krieger") now reads the race and class by the game's tokens (UnitRace/UnitClass second return, W.RACE_NOUN); the journal's skill-ups keep only skills named in English (crafts, Style.WEAPONS, Defense, Unarmed, Riding, Lockpicking). Both tested; both fail on the old code.
 - Compose.RankWord: a guild rank is lowercased for prose ("the rank of officer") unless it has an acronym or odd capitals ("GM", "PvP Lead"), which were written "gm", "pvp lead". Tested in History; fails on the old code.
+- Goals' quest tag: the game's tag name (in its language: "Schlachtzug") overrode the tag id, so a raid or dungeon quest had no kind on other clients; the id now decides when the name isn't English. Tested; fails on the old code.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas

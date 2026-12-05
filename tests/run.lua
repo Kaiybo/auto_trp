@@ -8905,18 +8905,19 @@ do
   local log = {
     { "A", 20, "Dungeon", false, nil, 0, nil, 1 }, { "B", 20, 5, false, nil, 0, nil, 2 }, { "C", 20, nil, false, nil, 0, nil, 3 },
     { "D", 60, nil, false, nil, 0, nil, 4 }, { "E", 20, "Elite", false, nil, 0, nil, 5 }, { "F", 20, nil, false, nil, 0, nil, 6 },
+    { "G", 60, "Schlachtzug", false, nil, 0, nil, 7 },
   }
   GetNumQuestLogEntries = function() return #log end
   GetQuestLogTitle = function(i) return unpack(log[i], 1, 8) end
   GetNumQuestLeaderBoards = function() return 0 end
   IsQuestWatched = function() return false end
-  GetQuestTagInfo = function(id) if id == 3 then return 81 end if id == 4 then return 0, "Raid (10)" end end
+  GetQuestTagInfo = function(id) if id == 3 then return 81 end if id == 4 then return 0, "Raid (10)" end if id == 7 then return 62, "Schlachtzug" end end
   local out = G.ReadLog()
   for _, k in ipairs(names) do _G[k] = keep[k] end
   local tags = {}
   for _, q in ipairs(out.quests) do tags[#tags + 1] = tostring(q.tag) end
-  check(table.concat(tags, ",") == "dungeon,group,dungeon,raid,elite,nil",
-    "a quest's kind is read from its tag text, group size, or the game's tag id or name: " .. table.concat(tags, ","))
+  check(table.concat(tags, ",") == "dungeon,group,dungeon,raid,elite,nil,raid",
+    "a quest's kind is read from its tag text, group size, or the game's tag id or name (the id when the name isn't English): " .. table.concat(tags, ","))
 end
 
 -- Reputations: plain headers skipped (a header with its own standing kept), how far to the next
