@@ -290,6 +290,12 @@ do
           composeArticles[name .. " (one " .. w .. "): " .. t:sub(1, 80)] = true
         end
       end
+      -- "they is", "she are": a pronoun and its verb that don't agree.
+      for p, v in (" " .. t:lower()):gmatch("[%s%(\"]([a-z]+) ([a-z']+)") do
+        local bad = (p == "they" or p == "we" or p == "you") and (v == "is" or v == "has" or v == "was" or v == "does" or v == "isn't" or v == "hasn't" or v == "wasn't" or v == "doesn't")
+          or (p == "he" or p == "she" or p == "it") and (v == "are" or v == "have" or v == "were" or v == "do" or v == "aren't" or v == "haven't" or v == "weren't" or v == "don't")
+        if bad then composeArticles[name .. " (" .. p .. " " .. v .. "): " .. t:sub(1, 80)] = true end
+      end
       -- "3 day", "two week": a count over one with a singular noun.
       for n, w in (" " .. t):gmatch("[%s%(]([%w,]+) (%l+)%f[^%a']") do
         if COUNT_NOUN[w] and (MANY_WORD[n:lower()] or (n:find("^[%d,]+$") and tonumber((n:gsub(",", ""))) and tonumber((n:gsub(",", ""))) > 1)) then
