@@ -204,10 +204,11 @@ end
 function T.OnSystem(msg)
   msg = ns.World and ns.World.Safe(msg) or msg
   if type(msg) ~= "string" then return end
-  local name = msg:match(LEARN_RECIPE)
+  local recipe, learned = U.MatchMsg(msg, { "ERR_LEARN_RECIPE_S" }), U.MatchMsg(msg, { "ERR_LEARN_SPELL_S" })
+  local name = recipe and recipe[1] or msg:match(LEARN_RECIPE)
   if not name then
     -- Enchantments, transmutes and smelting are learned as spells.
-    local spell = msg:match(LEARN_SPELL)
+    local spell = learned and learned[1] or msg:match(LEARN_SPELL)
     if spell and (spell:find("^Enchant ") or spell:find("^Transmute") or spell:find("^Smelt ")) then name = spell end
   end
   if name then T.Learned((name:gsub("%.$", "")), craftProf()) end

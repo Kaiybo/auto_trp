@@ -438,7 +438,8 @@ local function failedTitle(msg)
     local g = type(_G.ERR_QUEST_FAILED_S) == "string" and _G.ERR_QUEST_FAILED_S or "%s failed."
     P_FAILED = "^" .. g:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%%%s", "(.+)") .. "$"
   end
-  return U.Plain(msg:match(P_FAILED))
+  local args = U.MatchMsg(msg, { "ERR_QUEST_FAILED_S" })
+  return U.Plain(args and args[1] or msg:match(P_FAILED))
 end
 Work.FailedTitle = failedTitle
 ns.On("CHAT_MSG_SYSTEM", function(_, msg) local t = failedTitle(msg); if t then Work.Failed(t) end end)
