@@ -494,7 +494,7 @@ end
 
 -- "a" or "an" before a word, by its sound: "an Unholy", "a Unicorn", "an hour", "a one-handed", "a Uther's".
 -- Colour codes and an opening quote are looked past.
-local A_BEFORE = { "^unicorn", "^uniform", "^union", "^unique", "^unit", "^univers", "^use", "^usu", "^uti", "^ura", "^ure", "^uro", "^uther", "^eu", "^ewe", "^one[%s%-]", "^one$", "^once" }
+local A_BEFORE = { "^unicorn", "^uniform", "^union", "^unique", "^unit", "^univers", "^use", "^usu", "^uti", "^ura", "^ure", "^uther", "^eu", "^ewe", "^one[%s%-']", "^one$", "^ones$", "^once" }
 local AN_BEFORE = { "^hour", "^honou?r", "^honest", "^heir" }
 function U.An(word)
   if type(word) ~= "string" then return "a" end
