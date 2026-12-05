@@ -10072,6 +10072,25 @@ do
   check(n > 1000 and #bad == 0, "every glance line's verb agrees with she, he and they (" .. n .. " checked): " .. table.concat(bad, " | "))
 end
 
+-- Every war line, filled with either side as the enemy, keeps "a"/"an" right ("a Horde fighter", never "a Alliance fighter").
+do
+  local bad, n = {}, 0
+  local function walk(t, path)
+    for k, v in pairs(t) do
+      if type(v) == "table" then walk(v, path .. "." .. tostring(k))
+      elseif type(v) == "string" and v:find("{enemy}", 1, true) then
+        for _, side in ipairs({ "Horde", "Alliance" }) do
+          n = n + 1
+          local s = " " .. v:gsub("{enemy}", side)
+          if s:find("[^%a][Aa] [AEIOUaeiou]") or s:find("[^%a][Aa]n [^AEIOUaeiou%s]") then bad[#bad + 1] = path .. ": " .. s end
+        end
+      end
+    end
+  end
+  walk(ns.Words.WAR, "WAR")
+  check(n > 20 and #bad == 0, "war lines read right with either side as the enemy (" .. n .. "): " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

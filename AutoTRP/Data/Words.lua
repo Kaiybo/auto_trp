@@ -5021,7 +5021,7 @@ W.WAR = {
       "Leaves the fighting with the {enemy} to others, mostly" },
     defender = { "Turns out whenever the {enemy} come raiding {their} towns", "Doesn't stand by while the {enemy} raid a town of {their} own",
       "Is quick to defend {their} own towns against the {enemy}", "Takes it personally when the {enemy} come raiding" },
-    hunter = { "Doesn't let a {enemy} fighter pass unchallenged", "Is quick to cross swords with the {enemy}",
+    hunter = { "Doesn't let any {enemy} fighter pass unchallenged", "Is quick to cross swords with the {enemy}",
       "Seeks out the {enemy} in the contested lands", "Treats the contested lands as a place to fight, not to pass through" },
     flagrunner = { "Goes for the flag whenever there's one to take", "Is usually the one running with the flag",
       "Has a habit of going after the enemy's flag", "Wants the flag in {their} own hands" },
