@@ -10918,6 +10918,27 @@ do -- A guild rank is lowercased as prose says it, but an acronym or odd capital
     and R("Raider") == "raider", "a guild rank reads right in prose")
 end
 
+do -- Every way of saying something in W.SAY is used by the code (a line nobody can reach is never checked in game).
+  local src = {}
+  for line in io.lines("AutoTRP/AutoTRP.toc") do
+    if line:match("%.lua$") and not line:find("^Data") then
+      local fh = io.open("AutoTRP/" .. line:gsub("\\", "/"))
+      if fh then src[#src + 1] = fh:read("*a"); fh:close() end
+    end
+  end
+  local all = table.concat(src, "\n")
+  -- Keys made up as the code runs: "thread_" .. state, "when_" .. span, "mark_" .. a gathering kind.
+  local DYNAMIC = { "^thread_", "^when_", "^mark_herbs$", "^mark_mining$", "^mark_skinning$" }
+  local unused = {}
+  for k in pairs(ns.Words.SAY) do
+    local dyn = false
+    for _, p in ipairs(DYNAMIC) do if k:find(p) then dyn = true end end
+    if not dyn and not all:find('"' .. k .. '"', 1, true) and not all:find("SAY." .. k, 1, true) then unused[#unused + 1] = k end
+  end
+  table.sort(unused)
+  check(#unused == 0, "every W.SAY wording is used by the code: " .. table.concat(unused, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
