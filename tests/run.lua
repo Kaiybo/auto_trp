@@ -219,6 +219,12 @@ local function scanText(k, v, lo, sp)
       if a then sp[k .. " (" .. pat .. "): " .. t:sub(math.max(1, a - 25), a + 25)] = true end
     end
   end
+  -- "a" or "an" that doesn't fit the word after it ("a easy", "an Bear").
+  for _, t in ipairs({ bare or v }) do
+    for art, w in (" " .. t):gmatch("[%s%(\"]([Aa]n?) [\"'%(]?([%a][%w'%-]*)") do
+      if w ~= "Q" and ns.U.An(w) ~= art:lower() then sp[k .. " (article): " .. art .. " " .. w] = true end
+    end
+  end
   -- A word twice with only a space between (not across a full stop: "Close. Close is not dead").
   local prev, gap
   for w, after in v:lower():gmatch("(%a+)(%A*)") do
