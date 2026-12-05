@@ -331,6 +331,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - README's Language section: creature kinds and families come in the game's language, so the bestiary's kinds are left out and a pet's kind is in that language on other clients. Open note added with a possible fix.
 - U.PetFamily: a pet's family is kept only when it's one of W.BESTIARY.FAMILY's English names, read and written (World, Company, Calling; Compose's pet lines), so a German client's "Katze" becomes "beast" rather than "Claw the katze". Tested with a Katze pet; fails on the old code.
 - U.CraftName: the same for crafts (W.LIFE.MADE, W.CRAFT, W.GOAL_PROFS): the journal's "at my {craft}", Lately's At Work, and the Recipes known and Finest work statistics no longer print "alchemie" / "kochkunst"; recipes falls back to the count. Tested; fails on the old code.
+- ...and the stories a character has (Compose.Hooks), which lowercased Chronicle's profession name into Personality ("alchemie"). The Crafts statistic still shows the game's own name ("Alchemie 150"), as a label rather than prose.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas

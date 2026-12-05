@@ -1855,7 +1855,7 @@ function Compose.Hooks()
   if rpgd and rpgd.friends[1] then add(rpgd.friends[1].name) end
   if rpgd and rpgd.origin and rpgd.origin.name then add("where {they} grew up") end
   local prof = (chron and chron.professions[1]) or (world.professions and world.professions[1])
-  if prof and prof.rank >= 75 then add(prof.name:lower()) end
+  if prof and prof.rank >= 75 and U.CraftName(prof.name) then add(U.CraftName(prof.name):lower()) end
   return hooks
 end
 
