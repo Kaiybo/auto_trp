@@ -10778,6 +10778,18 @@ do -- A stance agrees with its topic: "thinks humans are wrong", "feels the Fors
   check(#bad2 == 0, "a story still unfolding agrees with its title: " .. table.concat(bad2, " | "))
 end
 
+do -- A craft named in another game language isn't written into English prose ("30 alchemie", "busy at kochkunst").
+  local T, U = ns.Sources.Trade, ns.U
+  local st = T.Stats({ knownTotal = 40, known = { { prof = "Alchemie", n = 30 }, { prof = "Kochkunst", n = 10 } },
+    finest = { name = "Mächtiger Trank", q = 3, prof = "Alchemie" } })
+  check(st.recipes == "40" and not st.finest:lower():find("alchemie", 1, true), "recipes and finest work leave a foreign craft unnamed: "
+    .. tostring(st.recipes) .. " / " .. tostring(st.finest))
+  local en = T.Stats({ knownTotal = 40, known = { { prof = "Alchemy", n = 30 }, { prof = "Cooking", n = 10 } } })
+  check(en.recipes == "40: 30 alchemy, 10 cooking", "...and name an English one: " .. tostring(en.recipes))
+  check(U.CraftName and U.CraftName("Alchemie") == nil and U.CraftName("alchemy") == "Alchemy" and U.CraftName("First Aid") == "First Aid",
+    "a craft is named only in English")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

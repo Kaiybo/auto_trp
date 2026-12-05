@@ -92,6 +92,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Gear already named in the plural keeps its name in the journal and the profile: *"mostly Linen Boots"*, not *"Linen Bootses"*; likewise *Boar Ribs*, *Lion Chops* and *Boiled Clams*.
   - Creature names already in the plural keep their name too: *"Bloodsail Buccaneers"*, not *"Bloodsail Buccaneerses"*.
   - On a game language other than English, a pet is called a beast or a demon rather than by a word in that language (*"Claw the katze"*).
+  - Likewise a craft in another game language is no longer written into the profile (*"30 alchemie"*, *"busy at kochkunst"*); Recipes known shows the count.
   - *"a"* or *"an"* goes by the sound: *a Unicorn Horn*, *a one-handed sword*, *an hour*, *an Honorable...*, and an item name in colour counts by its first letter, not its colour code.
   - Text ending in a space (an intent kept from an older version, say) no longer leaves a gap before its full stop.
   - A rogue's habit line no longer reads *"wondering what she carry"*; it's the stranger's pockets now.
@@ -329,6 +330,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - HANDOFF summary brought up to #276.
 - README's Language section: creature kinds and families come in the game's language, so the bestiary's kinds are left out and a pet's kind is in that language on other clients. Open note added with a possible fix.
 - U.PetFamily: a pet's family is kept only when it's one of W.BESTIARY.FAMILY's English names, read and written (World, Company, Calling; Compose's pet lines), so a German client's "Katze" becomes "beast" rather than "Claw the katze". Tested with a Katze pet; fails on the old code.
+- U.CraftName: the same for crafts (W.LIFE.MADE, W.CRAFT, W.GOAL_PROFS): the journal's "at my {craft}", Lately's At Work, and the Recipes known and Finest work statistics no longer print "alchemie" / "kochkunst"; recipes falls back to the count. Tested; fails on the old code.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas

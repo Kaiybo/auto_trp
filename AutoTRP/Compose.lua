@@ -638,9 +638,9 @@ function Compose.LatelyGlance()
       add(book.t, 0, { TI = "Reading", IC = "INV_Misc_Book_09", TX = say("lately_book", { item = '"' .. book.name .. '"' }, book.t) })
     end
     local mr = life.madeRun
-    if mr and mr.kind ~= "other" and within(mr.last, 1800) and (mr.n or 0) >= 5 then
+    if mr and U.CraftName(mr.kind) and within(mr.last, 1800) and (mr.n or 0) >= 5 then
       add(mr.last, 0, { TI = "At Work", IC = "Trade_Engineering",
-        TX = say("lately_made", { what = mr.kind:lower(), zone = here(mr.zone) }, mr.start) })
+        TX = say("lately_made", { what = U.CraftName(mr.kind):lower(), zone = here(mr.zone) }, mr.start) })
     end
     local inn = life.innNew
     if inn and within(inn.t, 86400) then
