@@ -347,6 +347,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The output scan also wraps Runs, Keepsakes, Mood and every ns.Sources module (their strings and glances; the data tables their readers return aren't walked). Each distinct text is checked once: the run had crept from ~9s to ~32s as checks were added (1.2M outputs, mostly repeats); it's back to ~10s. Clean; RPGD.Tier's {town} is filled by its caller.
 - The output scan's report used to sit mid-file (~line 9530), so tests added at the end since #265 were scanned but never reported; a second report now closes the run. Two test fixtures it then caught are let through (the "word word..." intent; Compose.Subject fed bare fragments). The journal's busiest day is also composed under 30 dates so more of its wording is read. Clean.
 - The whole profile is also built under 20 other character seeds (20 different Histories), so the scan reads the other ways each line is said. Clean; the run stays ~9s.
+- ...and under 10 seeds for each of she/her, they/them and he/him, so agreement slips in other wordings show. Clean; a planted they/"is" is caught in the late report.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas

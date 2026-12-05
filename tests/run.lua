@@ -10995,6 +10995,17 @@ do -- The same character's profile under 20 other seeds, so the scan reads the o
       if not seen[h] then seen[h] = true; distinct = distinct + 1 end
     end
   end
+  -- And with each pronoun set, since a verb's agreement only shows with the right one.
+  local keepP = ns.TRP.CustomPronouns
+  for _, pron in ipairs({ "she/her", "they/them", "he/him" }) do
+    ns.TRP.CustomPronouns = function() return pron end
+    for i = 1, 10 do
+      ns.char.seedName = pron .. i
+      C.SourcesChanged(); C.Refresh()
+      pcall(C.Sheet)
+    end
+  end
+  ns.TRP.CustomPronouns = keepP
   ns.char.seedName = keep
   C.SourcesChanged(); C.Refresh()
   check(built == 20 and distinct >= 10, "the profile builds under 20 other seeds, worded differently (each scanned): "
