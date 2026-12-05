@@ -10982,6 +10982,25 @@ do -- The journal's ways of saying a day, read across many days: the busiest day
   check(made >= 20, "the busiest journal day reads under 30 dates (" .. made .. " written, each scanned)")
 end
 
+do -- The same character's profile under 20 other seeds, so the scan reads the other ways each line is said.
+  local C, keep = ns.Compose, ns.char.seedName
+  local built, seen, distinct = 0, {}, 0
+  for i = 1, 20 do
+    ns.char.seedName = "Seed" .. i
+    C.SourcesChanged(); C.Refresh()
+    local ok, sheet = pcall(C.Sheet)
+    if ok then
+      built = built + 1
+      local h = type(sheet) == "table" and tostring(sheet.history) or ""
+      if not seen[h] then seen[h] = true; distinct = distinct + 1 end
+    end
+  end
+  ns.char.seedName = keep
+  C.SourcesChanged(); C.Refresh()
+  check(built == 20 and distinct >= 10, "the profile builds under 20 other seeds, worded differently (each scanned): "
+    .. built .. " built, " .. distinct .. " different Histories")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
