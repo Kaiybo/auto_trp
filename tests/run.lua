@@ -260,6 +260,11 @@ end
 -- Every Compose function's own output (much of it read straight by the tests, never written)
 -- is checked for an a or an that doesn't fit the word after it.
 local composeArticles, composeSeen = {}, 0
+local COUNT_NOUN = { day = true, week = true, hour = true, minute = true, month = true, year = true, time = true, visit = true,
+  kill = true, death = true, level = true, quest = true, job = true, foe = true, run = true, duel = true, battle = true, book = true,
+  letter = true, fish = false, piece = true, name = true, rank = true, land = true, zone = true, place = true, people = false }
+local MANY_WORD = { two = true, three = true, four = true, five = true, six = true, seven = true, eight = true, nine = true,
+  ten = true, eleven = true, twelve = true, dozen = false, several = true, many = true, few = true }
 local ONE_OK = { is = true, was = true, has = true, does = true, goes = true, keeps = true, gets = true }
 do
   local function scanOut(name, v, depth)
@@ -283,6 +288,12 @@ do
       for one, w in (" " .. t):gmatch("[%s%(]([1Oo]n?e?) (%a+)") do
         if (one == "1" or one:lower() == "one") and w:find("[^su]s$") and not ONE_OK[w:lower()] then
           composeArticles[name .. " (one " .. w .. "): " .. t:sub(1, 80)] = true
+        end
+      end
+      -- "3 day", "two week": a count over one with a singular noun.
+      for n, w in (" " .. t):gmatch("[%s%(]([%w,]+) (%l+)%f[^%a']") do
+        if COUNT_NOUN[w] and (MANY_WORD[n:lower()] or (n:find("^[%d,]+$") and tonumber((n:gsub(",", ""))) and tonumber((n:gsub(",", ""))) > 1)) then
+          composeArticles[name .. " (" .. n .. " " .. w .. "): " .. t:sub(1, 80)] = true
         end
       end
       local prev, gap
