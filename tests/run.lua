@@ -478,6 +478,15 @@ ns.Compose.SourcesChanged(); ns.Compose.Refresh()
 local hist = ns.Compose.History()
 check(hist:find("the Silver Lanterns and holds the rank of lamplighter there", 1, true), "history: guild")
 check(hist:find("done good work for Stormwind and the Argent Dawn"), "history: reputations")
+do -- A rank written as an acronym keeps its capitals in prose.
+  local keepG = GetGuildInfo
+  GetGuildInfo = function() return "The Silver Lanterns", "GM" end
+  ns.Compose.SourcesChanged(); ns.Compose.Refresh()
+  local h2 = ns.Compose.History()
+  GetGuildInfo = keepG
+  ns.Compose.SourcesChanged(); ns.Compose.Refresh()
+  check(h2:find("rank of GM", 1, true) and not h2:find("rank of gm", 1, true), "history: an acronym rank keeps its capitals")
+end
 check(hist:find("Felt downcast in Duskwood today and wide%-eyed in Westfall yesterday"), "history: these past days")
 -- History favours what's recent: news within three weeks leads, older deeds join the record.
 check(hist:find("Aldric helped bring down Edwin VanCleef", 1, true) or hist:find("Aldric came to be called", 1, true), "history: the news comes first")
@@ -10830,6 +10839,12 @@ do -- A craft named in another game language isn't written into English prose ("
   end
   check(U.CraftName and U.CraftName("Alchemie") == nil and U.CraftName("alchemy") == "Alchemy" and U.CraftName("First Aid") == "First Aid",
     "a craft is named only in English")
+end
+
+do -- A guild rank is lowercased as prose says it, but an acronym or odd capitals are kept.
+  local R = ns.Compose.RankWord
+  check(R("Officer") == "officer" and R("Guild Master") == "guild master" and R("GM") == "GM" and R("PvP Lead") == "PvP Lead"
+    and R("Raider") == "raider", "a guild rank reads right in prose")
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
