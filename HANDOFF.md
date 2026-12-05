@@ -74,6 +74,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Audit: repeated list items and big numbers without commas across everything written; none (see Audits).
 - HANDOFF: the Draft CHANGELOG lines grouped: every fix (the ten added this session and the three from #182-#191) now sits under **Fixes.**, then Settings and help, then the help-line wording, so the block pastes under a version heading as it stands. No wording changed.
 - Fix (my own, #224): the intent's shortening left no room for the full stop a sentence gets, so Currently could still reach 201 (Golakka Hot Springs, Brambleblade Ravine). Now one letter is kept spare. The test now covers every zone and every one of the ~340 known subzones with a 120-letter intent (was seven places), and fails on #224's code.
 - Fix: Currently could run past its own 200-letter cap (Compose.CURRENTLY_MAX) with a long /atrp intent in a place with a long line: 202 in the Lion's Pride Inn with a 120-letter intent ("learning from a master of the craft in the Lion's Pride Inn"), since even the shortest build kept the whole intent. Now, as a last step, the intent is shortened (U.Truncate, keeping at least 20 letters) to fit. Test: a 120-letter intent in seven places stays within the cap and keeps the intent; fails on the old code. Harmless before (TRP3 cuts nothing), but the cap is the addon's own promise.
@@ -253,6 +254,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.
 
 ## Audits (no change needed)
+- Every value written in the run (glances included, colour stripped): no list naming the same thing twice ("Westfall and Westfall", "X, X"), and no number of four or more digits without its thousands comma (the only hits were years in dates).
 - Glances, now scanned (#221): every glance title and text written in the run (about 245 of each per glance) re-checked for a/an before a vowel or consonant, a sentence starting in lowercase, "1"/"one" before a plural, and title case in titles; none found. The 83 titles in the data paired with an icon are in title case too ("Saving Up" keeps its particle capitalised; the lowercase hits were TRP3 trait keys, not titles).
 - After the "1 raised, all of them strangers" fix (#210): every other "of them" / "all of them" phrase (slain grudge, wipes, duels, racials in Kin's statistic) only shows from a count of 2 or 10 up, or reads fine at one. A probe over every value written in the test run for "1 <plural>" or "one <plural>" found none (the only hits were ordinary prose in the word lists and README). No change needed.
 - Every global the addon reads is a real game, TRP3 or Lua API. The ones the offline mock does not define
