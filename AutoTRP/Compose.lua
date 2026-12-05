@@ -1758,7 +1758,15 @@ function Compose.Plural(name)
   local same = { vermin = true, sheep = true, deer = true, fish = true, folk = true, kin = true, swine = true,
     meat = true, bread = true, water = true, stew = true, cloth = true, leather = true, silk = true, wool = true, linen = true,
     jerky = true, venison = true, cheese = true, armor = true, armour = true, ore = true, dust = true, mail = true,
-    flesh = true, undead = true, tauren = true }
+    flesh = true, undead = true, tauren = true,
+    -- Gear and tools already named in the plural ("Linen Boots", "Heavy Woolen Gloves", "Rough Bronze Leggings").
+    boots = true, gloves = true, leggings = true, pants = true, bracers = true, shoulders = true, gauntlets = true,
+    sandals = true, greaves = true, britches = true, breeches = true, trousers = true, spaulders = true, pauldrons = true,
+    shoes = true, slippers = true, handwraps = true, wraps = true, wristguards = true, legguards = true, armguards = true,
+    vambraces = true, treads = true, striders = true, sabatons = true, footpads = true, shoulderpads = true, cuffs = true,
+    bindings = true, wristbands = true, legplates = true, mitts = true, mittens = true, grips = true, stompers = true,
+    walkers = true, goggles = true, spectacles = true, shades = true, tongs = true, shears = true, scissors = true,
+    wristwraps = true, kneepads = true, shoulderguards = true, epaulets = true, sollerets = true }
   -- Words that only look like they take -ves or -men ("Gnoll Chief", "Bloodscalp Shaman", "Human"),
   -- and an -arch said with a k ("Raptor Matriarch").
   local plainS = { chief = true, roof = true, reef = true, proof = true, belief = true, chef = true, serf = true, brief = true,
