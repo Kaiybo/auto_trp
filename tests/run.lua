@@ -10011,6 +10011,30 @@ do
   check(#bad == 0, "plurals of creature and item names: " .. table.concat(bad, " | "))
 end
 
+-- A glance's later sentence after "they": the opening verb loses only its -s ("raise", "close", "gaze"), or -es where English
+-- adds one ("watch", "bless", "flex"), or -ies to -y ("carry").
+do
+  local C = ns.Compose
+  local old = ns.TRP.CustomPronouns
+  ns.TRP.CustomPronouns = function() return "they/them" end
+  local cases = {
+    { "Raises an eyebrow", "They raise an eyebrow" }, 
+    { "Gazes at the horizon", "They gaze at the horizon" }, { "Loses the thread", "They lose the thread" },
+    { "Pauses at doors", "They pause at doors" }, 
+    { "Watches the door", "They watch the door" }, 
+    { "Flexes a hand", "They flex a hand" }, { "Carries a worn map", "They carry a worn map" },
+    { "Smiles easily", "They smile easily" },
+  }
+  local bad = {}
+  for _, c in ipairs(cases) do
+    local got = C.Subject("Smiles. " .. c[1] .. ".", "Aldric")
+    local want = "Aldric smiles. " .. c[2] .. "."
+    if got ~= want then bad[#bad + 1] = tostring(got) end
+  end
+  ns.TRP.CustomPronouns = old
+  check(#bad == 0, "after \"they\", a glance's opening verb reads right: " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

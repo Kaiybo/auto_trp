@@ -14,6 +14,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - /atrp log -5 or 0 said "The last -5 writes" and listed nothing; log 1.5 said "1 writes" (#182).
 - "Given to others" said "1 raised, all of them strangers" for a single stranger (#210).
 - Creature names in the plural: "Bloodscalp Shamen", "Gnoll Chieves", "Raptor Matriarches" (#213).
+- With they/them, glances read "They rais an eyebrow", "They los the thread" (#215).
 - Shortened text (an intent, a quoted goal or diary line) could split an accented letter, or run 3 characters over its
   limit (#183, #184).
 - A lone "|" in your own text (intent, diary, goal) could garble what followed it on the profile (#186).
@@ -66,8 +67,10 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 - The *Given to others* statistic no longer says *"1 raised, all of them strangers"*; one stranger is *"a stranger"*.
 - Creature and item names in the plural: *Shamans*, *Humans*, *Chiefs*, *Matriarchs*, *Tauren* and *Raptor Flesh*, no longer *"Shamen"*, *"Humen"*, *"Chieves"*, *"Matriarches"*, *"Taurens"* or *"Fleshes"*; likewise *Heroes*, *Knives*, *Feet*, *Succubi*, and fish such as *Smallfish* and *Trout* stay as they are.
+- With they/them pronouns, a glance no longer reads *"They rais an eyebrow"* or *"They los the thread"*.
 
 ## Done
+- Fix: for a character with they/them pronouns, a glance's later sentence turned its opening verb into "They rais an eyebrow", "They gaz", "They los the thread", "They paus" (any verb in -ses or -zes lost its -es). Now only -sses/-shes/-ches/-xes/-zzes/-oes drop -es; the rest drop -s. Test fails on the old code. Noticed, not changed: Compose.GlanceShape doesn't know "Closes", "Chooses", "Blesses" or "Fishes" as verbs, so such a sentence keeps no subject ("Aldric smiles. Closes the distance first."); a candidate for GW.verb if those lines are glances.
 - Fix: more plurals from Compose.Plural: Hero, Knife, Foot, Succubus, and fish names (Smallfish, Trout, Salmon, Cod) read "Heros", "Knifes", "Foots", "Succubuses", "Smallfishes", "Trouts". Now Heroes, Knives, Feet, Succubi, and fish unchanged; a table of irregulars (feet, teeth, mice, geese, oxen, children...) and -ife to -ives. Found by pluralising the last word of every name in the data files. Test fails on the old code.
 - Fix: Compose.Plural (used for the Slain statistic's most-killed creature, History's "killed more X than any other creature", loot counts and crafts) made "Bloodscalp Shamen", "Humen", "Gnoll Chieves", "Raptor Matriarches", "Grimtotem Taurens" and "Raptor Fleshes". Those now read Shamans, Humans, Chiefs, Matriarchs, Tauren, Flesh; Footmen, Wolves, Elves, Harpies, Witches and Dwarves still change. Test fails on the old code. Worth a glance in game at a statistic naming a Shaman mob.
 - Test: spans in words at their singular edges (Seasons.Span, Seasons.Hours, Keepsakes.Days): "an hour", "a day", "two weeks", "two months", "a year", never "one hours"/"one days". Audited every other number-before-plural in the addon (Compose daysWords, Kin.Days/Span, Company spans, Runs ago, Mood reasons): each has a guard before a count of one. Checked to fail on planted removals of "an hour" and "a day".
