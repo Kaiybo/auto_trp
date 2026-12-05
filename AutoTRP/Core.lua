@@ -416,6 +416,13 @@ function U.CombatLogFn()
   return (type(c) == "table" and type(c.GetCurrentEventInfo) == "function" and c.GetCurrentEventInfo) or _G.CombatLogGetCurrentEventInfo
 end
 
+-- Does the player know this spell? C_SpellBook.IsSpellKnown where the client has it (Classic
+-- Era's API lists only that), else IsPlayerSpell or IsSpellKnown. Looked up at each call.
+function U.SpellKnownFn()
+  local b = _G.C_SpellBook
+  return (type(b) == "table" and type(b.IsSpellKnown) == "function" and b.IsSpellKnown) or _G.IsPlayerSpell or _G.IsSpellKnown
+end
+
 -- Strips colour codes, textures and links.
 function U.Plain(s)
   if type(s) ~= "string" then return nil end

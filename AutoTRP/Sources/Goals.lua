@@ -218,7 +218,7 @@ end
 function G.ClassQuest(world)
   local level = world.level or 1
   local count = (C_Item and C_Item.GetItemCount) or _G.GetItemCount
-  local has = _G.IsPlayerSpell or _G.IsSpellKnown
+  local has = U.SpellKnownFn()
   local sk = G.Skills()
   for _, g in ipairs(W.GOAL_CLASS[world.class or ""] or {}) do
     if level >= g.level then

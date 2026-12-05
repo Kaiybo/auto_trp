@@ -690,8 +690,9 @@ function World.CountCast(name, spellID)
   if W.CAST_IGNORE[name] or W.CAST_IGNORE_ID[spellID or 0] then return false end
   local ctx = World.Context()
   if craftOpen or (ctx and ctx.kind == "craft") then return false end
-  if type(_G.IsPlayerSpell) == "function" and type(spellID) == "number" then
-    local own = U.Call(_G.IsPlayerSpell, spellID)
+  local knows = U.SpellKnownFn()
+  if type(knows) == "function" and type(spellID) == "number" then
+    local own = U.Call(knows, spellID)
     if own == false then return false end
   end
   local casts = ns.char.casts

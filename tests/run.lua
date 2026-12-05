@@ -10474,6 +10474,22 @@ do
     .. tostring(n) .. " " .. table.concat(direct, ", "))
 end
 
+-- A spell known is asked of C_SpellBook where the old globals are gone (Classic Era's API lists only that).
+do
+  local G = ns.Sources.Goals
+  local keep = { IsPlayerSpell, IsSpellKnown, C_SpellBook, UnitClass }
+  local known = { [697] = true }
+  IsPlayerSpell, IsSpellKnown = nil, nil
+  C_SpellBook = { IsSpellKnown = function(id) return known[id] == true end }
+  local function goal() local g = G.ClassQuest({ level = 25, class = "WARLOCK" }); return g and g.key end
+  local a = goal()
+  known[712] = true
+  local b = goal()
+  IsPlayerSpell, IsSpellKnown, C_SpellBook = keep[1], keep[2], keep[3]
+  check(a == "succubus" and b ~= "succubus", "a spell known is asked of C_SpellBook where the old globals are gone: "
+    .. tostring(a) .. "/" .. tostring(b))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
