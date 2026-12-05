@@ -90,6 +90,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Test guard: tests/classic_era_events.txt holds Classic Era's 1483 event names (from Ketho/BlizzardInterfaceResources, copied as data) and a test checks every event the addon registers (349: ns.On, ns.OnUnit, RegisterEvent, and the lists registered in loops) is among them; LEARNED_SPELL_IN_TAB is allowed as the old name kept beside LEARNED_SPELL_IN_SKILL_LINE. Would have caught #245. Checked to fail on a planted unknown event. Refresh the file from that repository if Classic Era adds events the addon wants.
 - Audit: the settings window's templates and backdrops against Classic Era; all fine (see Audits).
 - HANDOFF: "Next ideas" rewritten with what's left after this session (in-game checks, decisions, the resource used for the Classic Era checks).
 - Audit: finished the Classic Era API sweep; every remaining namespaced call has a native fallback (see Audits).
