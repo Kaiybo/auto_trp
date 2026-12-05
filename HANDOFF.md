@@ -95,6 +95,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Likewise a craft in another game language is no longer written into the profile (*"30 alchemie"*, *"busy at kochkunst"*); Recipes known shows the count.
   - On other game languages, meeting an enemy reads *"face to face with an enemy night elf"*, and the journal no longer names a skill in that language.
   - A guild rank such as *GM* or *PvP Lead* keeps its capitals (*"holds the rank of GM"*, not *"gm"*).
+  - The journal no longer writes *"..., and and that was the end of..."* when a story chain ends.
   - On other game languages, raid and dungeon quests are known as such again (the quest tag's id decides, not its translated name).
   - *"a"* or *"an"* goes by the sound: *a Unicorn Horn*, *a one-handed sword*, *an hour*, *an Honorable...*, and an item name in colour counts by its first letter, not its colour code.
   - Text ending in a space (an intent kept from an older version, say) no longer leaves a gap before its full stop.
@@ -342,6 +343,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - HANDOFF's Next ideas brought up to date (language fixes to check in game, the scans as the place to add new checks, the small known gaps).
 - Test: every glance (in what's written, and every {TI, TX} any Compose function returns) opens with a capital in title and text and ends its text on a stop. Clean; stripping the stops from W.SAY's lately_ lines fails it (the written-values check alone missed that: few glances reach Apply in the run).
 - Dead wording removed: W.SAY delved, bosses, lastplace, ev_made and mark_drunk (the drunk mark is W.PHYS_DRUNK) were used by no code. A test now fails on any W.SAY key the code never names (keys built as thread_/when_/mark_<gather kind> allowed).
+- The output scan now wraps ns.Journal's functions too. It found the journal joining a clause that brings its own "And" (chain_end: "And that was the end of {chain}") as "..., and and that was the end of..."; Journal's andJoin drops the second and, at all four join points. The week divider's double spaces are exempt.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas

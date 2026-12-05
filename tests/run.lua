@@ -289,6 +289,8 @@ do
         local a = pat:find("^%[%%s") and (" " .. t):find(pat) or t:find(pat)
         -- (The damaged-data tests fill other addons' records with "junk", which is then quoted as written.)
         if a and t:sub(a, a + 10):find('"junk"', 1, true) then a = nil end
+        -- (The journal's week divider, "~  The week of ...  ~", is spaced on purpose.)
+        if a and pat == "%S  +%S" and t:find("~  ", 1, true) then a = nil end
         if a then composeArticles[name .. " (" .. pat .. "): " .. t:sub(math.max(1, a - 30), a + 30)] = true end
       end
       -- "1 days", "one weeks": a count of one with a plural noun.
@@ -311,7 +313,7 @@ do
       end
       local prev, gap
       for w, after in t:lower():gmatch("(%a+)(%A*)") do
-        if w == prev and gap:find("^ +$") and #w > 1 and w ~= "ha" and w ~= "no" and w ~= "thing" then composeArticles[name .. " (repeated '" .. w .. "'): " .. t:sub(1, 80)] = true end
+        if w == prev and gap:find("^ +$") and #w > 1 and w ~= "ha" and w ~= "no" and w ~= "thing" then local a = t:lower():find(w .. " " .. w, 1, true); composeArticles[name .. " (repeated '" .. w .. "'): " .. t:sub(math.max(1, (a or 1) - 60), (a or 1) + 40)] = true end
         prev, gap = w, after
       end
     elseif type(v) == "table" and depth < 2 then
@@ -325,12 +327,15 @@ do
       for _, x in pairs(v) do scanOut(name, x, depth + 1) end
     end
   end
-  for name, f in pairs(ns.Compose) do
-    if type(f) == "function" then
-      ns.Compose[name] = function(...)
-        local r = { f(...) }
-        for i = 1, #r do scanOut(name, r[i], 0) end
-        return unpack(r)
+  -- (The journal's pages too, which the profile quotes.)
+  for _, mod in ipairs({ { ns.Compose, "" }, { ns.Journal, "Journal." } }) do
+    for name, f in pairs(mod[1]) do
+      if type(f) == "function" then
+        mod[1][name] = function(...)
+          local r = { f(...) }
+          for i = 1, #r do scanOut(mod[2] .. name, r[i], 0) end
+          return unpack(r)
+        end
       end
     end
   end
