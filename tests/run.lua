@@ -10144,12 +10144,24 @@ do
   local kI, kZone, kSub = C.Intent, state.zone, state.sub
   C.Intent = function() return string.rep("word ", 23) .. "end" end
   local long = {}
-  for _, z in ipairs({ "Elwynn Forest", "Stranglethorn Vale", "Alterac Mountains", "Hillsbrad Foothills", "Stormwind City", "The Deadmines",
-      "Lion's Pride Inn" }) do
-    state.zone, state.sub = z, z
-    C.Refresh()
-    local t = C.Currently(ns.Mood.Current())
-    if #t > C.CURRENTLY_MAX or not t:find(". Word word word", 1, true) then long[#long + 1] = #t .. ": " .. t end
+  -- Every zone as the place, and every known subzone (each in some zone).
+  local subs = {}
+  for sub in pairs(ns.Words.SUBZONE_FLAVOR or {}) do subs[#subs + 1] = sub end
+  table.sort(subs)
+  local zones = { "Lion's Pride Inn" }
+  for z in pairs(ns.Words.ZONE_KIND or {}) do zones[#zones + 1] = z end
+  table.sort(zones)
+  local places = {}
+  for _, z in ipairs(zones) do places[#places + 1] = { z, z } end
+  for i, sub in ipairs(subs) do places[#places + 1] = { zones[(i % #zones) + 1], sub } end
+  for _, zs in ipairs(places) do
+    do
+      local z, sub = zs[1], zs[2]
+      state.zone, state.sub = z, sub
+      C.Refresh()
+      local t = C.Currently(ns.Mood.Current())
+      if #t > C.CURRENTLY_MAX or not t:find(". Word word word", 1, true) then long[#long + 1] = #t .. ": " .. t end
+    end
   end
   C.Intent, state.zone, state.sub = kI, kZone, kSub
   C.Refresh()
