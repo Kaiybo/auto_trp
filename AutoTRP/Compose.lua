@@ -1766,7 +1766,9 @@ function Compose.Plural(name)
     vambraces = true, treads = true, striders = true, sabatons = true, footpads = true, shoulderpads = true, cuffs = true,
     bindings = true, wristbands = true, legplates = true, mitts = true, mittens = true, grips = true, stompers = true,
     walkers = true, goggles = true, spectacles = true, shades = true, tongs = true, shears = true, scissors = true,
-    wristwraps = true, kneepads = true, shoulderguards = true, epaulets = true, sollerets = true }
+    wristwraps = true, kneepads = true, shoulderguards = true, epaulets = true, sollerets = true, spurs = true,
+    -- and food ("Beer Basted Boar Ribs", "Hot Lion Chops", "Boiled Clams").
+    ribs = true, chops = true, clams = true }
   -- Words that only look like they take -ves or -men ("Gnoll Chief", "Bloodscalp Shaman", "Human"),
   -- and an -arch said with a k ("Raptor Matriarch").
   local plainS = { chief = true, roof = true, reef = true, proof = true, belief = true, chef = true, serf = true, brief = true,
