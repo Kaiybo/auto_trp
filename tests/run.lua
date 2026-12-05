@@ -11035,6 +11035,17 @@ do -- The same character's profile under 20 other seeds, so the scan reads the o
     end
   end
   UnitLevel, GetMoney = kL, kM
+  -- And in every mood.
+  local moods = {}
+  for k in pairs(ns.Words.MOODS) do moods[#moods + 1] = k end
+  table.sort(moods)
+  for _, m in ipairs(moods) do
+    ns.Mood.SetManual(m)
+    ns.char.seedName = "mood:" .. m
+    C.SourcesChanged(); C.Refresh()
+    pcall(C.Sheet)
+  end
+  ns.Mood.SetManual(nil)
   ns.char.seedName = keep
   C.SourcesChanged(); C.Refresh()
   check(built == 20 and distinct >= 10, "the profile builds under 20 other seeds, worded differently (each scanned): "
