@@ -10786,6 +10786,18 @@ do -- A craft named in another game language isn't written into English prose ("
     .. tostring(st.recipes) .. " / " .. tostring(st.finest))
   local en = T.Stats({ knownTotal = 40, known = { { prof = "Alchemy", n = 30 }, { prof = "Cooking", n = 10 } } })
   check(en.recipes == "40: 30 alchemy, 10 cooking", "...and name an English one: " .. tostring(en.recipes))
+  do
+    local keepC = ns.cache.chronicle
+    local keepP, keepB = ns.Compose.Persona, ns.Compose.Bosses
+    ns.Compose.Persona, ns.Compose.Bosses = function() return nil end, function() return {} end
+    ns.cache.chronicle = { professions = { { name = "Alchemie", rank = 150 } } }
+    local hooks = table.concat(ns.Compose.Hooks(), " ")
+    ns.cache.chronicle = { professions = { { name = "Alchemy", rank = 150 } } }
+    local en = table.concat(ns.Compose.Hooks(), " ")
+    ns.cache.chronicle, ns.Compose.Persona, ns.Compose.Bosses = keepC, keepP, keepB
+    check(en:find("alchemy", 1, true), "...and keep an English one: " .. en)
+    check(not hooks:lower():find("alchemie", 1, true), "the stories they have leave out a foreign craft: " .. hooks)
+  end
   check(U.CraftName and U.CraftName("Alchemie") == nil and U.CraftName("alchemy") == "Alchemy" and U.CraftName("First Aid") == "First Aid",
     "a craft is named only in English")
 end
