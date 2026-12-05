@@ -10720,6 +10720,23 @@ do -- "a" or "an" goes by the sound: Unholy, Unicorn, hour, one-handed, Uther's,
   check(#own == 0, "a or an is decided in one place: " .. table.concat(own, ", "))
 end
 
+do -- A stance agrees with its topic: "thinks humans are wrong", "feels the Forsaken were abandoned".
+  local C, W = ns.Compose, ns.Words
+  local cases = {
+    { W.STANCES.wrong, "humans", "thinks humans are wrong" }, { W.STANCES.wrong, "the Alliance", "thinks the Alliance is wrong" },
+    { W.STANCES.abandoned, "the Forsaken", "feels the Forsaken were abandoned" },
+    { W.STANCES.abandoned_its_own, "the night elves", "feels the night elves abandoned their own" },
+    { W.STANCES.abandoned_its_own, "the Horde", "feels the Horde abandoned its own" },
+    { W.STANCES.dead, "the undead", "thinks the undead are dead and buried" }, { W.STANCES.lost, "Stromgarde", "thinks Stromgarde is lost" },
+    { W.STANCES.mistaken, "the Defias", "thinks the Defias was a mistake" }, { W.STANCES.trust, "druids", "trusts druids" },
+    { W.STANCES.necessary, "demons", "thinks demons are a necessary evil" }, { W.STANCES.wrong, "magic", "thinks magic is wrong" },
+  }
+  local bad = {}
+  for _, c in ipairs(cases) do local got = C.Stance(c[1], c[2]); if got ~= c[3] then bad[#bad + 1] = got end end
+  check(#bad == 0, "a stance's verb agrees with its topic: " .. table.concat(bad, " | "))
+  check(C.UsedTo(C.Stance(W.STANCES.wrong, "orcs")) == "Used to think orcs are wrong", "...and keeps agreeing after 'Used to'")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

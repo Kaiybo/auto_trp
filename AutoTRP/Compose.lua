@@ -1369,6 +1369,26 @@ local function topicName(id)
   return t
 end
 
+-- A stance with its topic in place, the verb agreeing with it: "thinks humans are wrong", "feels the
+-- Forsaken were abandoned", "feels the night elves abandoned their own".
+local SINGULAR_S = { ["the Defias"] = false }
+local PLURAL_WORD = { tauren = true, undead = true, forsaken = true, people = true, folk = true, kin = true }
+local function topicPlural(topic)
+  if SINGULAR_S[topic] ~= nil then return SINGULAR_S[topic] end
+  local last = (topic:match("(%a+)$") or ""):lower()
+  if PLURAL_WORD[last] then return true end
+  return last:find("[^su]s$") ~= nil
+end
+function Compose.Stance(verb, topic)
+  local plural = topicPlural(topic)
+  local out = verb
+  if plural then
+    out = out:gsub("{t} is ", "{t} are "):gsub("{t} was ", "{t} were "):gsub("{t} has ", "{t} have ")
+      :gsub("{t} abandoned its own", "{t} abandoned their own")
+  end
+  return (out:gsub("{t}", function() return topic end))
+end
+
 ---------------------------------------------------------------------------
 -- About: Personality ("bearing")
 ---------------------------------------------------------------------------
@@ -1381,7 +1401,7 @@ local function opinions(rpgd, max)
     else
       local verb = W.STANCES[o.stance]
       local topic = topicName(o.topic)
-      if verb and topic then phrase = (verb:gsub("{t}", topic)) end
+      if verb and topic then phrase = Compose.Stance(verb, topic) end
     end
     if phrase then out[#out + 1] = phrase end
     if #out >= max then break end
@@ -1686,7 +1706,7 @@ function Compose.Bearing()
   for _, o in ipairs(rpgd.opinions) do
     local topic = o.topic ~= "peace" and topicName(o.topic)
     if o.changed and topic then
-      local was = o.was and W.STANCES[o.was] and Compose.UsedTo(W.STANCES[o.was]:gsub("{t}", topic))
+      local was = o.was and W.STANCES[o.was] and Compose.UsedTo(Compose.Stance(W.STANCES[o.was], topic))
       views[#views + 1] = was and (was .. ", and has since changed {their} mind")
         or ("Has changed {their} mind about " .. topic)
       break
