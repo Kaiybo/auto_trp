@@ -90,6 +90,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Rare finds, loot in a dungeon run, festival items and picked pockets are noticed on every game language, not only English.
   - Your emotes are counted on every game language (which emote it was still moves your mood only in English; the README says so).
   - Gear already named in the plural keeps its name in the journal and the profile: *"mostly Linen Boots"*, not *"Linen Bootses"*; likewise *Boar Ribs*, *Lion Chops* and *Boiled Clams*.
+  - Creature names already in the plural keep their name too: *"Bloodsail Buccaneers"*, not *"Bloodsail Buccaneerses"*.
   - *"a"* or *"an"* goes by the sound: *a Unicorn Horn*, *a one-handed sword*, *an hour*, *an Honorable...*, and an item name in colour counts by its first letter, not its colour code.
   - Text ending in a space (an intent kept from an older version, say) no longer leaves a gap before its full stop.
   - A rogue's habit line no longer reads *"wondering what she carry"*; it's the stranger's pockets now.
@@ -305,6 +306,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - tools/check.sh: syntax check and accidental-global guard for every Lua file.
 - Compose.Plural leaves gear already in the plural alone (Boots, Gloves, Leggings, Bracers, Goggles...); the journal's craft line and keepsakes used it.
 - Compose.Plural: food named in the plural too (Ribs, Chops, Clams) and Mithril Spurs.
+- Compose.Plural leaves any word already in the plural (an -s that isn't -ss/-us/-is/-os/-as): "Bloodsail Buccaneers", "Arcane Missiles", "Daggers" were "...Buccaneerses", "...Missileses". Found by pluralising every capitalised name in ns.Words; what's left ending -ses is a real singular (Azuregos, Darnassus, Angor Fortress).
 - U.An / U.Article: one a-or-an rule (sound exceptions, colour codes and quotes looked past) replaces six copies in Compose, Journal, Runs, Keepsakes, Trade and Calling; a test keeps it in one place.
 - Test: every value written is scanned for a sentence opening in lowercase after . ! or ? (past a quote or colour tag); clean over the whole run, and caught when U.Cap is planted as a no-op.
 - Test: the text scan (written values and all 10,738 word-list lines) checks each a/an against U.An; clean, and catches a planted "with a easy" in both.
