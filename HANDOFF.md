@@ -308,6 +308,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Compose.Plural: food named in the plural too (Ribs, Chops, Clams) and Mithril Spurs.
 - Compose.Plural leaves any word already in the plural (an -s that isn't -ss/-us/-is/-os/-as): "Bloodsail Buccaneers", "Arcane Missiles", "Daggers" were "...Buccaneerses", "...Missileses". Found by pluralising every capitalised name in ns.Words; what's left ending -ses is a real singular (Azuregos, Darnassus, Angor Fortress).
 - U.An / U.Article: one a-or-an rule (sound exceptions, colour codes and quotes looked past) replaces six copies in Compose, Journal, Runs, Keepsakes, Trade and Calling; a test keeps it in one place.
+- U.An checked against every U/Eu/One/Ho/He word in ns.Words: "one's" and "ones" now take a; "^uro" dropped so "Urok" takes an (WoW names say it "oo"). The rest read right (Uldaman, Un'Goro, Undercity, Uther, Heirloom, Honored, hour).
 - Test: every value written is scanned for a sentence opening in lowercase after . ! or ? (past a quote or colour tag); clean over the whole run, and caught when U.Cap is planted as a no-op.
 - Test: the text scan (written values and all 10,738 word-list lines) checks each a/an against U.An; clean, and catches a planted "with a easy" in both.
 - Test: every ns.Compose function is wrapped so its output (strings, and tables two deep) gets the a/an check too: 1.15M outputs, clean; planting U.Article as always "a" now fails ("a imp", "a orc"), which the written-values scan missed. Adds ~3s to the run.
