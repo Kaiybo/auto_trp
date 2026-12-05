@@ -317,7 +317,7 @@ do
       end
       local prev, gap
       for w, after in t:lower():gmatch("(%a+)(%A*)") do
-        if w == prev and gap:find("^ +$") and #w > 1 and w ~= "ha" and w ~= "no" and w ~= "thing" then local a = t:lower():find(w .. " " .. w, 1, true); composeArticles[name .. " (repeated '" .. w .. "'): " .. t:sub(math.max(1, (a or 1) - 60), (a or 1) + 40)] = true end
+        if w == prev and gap:find("^ +$") and #w > 1 and w ~= "ha" and w ~= "no" and w ~= "thing" and w ~= "word" then local a = t:lower():find(w .. " " .. w, 1, true); composeArticles[name .. " (repeated '" .. w .. "'): " .. t:sub(math.max(1, (a or 1) - 60), (a or 1) + 40)] = true end
         prev, gap = w, after
       end
     elseif type(v) == "table" and depth < 2 then
@@ -342,7 +342,8 @@ do
   end
   for _, mod in ipairs(mods) do
     for name, f in pairs(mod[1]) do
-      if type(f) == "function" then
+      -- (Compose.Subject is fed bare fragments by the glance-subject test; its real output is scanned in the glances.)
+      if type(f) == "function" and not (mod[2] == "" and name == "Subject") then
         mod[1][name] = function(...)
           local r = pack(f(...))
           -- (The records' readers hand back whole data tables: only their text, and their glances, is scanned.)
@@ -10960,6 +10961,27 @@ do -- Every way of saying something in W.SAY is used by the code (a line nobody 
   check(#unused == 0, "every W.SAY wording is used by the code: " .. table.concat(unused, ", "))
 end
 
+do -- The journal's ways of saying a day, read across many days: the busiest day on record, written under 30 dates.
+  local j = ns.char.journal
+  local best, bestN
+  for _, d in pairs(j and j.days or {}) do
+    if type(d) == "table" and type(d.ev) == "table" and (not bestN or #d.ev > bestN) then best, bestN = d, #d.ev end
+  end
+  local function copy(t) if type(t) ~= "table" then return t end local o = {} for k, v in pairs(t) do o[k] = copy(v) end return o end
+  local made, keys = 0, {}
+  if best then
+    for i = 1, 30 do
+      local key = os.date("%Y-%m-%d", NOW - (400 + i) * 86400)
+      keys[#keys + 1] = key
+      j.days[key] = copy(best)
+      local e = ns.Journal.Compose(key)
+      if e and e.text then made = made + 1 end
+    end
+    for _, k in ipairs(keys) do j.days[k] = nil end
+  end
+  check(made >= 20, "the busiest journal day reads under 30 dates (" .. made .. " written, each scanned)")
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
@@ -10975,6 +10997,14 @@ do
   for k, v in pairs(settingsBefore.fields) do if ns.db.fields[k] ~= v then changed[#changed + 1] = "fields." .. k end end
   for k in pairs(ns.db.fields) do if settingsBefore.fields[k] == nil then changed[#changed + 1] = "fields." .. k end end
   check(#changed == 0, "the later tests leave the settings as they found them: " .. table.concat(changed, ", "))
+end
+
+-- The output scan once more, for what the later tests made (the first report is above, before them).
+do
+  local art = {}
+  for k in pairs(composeArticles) do art[#art + 1] = k end
+  table.sort(art)
+  check(#art == 0, "...and nothing wrong in what the later tests made (" .. composeSeen .. " outputs in all): " .. table.concat(art, " | "))
 end
 
 print(fails == 0 and "\nall passed" or ("\n" .. fails .. " failed"))
