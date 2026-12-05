@@ -73,6 +73,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - A quoted quest title or line that ends in *!*, *?* or a full stop no longer gets a second full stop after its closing quote (*"Princess Must Die!".*).
 
 ## Done
+- Audit: glance titles and texts for a/an, lowercase sentence starts, singular counts and title case; none (see Audits).
 - Test gap closed: the run-wide text scan (hooked on TRP.Apply) only read string values, so every glance's title and text (passed as a table) went unscanned. It now reads TI and TX too: 7257 values scanned over the run (was ~4900), all clean. Checked to fail on a planted " ." in glance text.
 - Test: the text scan now also reads coloured text with its {col:...}/{/col} tags stripped, since a tag can sit between a slip's two halves (how #219's '"Die!"{/col}.' went unseen). 659 coloured values in the run (physical, history, bearing) pass. Self-test plants two coloured slips and catches both. Note: the run itself never writes a quote ending in "!", so the run-wide scan alone wouldn't have caught #219; its wiring test does.
 - Fix: a quoted title or line that ends its own sentence got a second full stop after the closing quote ("Has taken on a job worth finishing: "Princess Must Die!".", also in the README's example). UI's values() now drops a full stop straight after a quote ending in . ! or ?, with or without its colour (UI.EndQuote), for every field and glance text. The text scan also flags "!."/"?." and '.".' now (word lists and README pass). Tests: the helper, and the wiring (a sheet holding such text reaches TRP.Apply without the stop; fails with the tidy removed). Found by adding the pattern to the scan; the run's own values never showed it because the quote colour sits between the quote and the stop.
@@ -247,6 +248,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.
 
 ## Audits (no change needed)
+- Glances, now scanned (#221): every glance title and text written in the run (about 245 of each per glance) re-checked for a/an before a vowel or consonant, a sentence starting in lowercase, "1"/"one" before a plural, and title case in titles; none found. The 83 titles in the data paired with an icon are in title case too ("Saving Up" keeps its particle capitalised; the lowercase hits were TRP3 trait keys, not titles).
 - After the "1 raised, all of them strangers" fix (#210): every other "of them" / "all of them" phrase (slain grudge, wipes, duels, racials in Kin's statistic) only shows from a count of 2 or 10 up, or reads fine at one. A probe over every value written in the test run for "1 <plural>" or "one <plural>" found none (the only hits were ordinary prose in the word lists and README). No change needed.
 - Every global the addon reads is a real game, TRP3 or Lua API. The ones the offline mock does not define
   (C_Container, C_GuildInfo, C_Item, C_Reputation, C_UnitAuras,
