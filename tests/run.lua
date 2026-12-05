@@ -10046,6 +10046,32 @@ do
   check(ns.Words.COMPANY and #ns.Words.COMPANY.party_lead >= 4 and #bad == 0, "leading a group, every line takes the name: " .. table.concat(bad, " | "))
 end
 
+-- Every glance line gathered in the run, as a later sentence for she, he and they: the verb agrees with the pronoun
+-- ("They are", "She has"), never "They is", "They has", "She are" or "He have".
+do
+  local old = ns.TRP.CustomPronouns
+  local n, bad = 0, {}
+  local fill = { party = "three others", n = "five" }
+  local wrong = { they = { "is", "has", "was", "does", "isn't", "hasn't", "wasn't", "doesn't" },
+    she = { "are", "have", "were", "aren't", "haven't", "weren't" }, he = { "are", "have", "were", "aren't", "haven't", "weren't" } }
+  for _, pron in ipairs({ "she/her", "he/him", "they/them" }) do
+    ns.TRP.CustomPronouns = function() return pron end
+    local sub = pron:match("^(%a+)")
+    for l in pairs(glanceLines) do
+      local text = ns.U.Pron((l:gsub("{(%a+)}", function(k) return fill[k] end)))
+      if not text:find("{") then
+        n = n + 1
+        local second = (ns.Compose.Subject("Smiles. " .. text, "Mira", { pet = "Fang" }):match("^Mira smiles%. (.*)$") or ""):lower()
+        for _, v in ipairs(wrong[sub]) do
+          if second:find("^" .. sub .. " " .. v:gsub("'", "'") .. " ") then bad[#bad + 1] = pron .. ": " .. second:sub(1, 60) end
+        end
+      end
+    end
+  end
+  ns.TRP.CustomPronouns = old
+  check(n > 1000 and #bad == 0, "every glance line's verb agrees with she, he and they (" .. n .. " checked): " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
