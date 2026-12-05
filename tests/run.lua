@@ -9884,6 +9884,39 @@ do
       .. table.concat({ full, plain, "[" .. told .. "]", known, "[" .. thin .. "]", "[" .. homeless .. "]" }, " || "))
 end
 
+-- Kin's combat log: crowd control, snares and poisons on the player make a racial matter for a few seconds;
+-- kills by the player or their pet count against old enemies, others' kills and players don't.
+do
+  local K = ns.Sources.Kin
+  local d = K.Store()
+  local kRace, kGUID, kFoes, kNow = UnitRace, UnitGUID, d.foes, NOW
+  UnitRace = function() return "Human", "Human" end
+  local me = UnitGUID("player")
+  UnitGUID = function(u) if u == "pet" then return "Pet-0-1-0-1-1860-000042" end return kGUID(u) end
+  local function age() K.Hurt("fear", 0); K.Hurt("root", 0); K.Hurt("snare", 0); K.Hurt("poison", 0) end
+  local function aura(dst, spell, kind) K.OnCombatLog(NOW, "SPELL_AURA_APPLIED", false, "Creature-x", "Foe", 0, 0, dst, "You", 0, 0, 1, spell, 1, kind) end
+  local function tick(dst, school) K.OnCombatLog(NOW, "SPELL_PERIODIC_DAMAGE", false, "Creature-x", "Foe", 0, 0, dst, "You", 0, 0, 1, "Venom", school, 5) end
+  local function kill(src, dst, name) K.OnCombatLog(NOW, "PARTY_KILL", false, src, "Someone", 0, 0, dst, name, 0, 0) end
+  local WotF, EA, SF = "Will of the Forsaken", "Escape Artist", "Stoneform"
+  local r = {}
+  local function m(name) r[#r + 1] = tostring(K.Mattered(name)) end
+  age(); m(WotF)
+  aura(me, "Fear", "DEBUFF"); m(WotF); NOW = NOW + 6; m(WotF)
+  age(); aura("Player-9-9999", "Fear", "DEBUFF"); m(WotF); aura(me, "Fear", "BUFF"); m(WotF); aura(me, "Polymorph", "DEBUFF"); m(WotF)
+  age(); aura(me, "Hamstring", "DEBUFF"); m(EA); NOW = NOW + 7; m(EA)
+  age(); tick(me, 8); m(SF); tick(me, 1); m(SF); age(); tick(me, 4); m(SF); tick("Player-9-9999", 8); m(SF)
+  age(); K.OnCombatLog(NOW, "SWING_DAMAGE", false, "Creature-x", "Foe", 0, 0, me, "You", 0, 0, 1, "Fear", 1, "DEBUFF"); m(WotF)
+  K.ResetFoes(); d.foes = {}
+  kill(me, "Creature-0-1-0-1-6-01", "Defias Pillager"); kill("Pet-0-1-0-1-1860-000042", "Creature-0-1-0-1-6-02", "Defias Cutpurse")
+  kill("Player-9-9999", "Creature-0-1-0-1-6-03", "Defias Looter"); kill(me, "Player-9-8888", "Defias Pretender")
+  local n = (d.foes.defias or {}).n
+  check(table.concat(r, ",") == "nil,fear,nil,nil,nil,nil,snare,nil,poison,bleed,nil,nil,nil" and n == 2,
+    "the combat log makes a racial matter only for what was done to the player, briefly, and counts only their own kills: "
+      .. table.concat(r, ",") .. " kills=" .. tostring(n))
+  age(); K.ResetFoes()
+  UnitRace, UnitGUID, d.foes, NOW = kRace, kGUID, kFoes, kNow
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
