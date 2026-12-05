@@ -344,6 +344,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Test: every glance (in what's written, and every {TI, TX} any Compose function returns) opens with a capital in title and text and ends its text on a stop. Clean; stripping the stops from W.SAY's lately_ lines fails it (the written-values check alone missed that: few glances reach Apply in the run).
 - Dead wording removed: W.SAY delved, bosses, lastplace, ev_made and mark_drunk (the drunk mark is W.PHYS_DRUNK) were used by no code. A test now fails on any W.SAY key the code never names (keys built as thread_/when_/mark_<gather kind> allowed).
 - The output scan now wraps ns.Journal's functions too. It found the journal joining a clause that brings its own "And" (chain_end: "And that was the end of {chain}") as "..., and and that was the end of..."; Journal's andJoin drops the second and, at all four join points. The week divider's double spaces are exempt.
+- The output scan also wraps Runs, Keepsakes, Mood and every ns.Sources module (their strings and glances; the data tables their readers return aren't walked). Each distinct text is checked once: the run had crept from ~9s to ~32s as checks were added (1.2M outputs, mostly repeats); it's back to ~10s. Clean; RPGD.Tier's {town} is filled by its caller.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
