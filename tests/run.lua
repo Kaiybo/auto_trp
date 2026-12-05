@@ -9954,6 +9954,23 @@ do
   K.ResetClock()
 end
 
+-- Calling statistics: one stranger is "a stranger", never "all of them strangers" or "1 of them strangers".
+do
+  local Cl = ns.Sources.Calling
+  local function given(counts)
+    local n = setmetatable(counts, { __index = function() return 0 end })
+    return Cl.Stats({ calling = { n = n, forms = {}, beasts = {}, demons = {}, totems = {} }, world = { class = "PRIEST" } }).given
+  end
+  local a = given({ rez = 1, rezStrangers = 1 })
+  local b = given({ fort = 1, fortStrangers = 1 })
+  local c = given({ rez = 2, rezStrangers = 1, fort = 3, fortStrangers = 1 })
+  local d = given({ rez = 8, rezStrangers = 8, pws = 5, pwsStrangers = 2 })
+  check(a == "1 raised, a stranger" and b == "1 Fortitude, on a stranger"
+    and c == "2 raised, 1 of them a stranger; 3 Fortitudes, 1 of them on a stranger"
+    and d == "8 raised, all of them strangers; 5 shields, 2 of them on strangers",
+    "\"Given to others\" says a stranger for one: " .. table.concat({ tostring(a), tostring(b), tostring(c), tostring(d) }, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

@@ -849,8 +849,10 @@ function C.Stats(c)
         local st = n[k .. "Strangers"]
         -- The raised were strangers; a blessing or a shield was put on one.
         local on = RAISED_KEYS[k] and "" or "on "
-        if st > 0 and st < x then s = s .. ", " .. figure(st) .. " of them " .. on .. "strangers"
-        elseif st > 0 and st == x then s = s .. ", all of them " .. on .. "strangers" end
+        local who = st == 1 and "a stranger" or "strangers"
+        if st > 0 and st < x then s = s .. ", " .. figure(st) .. " of them " .. on .. who
+        elseif st == 1 and x == 1 then s = s .. ", " .. on .. who
+        elseif st > 0 and st == x then s = s .. ", all of them " .. on .. who end
         parts[#parts + 1] = s
       end
     end
