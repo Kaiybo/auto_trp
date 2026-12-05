@@ -230,7 +230,7 @@ function T.Quality(msg)
 end
 function T.OnLoot(msg)
   msg = ns.World and ns.World.Safe(msg) or msg
-  if type(msg) ~= "string" or not U.IsMsg(msg, { "LOOT_ITEM_CREATED_SELF", "LOOT_ITEM_CREATED_SELF_MULTIPLE" }, "^You create") then return end
+  if type(msg) ~= "string" or not U.IsMsg(msg, U.CREATED, "^You create") then return end
   local item = msg:match("%[(.-)%]")
   if not item then return end
   local n = tonumber(msg:match("%]|h|rx(%d+)") or msg:match("%]x(%d+)") or msg:match("x(%d+)%.?$")) or 1

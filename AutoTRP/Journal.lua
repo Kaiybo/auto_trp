@@ -262,7 +262,7 @@ end)
 local QUALITY_HEX = { ["0070dd"] = 3, a335ee = 4, ff8000 = 5 }
 ns.On("CHAT_MSG_LOOT", function(_, msg)
   msg = ns.World.Safe(msg)
-  if type(msg) ~= "string" or not msg:find("^You receive") then return end
+  if type(msg) ~= "string" or not U.IsMsg(msg, U.RECEIVED, "^You receive") then return end
   local q = tonumber(msg:match("|cnIQ(%d+):"))
   if not q then local hex = msg:match("|cff(%x%x%x%x%x%x)"); q = hex and QUALITY_HEX[hex:lower()] end
   local item = U.Plain(msg:match("%[(.-)%]"))

@@ -432,8 +432,8 @@ local function quality(msg)
   return hex and QUALITY_HEX[hex:lower()] or nil
 end
 -- The game's own words for "You create: %s." and "You receive loot: %s.", in any language.
-local CREATED = { "LOOT_ITEM_CREATED_SELF", "LOOT_ITEM_CREATED_SELF_MULTIPLE" }
-local LOOTED = { "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE" }
+local CREATED = U.CREATED
+local LOOTED = U.LOOTED
 L.CREATED, L.LOOTED = CREATED, LOOTED
 function L.OnLoot(msg)
   msg = ns.World and ns.World.Safe(msg) or msg

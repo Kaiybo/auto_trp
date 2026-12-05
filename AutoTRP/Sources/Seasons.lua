@@ -571,7 +571,7 @@ ns.On("QUEST_TURNED_IN", function(_, questID)
 end)
 ns.On("CHAT_MSG_LOOT", function(_, msg)
   msg = ns.World and ns.World.Safe(msg) or msg
-  if type(msg) ~= "string" or not msg:find("^You receive") then return end
+  if type(msg) ~= "string" or not U.IsMsg(msg, U.RECEIVED, "^You receive") then return end
   local item = msg:match("%[(.-)%]")
   if item and (#S.FestivalsOn() > 0 or item:find("Darkmoon", 1, true)) then S.Sign(item) end
 end)
