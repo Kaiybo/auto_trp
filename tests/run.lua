@@ -10584,6 +10584,29 @@ do -- "Used to" takes the bare verb, whatever its ending.
   end
 end
 
+do -- "a" or "an" goes by the sound: Unholy, Unicorn, hour, one-handed, Uther's, a colour code or a quote.
+  local U = ns.U
+  local cases = {
+    { "Apple", "an Apple" }, { "Bear", "a Bear" }, { "Unholy Avenger", "an Unholy Avenger" },
+    { "Unicorn Horn", "a Unicorn Horn" }, { "Uther's Tribute", "a Uther's Tribute" }, { "useful thing", "a useful thing" },
+    { "Unidentified Ore", "an Unidentified Ore" }, { "hour", "an hour" }, { "Honorable Medal", "an Honorable Medal" },
+    { "one-handed sword", "a one-handed sword" }, { "Onyx Ring", "an Onyx Ring" }, { "Ewe", "a Ewe" },
+    { "Hearthstone", "a Hearthstone" }, { "|cff1eff00Emerald Ring|r", "an |cff1eff00Emerald Ring|r" },
+    { "\"Eye of the Beast\"", "an \"Eye of the Beast\"" }, { "Universal Remote", "a Universal Remote" }, { "8-slot bag", "an 8-slot bag" },
+  }
+  local bad = {}
+  for _, c in ipairs(cases) do local got = U.Article(c[1]); if got ~= c[2] then bad[#bad + 1] = c[1] .. " -> " .. got end end
+  check(#bad == 0, "a or an by the sound: " .. table.concat(bad, " | "))
+  check(U.Article(nil) == nil and U.An(nil) == "a", "a or an: no word, no harm")
+  -- No file keeps its own vowel-only rule.
+  local own = {}
+  for _, f in ipairs({ "Compose.lua", "Journal.lua", "Runs.lua", "Keepsakes.lua", "Sources/Trade.lua", "Sources/Calling.lua" }) do
+    local fh = io.open("AutoTRP/" .. f); local src = fh and fh:read("*a") or ""; if fh then fh:close() end
+    if src:find('and "an " or "a "', 1, true) then own[#own + 1] = f end
+  end
+  check(#own == 0, "a or an is decided in one place: " .. table.concat(own, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

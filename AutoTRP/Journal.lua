@@ -612,7 +612,7 @@ local function lower(s)
   return (s:gsub("^%u", string.lower))
 end
 
-local function article(word) return (word:lower():match("^[aeiou]") and "an " or "a ") .. word end
+local article = U.Article
 -- An item as a person names one: "a Linen Bandage", but "Heavy Linen Gloves".
 local function itemWord(name)
   if name:find("[^s]s$") then return name end

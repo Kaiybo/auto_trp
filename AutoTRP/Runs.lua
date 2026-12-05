@@ -23,7 +23,7 @@ local function pick(key, vars, which)
 end
 local function choose(list, which) return U.Pick(list, seed(tostring(which))) end
 
-local function article(word) return (word:lower():match("^[aeiou]") and "an " or "a ") .. word end
+local article = U.Article
 
 -- The key with the biggest count in a { key = n } table (ties by name, so it stays put).
 local function top(t)

@@ -385,7 +385,7 @@ local function say(key, vars, which)
 end
 T.Say = say
 local function plain(name) return name end
-local function article(word) return (word:lower():match("^[aeiou]") and "an " or "a ") .. word end
+local article = U.Article
 local function within(t, seconds) return type(t) == "number" and t > 0 and U.Now() - t <= seconds end
 
 -- "112 tailoring patterns and 40 cooking recipes"
