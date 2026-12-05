@@ -977,7 +977,8 @@ local P_QFAIL = pattern("ERR_QUEST_FAILED_S", "%s failed.")
 local failedAt = {}
 local function failed(msg)
   msg = ns.World.Safe(msg)
-  local title = type(msg) == "string" and U.Plain(msg:match(P_QFAIL))
+  local args = U.MatchMsg(msg, { "ERR_QUEST_FAILED_S" })
+  local title = type(msg) == "string" and U.Plain(args and args[1] or msg:match(P_QFAIL))
   if not title or (failedAt[title] and U.Now() - failedAt[title] < 10) then return end
   failedAt[title] = U.Now()
   Mood.Push("bitter", 22, "failed at \"" .. title .. "\"")
