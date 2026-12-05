@@ -303,6 +303,38 @@ function U.Now()
   return time()
 end
 
+-- One of the game's own message formats (a GlobalStrings name such as LOOT_ITEM_SELF,
+-- "You receive loot: %s.") as a pattern, so a message is known in any client's language:
+-- %s and %1$s match any text, %d a number, and grammar codes (|1a;b; |4a:b;) anything.
+local formatPatterns = {}
+local function formatPattern(name)
+  local cached = formatPatterns[name]
+  if cached ~= nil then return cached or nil end
+  local fmt = _G[name]
+  local p = false
+  if type(fmt) == "string" and fmt ~= "" then
+    local slots = {}
+    local f = fmt:gsub("|%d[^;]*;[^;]*;", function() slots[#slots + 1] = ".-"; return "\0" .. #slots .. "\0" end)
+      :gsub("|4[^;]*;", function() slots[#slots + 1] = ".-"; return "\0" .. #slots .. "\0" end)
+      :gsub("%%%d?%$?([sd])", function(k) slots[#slots + 1] = k == "d" and "%d+" or ".-"; return "\0" .. #slots .. "\0" end)
+    f = f:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+    p = "^" .. f:gsub("%z(%d+)%z", function(i) return slots[tonumber(i)] end)
+  end
+  formatPatterns[name] = p
+  return p or nil
+end
+-- Is msg one of these game messages? names: GlobalStrings format names; english: a pattern
+-- for when the client gives none of them (and for tests).
+function U.IsMsg(msg, names, english)
+  if type(msg) ~= "string" then return false end
+  for _, name in ipairs(names) do
+    local p = formatPattern(name)
+    if p and msg:find(p) then return true end
+  end
+  return english ~= nil and msg:find(english) ~= nil
+end
+function U.ResetMsgFormats() formatPatterns = {} end
+
 -- Strips colour codes, textures and links.
 function U.Plain(s)
   if type(s) ~= "string" then return nil end

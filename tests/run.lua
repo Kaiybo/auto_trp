@@ -10186,6 +10186,37 @@ do
   check(table.concat(r, ",") == "231,10203,10203,407,20115,0", "coin looted is read in any language: " .. table.concat(r, ","))
 end
 
+-- Game messages are known by the game's own format strings, so loot and crafting count in any language.
+do
+  local U, T = ns.U, ns.Sources.Trade
+  local names = { "LOOT_ITEM_SELF", "LOOT_ITEM_CREATED_SELF", "DUEL_WINNER_KNOCKOUT", "KO_TEST" }
+  local keep = {}
+  for _, k in ipairs(names) do keep[k] = _G[k] end
+  local link = "|cffffffff|Hitem:2589::::::::1:::::::|h[Leinenstoff]|h|r"
+  LOOT_ITEM_SELF, LOOT_ITEM_CREATED_SELF = "Ihr bekommt Beute: %s.", "Ihr stellt her: %s."
+  DUEL_WINNER_KNOCKOUT, KO_TEST = "%1$s hat %2$s in einem Duell besiegt", "%s|1을;를; 획득했습니다."
+  U.ResetMsgFormats()
+  local r = {
+    U.IsMsg("Ihr bekommt Beute: " .. link .. ".", { "LOOT_ITEM_SELF" }, "^You receive loot"),
+    U.IsMsg("Ihr stellt her: " .. link .. "x2.", { "LOOT_ITEM_SELF" }, "^You receive loot"),
+    U.IsMsg("Aldric hat Brann in einem Duell besiegt", { "DUEL_WINNER_KNOCKOUT" }),
+    U.IsMsg(link .. "을 획득했습니다.", { "KO_TEST" }),
+    U.IsMsg("You receive loot: " .. link .. ".", { "NO_SUCH_GLOBAL" }, "^You receive loot"),
+    U.IsMsg(nil, { "LOOT_ITEM_SELF" }, "^You"),
+  }
+  local made
+  local kMade = T.Made
+  T.Made = function(item, q, prof, n) made = item .. "x" .. tostring(n) end
+  T.OnLoot("Ihr stellt her: " .. link .. "x2.")
+  T.Made = kMade
+  for k, v in pairs(keep) do _G[k] = v end
+  U.ResetMsgFormats()
+  local got = {}
+  for i = 1, 6 do got[i] = tostring(r[i]) end
+  check(table.concat(got, ",") == "true,false,true,true,true,false" and made == "Leinenstoffx2",
+    "game messages are known in any language from the game's own formats: " .. table.concat(got, ",") .. " made=" .. tostring(made))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
