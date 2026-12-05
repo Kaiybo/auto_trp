@@ -91,6 +91,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Investigated emotes by token: Classic Era has C_ChatInfo.PerformEmote, not DoEmote; the token names and the slash path couldn't be confirmed offline, so the plan is written up under "Open: festival dates" (emotes paragraph) with the one in-game /dump that would settle it.
 - Audit: argument orders and field names of the Classic Era calls the addon reads positionally or by field, against Blizzard's generated docs; all match (see Audits).
 - Confirmed from Classic Era's generated API documentation (Gethe/wow-ui-source classic_era, Blizzard_APIDocumentationGenerated, read as text): C_QuestLog.GetQuestInfo(questID) returns the title (#249), and C_SpecializationInfo.GetSpecializationInfo takes the talent group as its 6th argument and returns pointsSpent 7th (#254). Both caveats lifted.
 - Fix: GetTalentTabInfo isn't in Classic Era's API list, and Blizzard's own Classic Era talent window (Gethe/wow-ui-source, classic_era, Blizzard_TalentUI/Classic, read as text) reads each tab with C_SpecializationInfo.GetSpecializationInfo(i, inspect, pet, nil, nil, group) as (_, name, _, icon, _, _, pointsSpent, ...). Style.Talents now falls back to that for the active group, so the talent statistic ("Holy, 31 points") and the fighting style built on it work there. Test: with only C_SpecializationInfo, a priest's trees read Holy 5/31/0; fails on the old code.
@@ -344,7 +345,13 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Possible fix: read the in-game calendar (C_Calendar's holiday events, if Classic Era has them) and keep the fixed
   windows as a fallback. I couldn't test that API offline, so it's left for a look in game.
 - Also checked: the game's emote texts ("You wave.") aren't in GlobalStrings (only the /commands are), so emotes can't
-  be read in other languages the way the other messages now are; only hooking DoEmote's token would do it.
+  be read in other languages the way the other messages now are. A concrete path, found but not built: Classic Era has
+  no DoEmote (not in its API list) but has C_ChatInfo.PerformEmote(emoteName, targetName, suppressMoveError) (documented
+  HasRestrictions; a post-hook with hooksecurefunc(C_ChatInfo, "PerformEmote", fn) shouldn't taint). The emote token
+  ("PRAY", "CHICKEN") would tell Self's prayers/playful, Mood's W.EMOTES and World's poses apart in any language. Not
+  built because two things couldn't be confirmed here: that the /emote slash path calls PerformEmote (ChatFrameUtil
+  builds hash_EmoteTokenList from EMOTEn_CMDm/EMOTEn_TOKEN, but the caller lives in a file not read), and the token
+  names themselves (EMOTEn_TOKEN isn't in GlobalStrings). A /dump in game of hash_EmoteTokenList would settle both.
 
 ## Open: spells on non-English clients (for a decision)
 - Calling (every class's work: its four statistics, habits, marks), Kin (racial gifts), Self (playful spells), Mood (spells
