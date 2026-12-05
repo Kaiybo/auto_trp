@@ -307,6 +307,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The Compose-output scan also flags a sentence opening in lowercase after a stop; clean (the damaged-data tests' quoted "junk" is let through: a diary line is quoted as the player wrote it), and fails with U.Cap planted as a no-op.
 - The Compose-output scan also flags a count of one with a plural noun ("1 minutes", "one weeks"); clean, and fails with U.Plural planted to always add -s.
 - ...and a count over one with a singular noun ("18 hour", "eleven hour"; lowercase nouns only, so "110 Death Grips" passes); clean, and fails with U.Plural planted to always give the singular.
+- ...and a pronoun whose verb doesn't agree ("they is", "she are", "he don't"); clean, and fails with they's {are} planted as "is".
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
