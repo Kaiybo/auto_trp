@@ -260,6 +260,7 @@ end
 -- Every Compose function's own output (much of it read straight by the tests, never written)
 -- is checked for an a or an that doesn't fit the word after it.
 local composeArticles, composeSeen = {}, 0
+local ONE_OK = { is = true, was = true, has = true, does = true, goes = true, keeps = true, gets = true }
 do
   local function scanOut(name, v, depth)
     if type(v) == "string" then
@@ -277,6 +278,12 @@ do
         -- (The damaged-data tests fill other addons' records with "junk", which is then quoted as written.)
         if a and t:sub(a, a + 10):find('"junk"', 1, true) then a = nil end
         if a then composeArticles[name .. " (" .. pat .. "): " .. t:sub(math.max(1, a - 30), a + 30)] = true end
+      end
+      -- "1 days", "one weeks": a count of one with a plural noun.
+      for one, w in (" " .. t):gmatch("[%s%(]([1Oo]n?e?) (%a+)") do
+        if (one == "1" or one:lower() == "one") and w:find("[^su]s$") and not ONE_OK[w:lower()] then
+          composeArticles[name .. " (one " .. w .. "): " .. t:sub(1, 80)] = true
+        end
       end
       local prev, gap
       for w, after in t:lower():gmatch("(%a+)(%A*)") do
