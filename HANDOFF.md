@@ -293,6 +293,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - tools/check.sh also checks the TOC against the files on disk.
 - README documents tools/check.sh.
 - tools/check.sh: syntax check and accidental-global guard for every Lua file.
+- Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
 
