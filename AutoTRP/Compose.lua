@@ -992,7 +992,9 @@ function Compose.AmbitionGlance()
       text = U.Cap(U.Truncate(a.vars.goal, 120))
       if not text:find("[%.!%?]\"?$") then text = text .. "." end
     elseif a.kind == "thread" then
-      text = say("unfinished", { t = a.vars.t }, a.id)
+      text = say("unfinished", { t = "{t}" }, a.id)
+      -- (The verb after the title agrees with it: "until the missing shipments are settled".)
+      text = text and Compose.Stance(text, a.vars.t)
     else
       text = goalLine(a.kind == "nextrank" and W.SAY.nextrank or W.GOALS[a.kind], goalVars(a.vars, function(q) return "\"" .. q .. "\"" end), a.kind .. ":" .. tostring(a.key))
     end
@@ -1372,10 +1374,18 @@ end
 -- A stance with its topic in place, the verb agreeing with it: "thinks humans are wrong", "feels the
 -- Forsaken were abandoned", "feels the night elves abandoned their own".
 local SINGULAR_S = { ["the Defias"] = false }
-local PLURAL_WORD = { tauren = true, undead = true, forsaken = true, people = true, folk = true, kin = true }
+local PLURAL_WORD = { tauren = true, undead = true, forsaken = true, people = true, folk = true, kin = true,
+  children = true, men = true, women = true, hexed = true, dead = true }
+local AFTER_HEAD = { "of", "in", "on", "at", "from", "behind", "under", "beyond", "near", "with", "for" }
 local function topicPlural(topic)
   if SINGULAR_S[topic] ~= nil then return SINGULAR_S[topic] end
-  local last = (topic:match("(%a+)$") or ""):lower()
+  -- The head noun comes before "of", "in", "on"...: "the axes of Ashenvale", "the gold of Elwynn's mines".
+  local head = topic
+  for _, w in ipairs(AFTER_HEAD) do
+    local a = head:find(" " .. w .. " ", 1, true)
+    if a then head = head:sub(1, a - 1) end
+  end
+  local last = (head:match("(%a+)$") or ""):lower()
   if PLURAL_WORD[last] then return true end
   return last:find("[^su]s$") ~= nil
 end
