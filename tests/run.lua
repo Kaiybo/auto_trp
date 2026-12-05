@@ -9971,6 +9971,28 @@ do
     "\"Given to others\" says a stranger for one: " .. table.concat({ tostring(a), tostring(b), tostring(c), tostring(d) }, " | "))
 end
 
+-- Spans in words at their singular edges: never "one hours", "one days", "one weeks" or "one months".
+do
+  local S, Ks = ns.Sources.Seasons, ns.Keepsakes
+  local H, D = 3600, 86400
+  local got = {
+    S.Span(0), S.Span(H), S.Span(2 * H), S.Span(D - 1), S.Span(D), S.Span(2 * D), S.Span(13 * D), S.Span(14 * D),
+    S.Span(45 * D), S.Span(60 * D), S.Span(359 * D), S.Span(365 * D), S.Span(800 * D),
+    S.Hours(nil), S.Hours(H), S.Hours(1.5 * H), S.Hours(2 * H),
+    Ks.Days(nil), Ks.Days(D), Ks.Days(2 * D), Ks.Days(13 * D), Ks.Days(14 * D), Ks.Days(59 * D), Ks.Days(60 * D),
+  }
+  local want = {
+    "an hour", "an hour", "two hours", "twenty-four hours", "a day", "two days", "thirteen days", "two weeks",
+    "six weeks", "two months", "twelve months", "a year", "two years",
+    "an hour", "an hour", "an hour and a half", "two hours",
+    "a day", "a day", "two days", "thirteen days", "two weeks", "eight weeks", "two months",
+  }
+  local bad = {}
+  for i = 1, #want do if got[i] ~= want[i] then bad[#bad + 1] = i .. ": " .. tostring(got[i]) .. " (want " .. want[i] .. ")" end end
+  for _, s in ipairs(got) do if s:find("^one ") then bad[#bad + 1] = "singular count: " .. s end end
+  check(#bad == 0, "spans in words read right at their edges: " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
