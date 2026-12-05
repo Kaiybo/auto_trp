@@ -71,8 +71,10 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The glance for leading a group says who's leading (*"Mira is leading three others"*), as its other lines already did.
 - A Horde character's Personality no longer reads *"Doesn't let a Alliance fighter pass unchallenged"*.
 - A quoted quest title or line that ends in *!*, *?* or a full stop no longer gets a second full stop after its closing quote (*"Princess Must Die!".*).
+- *Currently* keeps to its length with a long `/atrp intent` (the intent is shortened to fit when nothing else can go).
 
 ## Done
+- Fix: Currently could run past its own 200-letter cap (Compose.CURRENTLY_MAX) with a long /atrp intent in a place with a long line: 202 in the Lion's Pride Inn with a 120-letter intent ("learning from a master of the craft in the Lion's Pride Inn"), since even the shortest build kept the whole intent. Now, as a last step, the intent is shortened (U.Truncate, keeping at least 20 letters) to fit. Test: a 120-letter intent in seven places stays within the cap and keeps the intent; fails on the old code. Harmless before (TRP3 cuts nothing), but the cap is the addon's own promise.
 - Measured History against the README's "past about 2,300 letters the least gives way": the story itself peaks at 2,639 visible letters in the run (the news, roots and drives are never shed, so it can run a little over), and the statistics record at its foot adds up to 1,674 more. That record is what takes the field to the 4,660 characters noted under Open (with colour markup). README now says the statistics come on top of the 2,300.
 - Audit: glance titles and texts for a/an, lowercase sentence starts, singular counts and title case; none (see Audits).
 - Test gap closed: the run-wide text scan (hooked on TRP.Apply) only read string values, so every glance's title and text (passed as a table) went unscanned. It now reads TI and TX too: 7257 values scanned over the run (was ~4900), all clean. Checked to fail on a planted " ." in glance text.

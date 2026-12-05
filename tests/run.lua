@@ -10138,6 +10138,24 @@ do
   C.SourcesChanged(); ns.UI.Update(true)
 end
 
+-- Currently stays within Compose.CURRENTLY_MAX even with the longest intent /atrp allows (120), wherever they are.
+do
+  local C = ns.Compose
+  local kI, kZone, kSub = C.Intent, state.zone, state.sub
+  C.Intent = function() return string.rep("word ", 23) .. "end" end
+  local long = {}
+  for _, z in ipairs({ "Elwynn Forest", "Stranglethorn Vale", "Alterac Mountains", "Hillsbrad Foothills", "Stormwind City", "The Deadmines",
+      "Lion's Pride Inn" }) do
+    state.zone, state.sub = z, z
+    C.Refresh()
+    local t = C.Currently(ns.Mood.Current())
+    if #t > C.CURRENTLY_MAX or not t:find(". Word word word", 1, true) then long[#long + 1] = #t .. ": " .. t end
+  end
+  C.Intent, state.zone, state.sub = kI, kZone, kSub
+  C.Refresh()
+  check(#long == 0, "Currently keeps the intent (shortened if need be) and stays within " .. C.CURRENTLY_MAX .. " letters with a 120-letter intent: " .. table.concat(long, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

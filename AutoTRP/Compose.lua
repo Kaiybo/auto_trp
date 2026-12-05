@@ -409,7 +409,13 @@ function Compose.Currently(mood)
     local text = build(v[1], v[2], v[3], v[4])
     if #text <= Compose.CURRENTLY_MAX then return text end
   end
-  return build(false, 0, false, false)
+  local text = build(false, 0, false, false)
+  -- Still too long with only the place and the intent left: the intent gives way to fit.
+  if #text > Compose.CURRENTLY_MAX and intent then
+    local room = Compose.CURRENTLY_MAX - (#text - #sentence(intent))
+    if room >= 20 then intent = U.Truncate(intent, room); text = build(false, 0, false, false) end
+  end
+  return text
 end
 
 ---------------------------------------------------------------------------
