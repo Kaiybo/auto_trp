@@ -10798,6 +10798,36 @@ do -- A craft named in another game language isn't written into English prose ("
     check(en:find("alchemy", 1, true), "...and keep an English one: " .. en)
     check(not hooks:lower():find("alchemie", 1, true), "the stories they have leave out a foreign craft: " .. hooks)
   end
+  -- An enemy player's class and race are read by the game's own tokens, not its translated names.
+  do
+    local M = ns.Mood
+    local keepR, keepF = UnitRace, UnitFactionGroup
+    local keepE, keepT = UnitExists, UnitIsPlayer
+    UnitRace = function(u) if u == "target" then return "Nachtelf", "NightElf" end return "Orc", "Orc" end
+    UnitFactionGroup = function(u) if u == "target" then return "Alliance" end return "Horde" end
+    UnitExists, UnitIsPlayer = function() return true end, function() return true end
+    local why
+    local keepPush = M.Push
+    M.Push = function(feel, n, cause) if feel == "tense" then why = cause end return keepPush(feel, n, cause) end
+    event("PLAYER_TARGET_CHANGED")
+    M.Push = keepPush
+    UnitRace, UnitFactionGroup, UnitExists, UnitIsPlayer = keepR, keepF, keepE, keepT
+    check(why == nil or (not why:lower():find("nachtelf", 1, true) and why:find("night elf", 1, true)),
+      "an enemy's race reads in English on any client: " .. tostring(why))
+  end
+  -- A skill the game names in another language stays out of the journal; an English one is kept.
+  do
+    -- (Today's page may be full after the run: a fresh one, put back after.)
+    local jdays = ns.char.journal and ns.char.journal.days or {}
+    local kDay = jdays[ns.Mood.Day()]
+    jdays[ns.Mood.Day()] = nil
+    event("CHAT_MSG_SKILL", "Your skill in Schwertkampf has increased to 50.")
+    event("CHAT_MSG_SKILL", "Your skill in Swords has increased to 51.")
+    local jt = (ns.Journal.Compose(ns.Mood.Day()) or {}).text or ""
+    jdays[ns.Mood.Day()] = kDay
+    check(not jt:lower():find("schwertkampf", 1, true) and jt:lower():find("swords", 1, true),
+      "the journal's skills leave out a foreign skill name: " .. jt)
+  end
   check(U.CraftName and U.CraftName("Alchemie") == nil and U.CraftName("alchemy") == "Alchemy" and U.CraftName("First Aid") == "First Aid",
     "a craft is named only in English")
 end
