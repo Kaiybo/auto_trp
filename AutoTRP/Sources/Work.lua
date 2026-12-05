@@ -263,7 +263,7 @@ function Work.Reward(choice)
     local link = U.Call(GetQuestItemLink, "choice", i)
     local info = { usable = usable and true or false }
     if link then
-      local _, _, _, _, _, class, sub, _, equip, _, price = U.Call(GetItemInfo, link)
+      local _, _, _, _, _, class, sub, _, equip, _, price = U.Call((_G.C_Item and _G.C_Item.GetItemInfo) or _G.GetItemInfo, link)
       info.sub, info.equip, info.price, info.class = sub, equip, tonumber(price) or 0, class
     end
     info.price = info.price or 0

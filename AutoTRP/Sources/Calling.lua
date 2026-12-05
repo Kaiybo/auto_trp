@@ -303,13 +303,13 @@ end)
 local ankhs, rezOffered
 ns.On("PLAYER_DEAD", function()
   local _, class = U.Call(UnitClass, "player")
-  if class == "SHAMAN" then ankhs = tonumber((U.Call(GetItemCount, 17030))) end
+  if class == "SHAMAN" then ankhs = tonumber((U.Call((C_Item and C_Item.GetItemCount) or _G.GetItemCount, 17030))) end
   rezOffered = nil
 end)
 ns.On("RESURRECT_REQUEST", function() rezOffered = U.Now() end)
 function C.CameBack()
   if not ankhs or U.Call(UnitIsDeadOrGhost, "player") then return end
-  local now = tonumber((U.Call(GetItemCount, 17030)))
+  local now = tonumber((U.Call((C_Item and C_Item.GetItemCount) or _G.GetItemCount, 17030)))
   local before = ankhs
   ankhs = nil
   if not now or now >= before or (rezOffered and U.Now() - rezOffered < 120) then return end
