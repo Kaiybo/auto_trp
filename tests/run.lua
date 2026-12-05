@@ -208,7 +208,7 @@ local leftovers, spacing, applied, longest = {}, {}, 0, {}
 -- The scan itself, kept separate so it can be checked against made-up slips.
 local function scanText(k, v, lo, sp)
   if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") then lo[k .. ": " .. v:sub(1, 60)] = true end
-  for _, pat in ipairs({ "[^%s]  +[^%s]", " [,%.;:!?]", "[,;]%s*[,;%.]", "[^%.]%.%.[^%.]", "^%s", "[ \t]$" }) do
+  for _, pat in ipairs({ "[^%s]  +[^%s]", " [,%.;:!?]", "[,;]%s*[,;%.]", "[^%.]%.%.[^%.]", "^%s", "[ \t]$", "[!%?]%.", '[%.!%?]"%.' }) do
     local a = v:find(pat)
     if a then sp[k .. " (" .. pat .. "): " .. v:sub(math.max(1, a - 25), a + 25)] = true end
   end
@@ -9320,13 +9320,13 @@ end
 do
   local missed = {}
   for _, v in ipairs({ "a nil here", "left %s in", "an {unfilled} slot", "two  spaces", "space ,before", "odd,.", "stray..dots",
-      " leading", "trailing ", "the the end" }) do
+      " leading", "trailing ", "the the end", "Stop!.", 'He said "Go.".' }) do
     local lo, sp = {}, {}
     scanText("x", v, lo, sp)
     if not next(lo) and not next(sp) then missed[#missed + 1] = v end
   end
   local lo, sp = {}, {}
-  scanText("x", "Ha ha! No, no... Wait. She said: fine.", lo, sp)
+  scanText("x", 'Ha ha! No, no... Wait. She said: fine. "Go," he said. "Why?" Then "Stop." Done.', lo, sp)
   check(#missed == 0 and not next(lo) and not next(sp), "the text scan catches every slip and passes clean text: " .. table.concat(missed, " | "))
 end
 
@@ -10089,6 +10089,44 @@ do
   end
   walk(ns.Words.WAR, "WAR")
   check(n > 20 and #bad == 0, "war lines read right with either side as the enemy (" .. n .. "): " .. table.concat(bad, " | "))
+end
+
+-- A quoted title or line that ends its own sentence takes no second full stop, coloured or not.
+do
+  local E = ns.UI.EndQuote
+  local got = {
+    E('Has taken on a job worth finishing: "Princess Must Die!".'),
+    E('Has taken on a job worth finishing: {col:f2e8d0}"Princess Must Die!"{/col}.'),
+    E('Wrote: "Never again." Then left.'), E('Asked "Why?".'), E('Took on "The Fargodeep Mine".'), E('Said "Go," and went.'),
+  }
+  local want = {
+    'Has taken on a job worth finishing: "Princess Must Die!"',
+    'Has taken on a job worth finishing: {col:f2e8d0}"Princess Must Die!"{/col}',
+    'Wrote: "Never again." Then left.', 'Asked "Why?"', 'Took on "The Fargodeep Mine".', 'Said "Go," and went.',
+  }
+  local bad = {}
+  for i = 1, #want do if got[i] ~= want[i] then bad[#bad + 1] = tostring(got[i]) end end
+  check(#bad == 0, "a quote that ends its sentence takes no second full stop: " .. table.concat(bad, " | "))
+end
+
+-- End to end: whatever the sheet holds, what reaches the profile has no full stop after a quote that ended its sentence.
+do
+  local C, T = ns.Compose, ns.TRP
+  local kSheet, kApply = C.Sheet, T.Apply
+  local got
+  C.Sheet = function(...)
+    local sh = kSheet(...)
+    sh.history = 'Has taken on a job worth finishing: {col:f2e8d0}"Princess Must Die!"{/col}.'
+    sh.currently = 'Wondering "Why?".'
+    return sh
+  end
+  T.Apply = function(values, only) got = { history = values.history, currently = values.currently }; return nil, "test" end
+  ns.UI.Update(true)
+  C.Sheet, T.Apply = kSheet, kApply
+  local h, cu = got and got.history or "", got and got.currently or ""
+  check(h:find('Die!"{/col}', 1, true) and not h:find('"{/col}.', 1, true) and cu == 'Wondering "Why?"',
+    "what's written has no full stop after a quote that ended its sentence: " .. h:sub(1, 90) .. " / " .. cu)
+  C.SourcesChanged(); ns.UI.Update(true)
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
