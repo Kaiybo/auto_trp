@@ -264,7 +264,7 @@ function T.OnCombatLog(...)
   if src == me and dst and dst ~= me then T.Served("bandage") end
 end
 ns.On("COMBAT_LOG_EVENT_UNFILTERED", function()
-  local fn = _G.CombatLogGetCurrentEventInfo
+  local fn = U.CombatLogFn()
   if type(fn) == "function" then T.OnCombatLog(fn()) end
 end)
 

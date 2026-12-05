@@ -359,7 +359,7 @@ function C.OnCombatLog(...)
   if d and stranger then d.n[key .. "Strangers"] = (d.n[key .. "Strangers"] or 0) + 1 end
 end
 ns.On("COMBAT_LOG_EVENT_UNFILTERED", function()
-  local fn = _G.CombatLogGetCurrentEventInfo
+  local fn = U.CombatLogFn()
   if type(fn) == "function" then C.OnCombatLog(fn()) end
 end)
 ns.On("PLAYER_ENTERING_WORLD", function() me = nil end)

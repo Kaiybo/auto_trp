@@ -811,7 +811,7 @@ local function onLog(_, sub, _, src, _, srcFlags, _, dest, _, _, _, a12, a13, a1
   end
 end
 ns.On("COMBAT_LOG_EVENT_UNFILTERED", function()
-  onLog(U.CallAll(CombatLogGetCurrentEventInfo))
+  onLog(U.CallAll(U.CombatLogFn()))
 end)
 
 -- Helpers count once each in half an hour, so a healer's every spell isn't a new kindness.

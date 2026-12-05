@@ -409,6 +409,13 @@ function U.Standing(word)
   return standingWords[word] or word
 end
 
+-- The combat log's current event: C_CombatLog.GetCurrentEventInfo where the client has it
+-- (Classic Era's API lists only that), else the old global. Looked up at each call.
+function U.CombatLogFn()
+  local c = _G.C_CombatLog
+  return (type(c) == "table" and type(c.GetCurrentEventInfo) == "function" and c.GetCurrentEventInfo) or _G.CombatLogGetCurrentEventInfo
+end
+
 -- Strips colour codes, textures and links.
 function U.Plain(s)
   if type(s) ~= "string" then return nil end

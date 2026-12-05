@@ -397,7 +397,7 @@ function War.OnCombatLog(_, sub, _, src, _, srcFlags, _, dst, _, dstFlags)
   attackerAt = U.Now()
 end
 ns.On("COMBAT_LOG_EVENT_UNFILTERED", function()
-  local fn = _G.CombatLogGetCurrentEventInfo
+  local fn = U.CombatLogFn()
   if type(fn) == "function" then War.OnCombatLog(fn()) end
 end)
 
