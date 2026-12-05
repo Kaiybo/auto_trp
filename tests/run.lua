@@ -272,8 +272,10 @@ do
         local later = { mainhand = true, offhand = true, ranged = true, shield = true, pet = true, pouch = true, item = true }
         if not later[tag] and ns.U.Pron("{" .. tag .. "}"):find("{", 1, true) then composeArticles[name .. " (leftover {" .. tag .. "}): " .. t:sub(1, 60)] = true end
       end
-      for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]", "[^%.]%.%.[^%.]", "[!%?]%.", '[%.!%?]"%.', "%f[%a]inf%f[%A]" }) do
+      for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]", "[^%.]%.%.[^%.]", "[!%?]%.", '[%.!%?]"%.', "%f[%a]inf%f[%A]", "%l[%.!%?] [\"'%(]?%l" }) do
         local a = t:find(pat)
+        -- (The damaged-data tests fill other addons' records with "junk", which is then quoted as written.)
+        if a and t:sub(a, a + 10):find('"junk"', 1, true) then a = nil end
         if a then composeArticles[name .. " (" .. pat .. "): " .. t:sub(math.max(1, a - 30), a + 30)] = true end
       end
       local prev, gap
