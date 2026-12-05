@@ -231,6 +231,11 @@ do
         if type(v) == "string" then
           applied = applied + 1; scanText(k, v, leftovers, spacing)
           longest[k] = math.max(longest[k] or 0, #v)
+        elseif type(v) == "table" then
+          -- A glance: its title and text are written too.
+          for _, part in ipairs({ "TI", "TX" }) do
+            if type(v[part]) == "string" then applied = applied + 1; scanText(k .. "." .. part, v[part], leftovers, spacing) end
+          end
         end
       end
     end
