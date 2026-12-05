@@ -274,15 +274,19 @@ local MANY_WORD = { two = true, three = true, four = true, five = true, six = tr
   ten = true, eleven = true, twelve = true, dozen = false, several = true, many = true, few = true }
 local ONE_OK = { is = true, was = true, has = true, does = true, goes = true, keeps = true, gets = true }
 do
+  local scannedText = {}
   local function scanOut(name, v, depth)
     if type(v) == "string" then
       composeSeen = composeSeen + 1
+      -- (Most outputs repeat across the run: each distinct text is checked once.)
+      if scannedText[v] then return end
+      scannedText[v] = true
       local t = v:gsub("{col:%x+}", ""):gsub("{/col}", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
       for art, w in (" " .. t):gmatch("[%s%(\"]([Aa]n?) [\"'%(]?([%a][%w'%-]*)") do
         if ns.U.An(w) ~= art:lower() then composeArticles[name .. ": " .. art .. " " .. w] = true end
       end
       for tag in t:gmatch("{([%a']+)}") do
-        local later = { mainhand = true, offhand = true, ranged = true, shield = true, pet = true, pouch = true, item = true }
+        local later = { mainhand = true, offhand = true, ranged = true, shield = true, pet = true, pouch = true, item = true, town = true }
         if not later[tag] and ns.U.Pron("{" .. tag .. "}"):find("{", 1, true) then composeArticles[name .. " (leftover {" .. tag .. "}): " .. t:sub(1, 60)] = true end
       end
       for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]", "[^%.]%.%.[^%.]", "[!%?]%.", '[%.!%?]"%.', "%f[%a]inf%f[%A]", "%l[%.!%?] [\"'%(]?%l", "[%s\"%(][Aa]n? [Tt]he%f[%A]", "[%s\"%(][Tt]he an?%f[%A]", "[%s\"%(][Tt]he [Tt]heir%f[%A]", "[%s\"%(][Aa]n? [Tt]heir%f[%A]", "[%s\"%(][Aa]n? [Hh]is%f[%A]", "[%s\"%(][Aa]n? [Hh]er%f[%A]" }) do
@@ -328,13 +332,25 @@ do
     end
   end
   -- (The journal's pages too, which the profile quotes.)
-  for _, mod in ipairs({ { ns.Compose, "" }, { ns.Journal, "Journal." } }) do
+  local function pack(...) return { n = select("#", ...), ... } end
+  local mods = { { ns.Compose, "" }, { ns.Journal, "Journal." } }
+  for _, extra in ipairs({ "Runs", "Keepsakes", "Mood" }) do
+    if type(ns[extra]) == "table" then mods[#mods + 1] = { ns[extra], extra .. ".", true } end
+  end
+  for sname, src in pairs(ns.Sources or {}) do
+    if type(src) == "table" then mods[#mods + 1] = { src, sname .. ".", true } end
+  end
+  for _, mod in ipairs(mods) do
     for name, f in pairs(mod[1]) do
       if type(f) == "function" then
         mod[1][name] = function(...)
-          local r = { f(...) }
-          for i = 1, #r do scanOut(mod[2] .. name, r[i], 0) end
-          return unpack(r)
+          local r = pack(f(...))
+          -- (The records' readers hand back whole data tables: only their text, and their glances, is scanned.)
+          for i = 1, r.n do
+            local v = r[i]
+            if not mod[3] or type(v) == "string" or (type(v) == "table" and v.TX) then scanOut(mod[2] .. name, v, mod[3] and 1 or 0) end
+          end
+          return unpack(r, 1, r.n)
         end
       end
     end
@@ -9512,7 +9528,7 @@ do
   local art = {}
   for k in pairs(composeArticles) do art[#art + 1] = k end
   table.sort(art)
-  check(composeSeen > 1000 and #art == 0, "no wrong a or an, leftover tag, nil or stray space in Compose's " .. composeSeen .. " outputs: " .. table.concat(art, " | "))
+  check(composeSeen > 1000 and #art == 0, "no wrong a or an, leftover tag, nil or stray space in the " .. composeSeen .. " outputs of Compose, the journal and the records: " .. table.concat(art, " | "))
 end
 
 -- The scan catches each slip it looks for, and passes clean text.
