@@ -30,7 +30,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - Wording fixes: "1 raised, all of them strangers" (#210); plurals such as "Shamen", "Chieves", "Heros", "Knifes", "Smallfishes" (#213, #214); "They rais an eyebrow" for they/them (#215); "Leading three others." with no subject (#216); "a Alliance fighter" (#218); a second full stop after a quote ending in ! or ? (#219); Currently past its 200-letter cap with a long intent (#224, #225).
 - Language pass: coin looted (#228), crafting and gathering (#229), duels and auction sales (#230), reputation and skill-ups (#231), everything received or made (#232) and your emote count (#233) now work on any client, read from the game's own format strings (U.IsMsg, U.MatchMsg, U.Standing in Core). Spells, battleground lines and which emote it was still need English: the README's Language section says so, and "Open: spells" proposes a fix.
 - Tests: Kin (#206-#209), span wording (#212), glance verb agreement (#217), the text scan now reads glances and coloured text (#220, #221), Currently over every known subzone (#225), a guard against English-only message checks (#232).
-- Check in game: the language pass's format names (LOOT_ITEM_SELF, FACTION_STANDING_CHANGED, DUEL_WINNER_KNOCKOUT and the rest) and the German, French and Russian sample wordings in the tests are from memory; one look on a German client would settle them.
+- The language pass's format names and their wordings were then checked against the real Classic Era GlobalStrings for enUS, deDE, frFR, esES, ruRU, koKR and zhCN (#240): all exist, and all 84 are read back. Still worth one look on a non-English client.
 
 **Check in game (I couldn't verify these game texts here):**
 - Undercity's generic guards are really named "Deathguard Elite" (#60).
@@ -77,7 +77,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Coin looted from creatures is counted on every game language, not only English.
   - Things you make and what you gather or fish are counted on every game language, not only English.
   - Duels and auction sales are counted on every game language, not only English.
-  - New standings, reputation changes and skill-ups are noticed on every game language, not only English.
+  - New standings, reputation changes and skill-ups are noticed on every game language. Reputation gains and losses now move your mood in English too (the game's line wasn't recognised before).
   - Rare finds, loot in a dungeon run, festival items and picked pockets are noticed on every game language, not only English.
   - Your emotes are counted on every game language (which emote it was still moves your mood only in English; the README says so).
 - **Settings and help.** Every statistic's switch now explains itself on hover (32 had no tip). `/atrp help` lists
@@ -86,6 +86,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Fix and test (#240): checked the language pass against the game's real Classic Era GlobalStrings (copied as text from Ketho/BlizzardInterfaceResources for seven clients; not executed). Every name exists. Three grammar codes broke matching: Russian case forms |3-6(%s) (reputation, skill-ups, duels never matched on ruRU), French |2 ("de"/"d'", reputation on frFR), and Korean particles |1이;가; (an empty capture before them: crafting, duels, auction sales on koKR). U.MatchMsg/U.IsMsg now resolve |3 to the word and expand |1 and |2 into each alternative. The real formats are now a fixture in tests/run.lua: all 84 (12 formats x 7 clients) are read back with their arguments in order; 14 failed before. Also found: Classic's English reputation line is "Your %s reputation has increased by %d.", so the old English pattern ("Reputation with ... increased") never matched; since #231 reputation changes move the mood in English too.
 - Docs (my own, #238): the README said inns are found by *Inn* or *Tavern*; World's INN_WORDS also has Lodge, Barracks, Hostel and Brewery. Now "a word such as Inn, Tavern, Lodge or Hostel".
 - Docs: three more English-name lookups found and named in the README's Language section: inns (World.IsInn, INN_WORDS on the subzone name: the Inns statistic and the inn lines), festival signs (Seasons.Sign: buffs, quests, items; festivals still known by the calendar) and mount kinds (World.Mount on aura names; falls back to class or race). Not fixable from the client's format strings; inns could perhaps use IsResting() with an innkeeper nearby, left for a decision.
 - Test: the English-only message guard (#232) now scans every Lua file of the addon (38) for a message read by "^You ..."/"^Your ..." without U.IsMsg/U.MatchMsg, not seven named files. Allowed: the English fallback after a localised match, and the five emote handlers the README names as English-only (listed in the test). Checked to fail on a planted line in War.lua.

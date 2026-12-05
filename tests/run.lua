@@ -10338,6 +10338,50 @@ do
   check(after == before + 2, "your own emotes are counted in any language, others' aren't: +" .. tostring(after - before))
 end
 
+-- The game's real message formats on seven clients (Classic Era GlobalStrings, copied as text from
+-- Ketho/BlizzardInterfaceResources): each, filled in as the client shows it (arguments in, grammar codes
+-- resolved), is read back by U.MatchMsg with its arguments in order.
+do
+  local U = ns.U
+  local FORMATS = {
+    enUS = { LOOT_ITEM_SELF = "You receive loot: %s.", LOOT_ITEM_SELF_MULTIPLE = "You receive loot: %sx%d.", LOOT_ITEM_PUSHED_SELF = "You receive item: %s.", LOOT_ITEM_CREATED_SELF = "You create: %s.", LOOT_ITEM_CREATED_SELF_MULTIPLE = "You create: %sx%d.", DUEL_WINNER_KNOCKOUT = "%1$s has defeated %2$s in a duel", DUEL_WINNER_RETREAT = "%2$s has fled from %1$s in a duel", ERR_AUCTION_SOLD_S = "Your auction of %s sold.", FACTION_STANDING_CHANGED = "You are now %s with %s.", FACTION_STANDING_INCREASED = "Your %s reputation has increased by %d.", FACTION_STANDING_DECREASED = "Your %s reputation has decreased by %d.", SKILL_RANK_UP = "Your skill in %s has increased to %d." },
+    deDE = { LOOT_ITEM_SELF = "Ihr erhaltet Beute: %s.", LOOT_ITEM_SELF_MULTIPLE = "Ihr erhaltet Beute: %sx%d.", LOOT_ITEM_PUSHED_SELF = "Ihr bekommt einen Gegenstand: %s.", LOOT_ITEM_CREATED_SELF = "Ihr stellt her: %s.", LOOT_ITEM_CREATED_SELF_MULTIPLE = "Ihr stellt her: %sx%d.", DUEL_WINNER_KNOCKOUT = "%1$s hat %2$s in einem Duell besiegt.", DUEL_WINNER_RETREAT = "%2$s ist vor %1$s aus einem Duell geflüchtet.", ERR_AUCTION_SOLD_S = "Versteigerung: %1$s wurde verkauft.", FACTION_STANDING_CHANGED = "Die Fraktion %2$s ist Euch gegenüber jetzt '%1$s' eingestellt.", FACTION_STANDING_INCREASED = "Euer Ruf mit der Fraktion '%s' hat sich um %d verbessert.", FACTION_STANDING_DECREASED = "Euer Ruf mit der Fraktion '%s' hat sich um %d verschlechtert.", SKILL_RANK_UP = "Eure Fertigkeit '%1$s' hat sich auf %2$d erhöht." },
+    frFR = { LOOT_ITEM_SELF = "Vous recevez le butin : %s.", LOOT_ITEM_SELF_MULTIPLE = "Vous recevez le butin : %sx%d.", LOOT_ITEM_PUSHED_SELF = "Vous recevez l'objet : %s.", LOOT_ITEM_CREATED_SELF = "Vous créez : %s.", LOOT_ITEM_CREATED_SELF_MULTIPLE = "Vous créez : %sx%d.", DUEL_WINNER_KNOCKOUT = "%1$s a triomphé de %2$s lors d'un duel", DUEL_WINNER_RETREAT = "%2$s s'enfuit de son duel contre %1$s", ERR_AUCTION_SOLD_S = "Vente de votre %s réussie", FACTION_STANDING_CHANGED = "Vous êtes maintenant %s auprès |2 %s.", FACTION_STANDING_INCREASED = "Votre réputation auprès |2 %s a augmenté de %d points.", FACTION_STANDING_DECREASED = "Votre réputation auprès |2 %s a baissé de %d points.", SKILL_RANK_UP = "Votre compétence en %s est maintenant de %d." },
+    esES = { LOOT_ITEM_SELF = "Recibes botín: %s.", LOOT_ITEM_SELF_MULTIPLE = "Recibes el botín: %sx%d.", LOOT_ITEM_PUSHED_SELF = "Recibes: %s.", LOOT_ITEM_CREATED_SELF = "Creas: %s.", LOOT_ITEM_CREATED_SELF_MULTIPLE = "Creas: %sx%d", DUEL_WINNER_KNOCKOUT = "%1$s ha vencido a %2$s en un duelo", DUEL_WINNER_RETREAT = "%2$s ha escapado de %1$s en un duelo", ERR_AUCTION_SOLD_S = "Tu %s se ha vendido.", FACTION_STANDING_CHANGED = "Ahora eres %s con %s.", FACTION_STANDING_INCREASED = "Tu reputación con %s ha aumentado. (+%d)", FACTION_STANDING_DECREASED = "Tu reputación con %s ha disminuido. (-%d)", SKILL_RANK_UP = "Tu habilidad %s ha aumentado a %d." },
+    ruRU = { LOOT_ITEM_SELF = "Ваша добыча: %s.", LOOT_ITEM_SELF_MULTIPLE = "Ваша добыча: %sx%d.", LOOT_ITEM_PUSHED_SELF = "Вы получаете предмет: %s.", LOOT_ITEM_CREATED_SELF = "Вы создаете: %s.", LOOT_ITEM_CREATED_SELF_MULTIPLE = "Вы создаете: %sx%d.", DUEL_WINNER_KNOCKOUT = "%1$s побеждает в поединке с |3-4(%2$s).", DUEL_WINNER_RETREAT = "%2$s сбегает от поединка с |3-4(%1$s).", ERR_AUCTION_SOLD_S = "На ваш товар \"%s\" нашелся покупатель.", FACTION_STANDING_CHANGED = "|3-6(%2$s) |3-6(%1$s).", FACTION_STANDING_INCREASED = "Отношение |3-7(%s) к вам улучшилось на %d.", FACTION_STANDING_DECREASED = "Отношение |3-7(%s) к вам ухудшилось на %d.", SKILL_RANK_UP = "|3-6(%s) повышается до %d." },
+    koKR = { LOOT_ITEM_SELF = "아이템을 획득했습니다: %s", LOOT_ITEM_SELF_MULTIPLE = "아이템을 획득했습니다: %sx%d", LOOT_ITEM_PUSHED_SELF = "아이템을 획득했습니다: %s", LOOT_ITEM_CREATED_SELF = "%s|1을;를; 만들었습니다.", LOOT_ITEM_CREATED_SELF_MULTIPLE = "%s|1을;를; %d개 만들었습니다.", DUEL_WINNER_KNOCKOUT = "%1$s|1이;가; %2$s|1과;와;의 결투에서 승리했습니다.", DUEL_WINNER_RETREAT = "%2$s|1이;가; 결투 중에 %1$s에게서 도망쳤습니다.", ERR_AUCTION_SOLD_S = "경매에 올린 %s|1이;가; 판매되었습니다.", FACTION_STANDING_CHANGED = "%2$s에 대해 %1$s 평판이 되었습니다.", FACTION_STANDING_INCREASED = "%s에 대한 평판이 %d만큼 상승했습니다.", FACTION_STANDING_DECREASED = "%s에 대한 평판이 %d만큼 하락했습니다.", SKILL_RANK_UP = "기술이 향상되었습니다: %s (%d)" },
+    zhCN = { LOOT_ITEM_SELF = "你获得了物品：%s。", LOOT_ITEM_SELF_MULTIPLE = "你得到了物品：%sx%d。", LOOT_ITEM_PUSHED_SELF = "你获得了物品：%s。", LOOT_ITEM_CREATED_SELF = "你制造了：%s。", LOOT_ITEM_CREATED_SELF_MULTIPLE = "你制造了：%sx%d。", DUEL_WINNER_KNOCKOUT = "%1$s在决斗中战胜了%2$s", DUEL_WINNER_RETREAT = "%2$s在决斗中输给了%1$s", ERR_AUCTION_SOLD_S = "你拍卖的%s已经售出。", FACTION_STANDING_CHANGED = "你在%2$s中的声望达到了%1$s。", FACTION_STANDING_INCREASED = "你在%s中的声望值提高了%d点。", FACTION_STANDING_DECREASED = "你在%s中的声望值降低了%d点。", SKILL_RANK_UP = "你的%s技能提高到了%d。" },
+  }
+  local function render(fmt, args)
+    local n = 0
+    local s = fmt:gsub("%%(%d?)%$?([sd])", function(i, k) n = n + 1; return tostring(args[tonumber(i) or n]) end)
+    s = s:gsub("|3%-%d+%((.-)%)", "%1"):gsub("|1([^;]*);([^;]*);", "%1"):gsub("|4([^;]*);", function(f) return f:match("([^:]*)$") end)
+      :gsub("|2 ", "de ")
+    return s
+  end
+  local keep, bad, n = {}, {}, 0
+  for _, list in pairs(FORMATS) do for name in pairs(list) do keep[name] = _G[name] end end
+  for loc, list in pairs(FORMATS) do
+    for name, fmt in pairs(list) do _G[name] = fmt end
+    U.ResetMsgFormats()
+    for name, fmt in pairs(list) do
+      local count = 0
+      for _ in fmt:gmatch("%%%d?%$?[sd]") do count = count + 1 end
+      local args, k = {}, 0
+      for i, kind in fmt:gmatch("%%(%d?)%$?([sd])") do k = k + 1; args[tonumber(i) or k] = kind == "d" and 42 or ("Arg" .. (tonumber(i) or k)) end
+      local msg = render(fmt, args)
+      local got = U.MatchMsg(msg, { name })
+      local good = got ~= nil
+      for i = 1, count do if not got or tostring(got[i]) ~= tostring(args[i]) then good = false end end
+      n = n + 1
+      if not good then bad[#bad + 1] = loc .. " " .. name .. ": " .. msg end
+    end
+  end
+  for name, v in pairs(keep) do _G[name] = v end
+  U.ResetMsgFormats()
+  check(n >= 80 and #bad == 0, "the game's real message formats on seven clients are read back (" .. n .. "): " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
