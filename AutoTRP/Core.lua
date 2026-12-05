@@ -492,6 +492,23 @@ function U.LowerFirst(s)
   return (s:gsub("^%u", string.lower))
 end
 
+-- "a" or "an" before a word, by its sound: "an Unholy", "a Unicorn", "an hour", "a one-handed", "a Uther's".
+-- Colour codes and an opening quote are looked past.
+local A_BEFORE = { "^unicorn", "^uniform", "^union", "^unique", "^unit", "^univers", "^use", "^usu", "^uti", "^ura", "^ure", "^uro", "^uther", "^eu", "^ewe", "^one[%s%-]", "^one$", "^once" }
+local AN_BEFORE = { "^hour", "^honou?r", "^honest", "^heir" }
+function U.An(word)
+  if type(word) ~= "string" then return "a" end
+  local w = word:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("^[\"'%[%(]+", ""):lower()
+  for _, p in ipairs(A_BEFORE) do if w:find(p) then return "a" end end
+  for _, p in ipairs(AN_BEFORE) do if w:find(p) then return "an" end end
+  if w:find("^[aeiou8]") then return "an" end
+  return "a"
+end
+function U.Article(word)
+  if type(word) ~= "string" then return word end
+  return U.An(word) .. " " .. word
+end
+
 function U.Cap(s)
   if type(s) ~= "string" then return s end
   return (s:gsub("^%l", string.upper))

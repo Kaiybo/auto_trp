@@ -38,7 +38,7 @@ function K.Name(it, fmt)
   local noun = kind and W.PACK.RECIPE_NOUN[kind]
   if noun then
     local n = fmt(rest, it.q)
-    return (rest:lower():match("^[aeiou]") and "an " or "a ") .. n .. " " .. noun
+    return U.An(rest) .. " " .. n .. " " .. noun
   end
   local name = (it.name or ""):gsub("^(An?) ", function(a) return a:lower() .. " " end):gsub("^The ", "the ")
   return fmt(name, it.q)

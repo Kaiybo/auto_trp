@@ -146,9 +146,7 @@ local function within(t, seconds)
   return type(t) == "number" and t > 0 and U.Now() - t <= seconds
 end
 
-local function article(word)
-  return (word:lower():match("^[aeiou]") and "an " or "a ") .. word
-end
+local article = U.Article
 
 local function band(level)
   level = level or 1

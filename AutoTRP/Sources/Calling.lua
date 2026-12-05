@@ -440,10 +440,7 @@ local function hours(s)
   return count(m) .. " " .. U.Plural(m, "minute")
 end
 C.Hours = hours
-local function article(word)
-  if type(word) ~= "string" then return word end
-  return (word:find("^[AEIOUaeiou]") and "an " or "a ") .. word
-end
+local article = U.Article
 local function plural(word)
   if ns.Compose and ns.Compose.Plural then return ns.Compose.Plural(word) end
   return word .. "s"
