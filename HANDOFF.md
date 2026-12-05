@@ -326,6 +326,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The Unfinished Business glance (an RPG Dialogue story still unfolding) uses Compose.Stance too: "until the axes of Ashenvale are settled". Plural is judged by the head noun, before of/in/on...: "the gold of Elwynn's mines" stays singular, "Arugal's children" is plural. Tested through the glance; fails on the old code.
 - Every W.TOPICS entry and RPG Dialogue thread title run through Compose.Stance and read over: the head noun now also stops at above/atop/beside/who/that..., "and" makes it plural, and few/unbeaten/two... are plural. "The hills above Jintha'Alor", "The few at the top", "Two at the same fire", "The Kolkar and the water" now take are; "The one who stayed a bear" stays is.
 - HANDOFF summary brought up to #276.
+- README's Language section: creature kinds and families come in the game's language, so the bestiary's kinds are left out and a pet's kind is in that language on other clients. Open note added with a possible fix.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
@@ -397,6 +398,15 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Proposed fix: keep the English tables, add one spell ID per name (e.g. Charge 100), and at load map
   GetSpellInfo(id), the client's own name, to the same key. A missing or wrong ID only loses that one spell on other
   clients, but there are about 80 names and I couldn't check IDs here, so they'd want checking against a database or in game.
+
+## Open: creature kinds on non-English clients (for a decision)
+
+UnitCreatureType and UnitCreatureFamily return the client's own words (deDE *Wildtier*, *Wolf*; frFR *Bête*, *Loup*).
+The bestiary keeps only kinds named in W.BESTIARY.TYPE (English), so on other clients Foes by kind and the bestiary's
+Personality lines are empty (no wrong text, just nothing); Style's "kinds you fight most" likewise. A pet's kind
+(World.petKind, Company, Calling's tamed beasts) is written as the game gives it, so a German hunter's cat reads
+*"Claw the katze"* inside English prose. A fix would map each client's names to English (a table per locale, or the
+creature-family IDs if Classic Era has them; neither checked here). README's Language section now says so.
 
 ## Open: pronouns beyond she, he and they (for a decision)
 - U.Pronouns reads TRP3's Pronouns entry: one starting with the whole word she or her reads as she, he or him as he,
