@@ -39,7 +39,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 
 **Tooling:** tools/check.sh (syntax, stray globals, TOC, help/README, one version, and now library calls, escapes and
 patterns WoW's Lua 5.1 lacks, and stray print()), run by checks.yml and before a release. The version was never bumped,
-so nothing was released: the latest release is still v0.25.0. Every checks run on main tonight passed (the last 400
+so nothing was released: the latest release is still v0.25.0. Note on the tests: until #202, a smoke test's "/atrp all off" left the three sources and most options switched off for every test after it (about the last fifth of tests/run.lua), so those ran without RPG Dialogue, Social Diary or Chronicle data. Fixed; everything still passes with them on, and a guard now fails if any test leaves a setting changed. Every checks run on main tonight passed (the last 400
 runs on main have no failure).
 
 Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/run.lua`, ship.
