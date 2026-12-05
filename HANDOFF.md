@@ -86,6 +86,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Notes: festival windows are fixed dates (the Lunar Festival moves each year; Brewfest and the Day of the Dead may not be in Classic Era); written up under "Open: festival dates" for a check in game. Also confirmed emote texts aren't in GlobalStrings.
 - Test: coin looted (#228) checked with the game's real money formats for seven clients (GOLD/SILVER/COPPER_AMOUNT and YOU_LOOT_MONEY, Classic Era, copied as text), ruRU's plural forms both first and last ("медная монета" ... "медных монет" share "медн"), zhCN with no space ("2金币"): all 14 read 2 gold 3 silver 15 copper. Fails when ParseMoney falls back to English only.
 - Audit and tidy: every other game string the addon reads exists in Classic Era (ERR_AUCTION_STARTED, ERR_INV_FULL, ERR_LEARN_RECIPE_S, ERR_LEARN_SPELL_S, ERR_QUEST_FAILED_S, DRUNK_MESSAGE_SELF1-4). Three call sites with their own pattern helpers (Mood and Work's failed jobs, Trade's learned recipes and spells) now go through U.MatchMsg, English as fallback; their formats join the real-format fixture (105 cases over seven clients, all read back). Not a player-facing fix: those formats use no grammar codes, so the old helpers already worked in game (the new failed-job test fails on the old Work code only because the harness cached the English pattern first).
 - Fix and test (#240): checked the language pass against the game's real Classic Era GlobalStrings (copied as text from Ketho/BlizzardInterfaceResources for seven clients; not executed). Every name exists. Three grammar codes broke matching: Russian case forms |3-6(%s) (reputation, skill-ups, duels never matched on ruRU), French |2 ("de"/"d'", reputation on frFR), and Korean particles |1이;가; (an empty capture before them: crafting, duels, auction sales on koKR). U.MatchMsg/U.IsMsg now resolve |3 to the word and expand |1 and |2 into each alternative. The real formats are now a fixture in tests/run.lua: all 84 (12 formats x 7 clients) are read back with their arguments in order; 14 failed before. Also found: Classic's English reputation line is "Your %s reputation has increased by %d.", so the old English pattern ("Reputation with ... increased") never matched; since #231 reputation changes move the mood in English too.
@@ -303,6 +304,16 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   only; Crafts is up to three professions with skill; Deepest run is the place with most masters beaten in one run;
   Wipes adds who caused most. The examples in those tips (Honored with Stormwind, The Deadmines, all 6 masters)
   follow the code's format but are made up. Jobs done is quests turned in, as the tip says.
+
+## Open: festival dates (to check in game)
+- Seasons.FESTIVALS gives each festival a fixed window (month, day). The Lunar Festival follows the lunar new year, so
+  its fixed 20 January to 3 February will often be off by weeks; and Brewfest and the Day of the Dead may not run in
+  Classic Era at all (from memory, not checked). In a wrong window the festive mood and the "keeping the festival" lines
+  can show when nothing is on, or miss it when it is.
+- Possible fix: read the in-game calendar (C_Calendar's holiday events, if Classic Era has them) and keep the fixed
+  windows as a fallback. I couldn't test that API offline, so it's left for a look in game.
+- Also checked: the game's emote texts ("You wave.") aren't in GlobalStrings (only the /commands are), so emotes can't
+  be read in other languages the way the other messages now are; only hooking DoEmote's token would do it.
 
 ## Open: spells on non-English clients (for a decision)
 - Calling (every class's work: its four statistics, habits, marks), Kin (racial gifts), Self (playful spells), Mood (spells
