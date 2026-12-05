@@ -51,7 +51,7 @@ W.CALLING = {
       "Has picked more pockets than {they} would care to admit",
       "Has light fingers, and keeps them in practice",
       "Treats other people's pockets as part of the day's work",
-      "Can't pass a stranger without wondering what {they} carry",
+      "Can't pass a stranger without wondering what's in their pockets",
       "Keeps {their} fingers nimble on other people's belongings",
     },
     locks = {
