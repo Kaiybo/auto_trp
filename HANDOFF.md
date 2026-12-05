@@ -94,6 +94,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Text ending in a space (an intent kept from an older version, say) no longer leaves a gap before its full stop.
   - A rogue's habit line no longer reads *"wondering what she carry"*; it's the stranger's pockets now.
   - Beliefs about a people read right: *"thinks humans are wrong"*, *"feels the Forsaken were abandoned"*, *"feels the night elves abandoned their own"* (were *"is"*, *"was"*, *"its own"*).
+  - *Unfinished Business* agrees with a story's title: *"until the axes of Ashenvale are settled"*.
 - **Settings and help.** Every statistic's switch now explains itself on hover (32 had no tip). `/atrp help` lists
   age, eyes, height and build among the fields; the README no longer offers `statistics` as a field for
   `/atrp claim` and `/atrp release`, and its field table has a row for *Open to walk-ups*.
@@ -319,6 +320,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - ...and a verb after {they} (or {they} plus often/never/still...) that agrees only with she/he: "{they} reads" (wants "read{s}"), "{they} is". None today; planted "as {they} reads" and "as {they} often reads" both fail.
 - ...and a word after {they} that agrees only with they (no ending tag, not past, modal or adverb): found the rogue habit "wondering what {they} carry" (read "what she carry", and meant the stranger anyway); now "wondering what's in their pockets". A grep over all of AutoTRP finds no other.
 - Compose.Stance fills a stance's {t} and makes the verb agree with a plural topic (humans, the night elves, the Forsaken, the undead...): is/was/has -> are/were/have, "its own" -> "their own". Personality's beliefs and their "Used to..." use it. Tested over 11 topic/stance pairs; fails with the agreement turned off.
+- The Unfinished Business glance (an RPG Dialogue story still unfolding) uses Compose.Stance too: "until the axes of Ashenvale are settled". Plural is judged by the head noun, before of/in/on...: "the gold of Elwynn's mines" stays singular, "Arugal's children" is plural. Tested through the glance; fails on the old code.
 - HANDOFF summary brought up to #276.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 

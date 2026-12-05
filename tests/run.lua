@@ -3650,6 +3650,13 @@ do
   LOG, level, gold = {}, 22, 2
   g = amb()
   check(g.TI == "Unfinished Business" and g.TX:find("gold of Elwynn"), "an unfinished story, without a bigger goal: " .. show(g))
+  RPGDialogueCharDB.threads = { ashenvale_axes = { state = "unfolding", beats = { a = 1 }, t = NOW - 60 } }
+  local plural, keepLines = {}, ns.Words.SAY.unfinished
+  ns.Words.SAY.unfinished = { "Won't rest easy until {t} is settled." }
+  g = amb()
+  if not g.TX:find("Ashenvale are settled", 1, true) then plural[#plural + 1] = g.TX end
+  ns.Words.SAY.unfinished = keepLines
+  check(#plural == 0, "an unfinished story's verb agrees with a plural title: " .. table.concat(plural, " | "))
   RPGDialogueCharDB.threads = threads
   RPGDialogueCharDB = nil
 
@@ -10730,11 +10737,23 @@ do -- A stance agrees with its topic: "thinks humans are wrong", "feels the Fors
     { W.STANCES.dead, "the undead", "thinks the undead are dead and buried" }, { W.STANCES.lost, "Stromgarde", "thinks Stromgarde is lost" },
     { W.STANCES.mistaken, "the Defias", "thinks the Defias was a mistake" }, { W.STANCES.trust, "druids", "trusts druids" },
     { W.STANCES.necessary, "demons", "thinks demons are a necessary evil" }, { W.STANCES.wrong, "magic", "thinks magic is wrong" },
+    { "until {t} is settled", "the axes of Ashenvale", "until the axes of Ashenvale are settled" },
+    { "until {t} is settled", "the gold of Elwynn's mines", "until the gold of Elwynn's mines is settled" },
+    { "until {t} is settled", "Arugal's children", "until Arugal's children are settled" },
+    { "until {t} is settled", "the eye on the docks", "until the eye on the docks is settled" },
+    { W.STANCES.lost, "the war in Ashenvale", "thinks the war in Ashenvale is lost" },
   }
   local bad = {}
   for _, c in ipairs(cases) do local got = C.Stance(c[1], c[2]); if got ~= c[3] then bad[#bad + 1] = got end end
   check(#bad == 0, "a stance's verb agrees with its topic: " .. table.concat(bad, " | "))
   check(C.UsedTo(C.Stance(W.STANCES.wrong, "orcs")) == "Used to think orcs are wrong", "...and keeps agreeing after 'Used to'")
+  local bad2 = {}
+  for _, l in ipairs(W.SAY.unfinished) do
+    local out = C.Stance(l, "the missing shipments")
+    if out:find("shipments is") then bad2[#bad2 + 1] = out end
+    if not C.Stance(l, "the lost letter"):find("lost letter", 1, true) then bad2[#bad2 + 1] = l end
+  end
+  check(#bad2 == 0, "a story still unfolding agrees with its title: " .. table.concat(bad2, " | "))
 end
 
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
