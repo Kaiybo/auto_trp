@@ -257,6 +257,31 @@ do
 end
 -- Every line a glance can draw on is gathered as the tests run (the whole list each pick is
 -- made from, not only the line picked), for the check near the end that each one gets a subject.
+-- Every Compose function's own output (much of it read straight by the tests, never written)
+-- is checked for an a or an that doesn't fit the word after it.
+local composeArticles, composeSeen = {}, 0
+do
+  local function scanOut(name, v, depth)
+    if type(v) == "string" then
+      composeSeen = composeSeen + 1
+      local t = v:gsub("{col:%x+}", ""):gsub("{/col}", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+      for art, w in (" " .. t):gmatch("[%s%(\"]([Aa]n?) [\"'%(]?([%a][%w'%-]*)") do
+        if ns.U.An(w) ~= art:lower() then composeArticles[name .. ": " .. art .. " " .. w] = true end
+      end
+    elseif type(v) == "table" and depth < 2 then
+      for _, x in pairs(v) do scanOut(name, x, depth + 1) end
+    end
+  end
+  for name, f in pairs(ns.Compose) do
+    if type(f) == "function" then
+      ns.Compose[name] = function(...)
+        local r = { f(...) }
+        for i = 1, #r do scanOut(name, r[i], 0) end
+        return unpack(r)
+      end
+    end
+  end
+end
 local glanceLines, glanceDepth = {}, 0
 do
   local origPick = ns.U.Pick
@@ -9340,6 +9365,10 @@ do
   for k in pairs(lowStarts) do low[#low + 1] = k end
   table.sort(low)
   check(#low == 0, "no sentence in a value written opens in lowercase: " .. table.concat(low, " | "))
+  local art = {}
+  for k in pairs(composeArticles) do art[#art + 1] = k end
+  table.sort(art)
+  check(composeSeen > 1000 and #art == 0, "every a or an in Compose's " .. composeSeen .. " outputs fits the word after it: " .. table.concat(art, " | "))
 end
 
 -- The scan catches each slip it looks for, and passes clean text.
