@@ -10299,18 +10299,28 @@ do
   days[ns.Mood.Day()] = kDay
   LOOT_ITEM_SELF, LOOT_ITEM_PUSHED_SELF = keep[1], keep[2]
   U.ResetMsgFormats()
+  -- Every Lua file of the addon: a game message read by English words alone ("^You ...", "^Your ...") must go through
+  -- U.IsMsg or U.MatchMsg first. Emotes are the known exception (the README's Language section says so).
+  local EMOTE_OK = { 'msg:find("^You ") or (type(sender)', 'or msg:find("^You ") then return end', 'msg:match("^You (%a+)")',
+    'byMe or msg:find("^You ")', 'not msg:find("^You ") then return end' }
   local english = {}
-  for _, f in ipairs({ "Journal.lua", "Mood.lua", "Sources/Delves.lua", "Sources/Seasons.lua", "Sources/Calling.lua", "Sources/Life.lua",
-      "Sources/Trade.lua" }) do
-    local h = io.open("AutoTRP/" .. f)
+  local list = io.popen("ls AutoTRP/*.lua AutoTRP/Sources/*.lua AutoTRP/Data/*.lua 2>/dev/null")
+  local files = list and list:read("*a") or ""
+  if list then list:close() end
+  local scanned = 0
+  for f in files:gmatch("[^\n]+") do
+    local h = io.open(f)
     local src = h and h:read("*a") or ""
-    if h then h:close() end
-    for _, pat in ipairs({ '[fm][ia][nt][dc]h?%("%^You receive', '[fm][ia][nt][dc]h?%("%^You create', 'match%("%^You are now', 'match%("%^Your skill in' }) do
-      for line in src:gmatch("[^\n]+") do
-        if line:find(pat) and not line:find("U%.IsMsg") and not line:find("else") then english[#english + 1] = f .. ": " .. line:gsub("^%s+", "") end
+    if h then h:close(); scanned = scanned + 1 end
+    for line in src:gmatch("[^\n]+") do
+      if line:find('[fm][ia][nt][dc]h?%("%^Your? ') and not line:find("U%.IsMsg") and not line:find("else") then
+        local ok = false
+        for _, e in ipairs(EMOTE_OK) do if line:find(e, 1, true) then ok = true end end
+        if not ok then english[#english + 1] = f .. ": " .. line:gsub("^%s+", "") end
       end
     end
   end
+  if scanned < 30 then english[#english + 1] = "only " .. scanned .. " files scanned" end
   check(table.concat(got, ",") == "Precisely Calibrated Boomstick,Dwarven Hand Cannon" and #english == 0,
     "things received are known in any language, and no handler reads them in English only: " .. table.concat(got, ",") .. " | " .. table.concat(english, " | "))
 end
