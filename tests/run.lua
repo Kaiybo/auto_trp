@@ -206,6 +206,7 @@ end
 -- Every value handed to the profile across the whole run is scanned for template leftovers.
 local leftovers, spacing, applied, longest = {}, {}, 0, {}
 -- The scan itself, kept separate so it can be checked against made-up slips.
+local lowStarts = {}
 local function scanText(k, v, lo, sp)
   if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") or v:find("%f[%a]nan%f[%A]") or v:find("%f[%a]inf%f[%A]") then
     lo[k .. ": " .. v:sub(1, 60)] = true
@@ -232,6 +233,10 @@ do
       for k, v in pairs(values) do
         if type(v) == "string" then
           applied = applied + 1; scanText(k, v, leftovers, spacing)
+          -- A sentence that opens in lowercase after a full stop (a quote or a colour tag may come first).
+          local b = v:gsub("{col:%x+}", ""):gsub("{/col}", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+          local a = b:find("%l[%.!%?] [\"'%(]?%l")
+          if a then lowStarts[k .. ": " .. b:sub(math.max(1, a - 30), a + 30)] = true end
           longest[k] = math.max(longest[k] or 0, #v)
         elseif type(v) == "table" then
           -- A glance: its title and text are written too.
@@ -9325,6 +9330,10 @@ do
   table.sort(sp)
   check(#sp == 0, "no doubled spaces or words, space before punctuation, stray '..' or edge whitespace in any value written: " .. table.concat(sp, " | "))
   check(applied > 1000 and #bad == 0, "no template leftovers in any of the " .. applied .. " values written over the run: " .. table.concat(bad, " | "))
+  local low = {}
+  for k in pairs(lowStarts) do low[#low + 1] = k end
+  table.sort(low)
+  check(#low == 0, "no sentence in a value written opens in lowercase: " .. table.concat(low, " | "))
 end
 
 -- The scan catches each slip it looks for, and passes clean text.
