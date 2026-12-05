@@ -340,6 +340,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Goals' quest tag: the game's tag name (in its language: "Schlachtzug") overrode the tag id, so a raid or dungeon quest had no kind on other clients; the id now decides when the name isn't English. Tested; fails on the old code.
 - Test: a German client's own words stay out of the profile. The name-giving calls (UnitCreatureFamily/Type, UnitClass/Race first return, GetTradeSkillLine, GetCraftDisplaySkillLine, GetSkillLineInfo) return German words, with a hunter's cat out; every event and a rebuild run, and no German word may appear in what's written (Crafts statistic excepted, a label). Clean; catches U.PetFamily planted to pass anything ("physical: Katze").
 - HANDOFF's Next ideas brought up to date (language fixes to check in game, the scans as the place to add new checks, the small known gaps).
+- Test: every glance (in what's written, and every {TI, TX} any Compose function returns) opens with a capital in title and text and ends its text on a stop. Clean; stripping the stops from W.SAY's lately_ lines fails it (the written-values check alone missed that: few glances reach Apply in the run).
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas

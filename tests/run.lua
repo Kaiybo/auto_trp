@@ -206,7 +206,7 @@ end
 -- Every value handed to the profile across the whole run is scanned for template leftovers.
 local leftovers, spacing, applied, longest = {}, {}, 0, {}
 -- The scan itself, kept separate so it can be checked against made-up slips.
-local lowStarts = {}
+local lowStarts, badGlance = {}, {}
 local function scanText(k, v, lo, sp)
   if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") or v:find("%f[%a]nan%f[%A]") or v:find("%f[%a]inf%f[%A]") then
     lo[k .. ": " .. v:sub(1, 60)] = true
@@ -248,6 +248,13 @@ do
           -- A glance: its title and text are written too.
           for _, part in ipairs({ "TI", "TX" }) do
             if type(v[part]) == "string" then applied = applied + 1; scanText(k .. "." .. part, v[part], leftovers, spacing) end
+          end
+          -- A glance's title and text open with a capital, and its text ends on a stop (past a colour tag or quote).
+          if type(v.TI) == "string" and v.TI ~= "" and not v.TI:find("^%u") then badGlance[k .. ".TI: " .. v.TI] = true end
+          if type(v.TX) == "string" and v.TX ~= "" then
+            local tx = v.TX:gsub("{col:%x+}", ""):gsub("{/col}", "")
+            if not tx:gsub("^[\"']", ""):find("^%u") then badGlance[k .. ".TX (start): " .. tx:sub(1, 50)] = true end
+            if not tx:find("[%.!%?][\"']?$") then badGlance[k .. ".TX (end): " .. tx:sub(-50)] = true end
           end
         end
       end
@@ -308,6 +315,13 @@ do
         prev, gap = w, after
       end
     elseif type(v) == "table" and depth < 2 then
+      -- A glance (TI and TX): a capital to open, a stop to end.
+      if type(v.TI) == "string" and type(v.TX) == "string" and v.TX ~= "" then
+        local tx = v.TX:gsub("{col:%x+}", ""):gsub("{/col}", "")
+        if not v.TI:find("^%u") then composeArticles[name .. " (glance title): " .. v.TI] = true end
+        if not tx:gsub("^[\"']", ""):find("^%u") then composeArticles[name .. " (glance start): " .. tx:sub(1, 50)] = true end
+        if not tx:find("[%.!%?][\"']?$") then composeArticles[name .. " (glance end): " .. tx:sub(-50)] = true end
+      end
       for _, x in pairs(v) do scanOut(name, x, depth + 1) end
     end
   end
@@ -9486,6 +9500,10 @@ do
   for k in pairs(lowStarts) do low[#low + 1] = k end
   table.sort(low)
   check(#low == 0, "no sentence in a value written opens in lowercase: " .. table.concat(low, " | "))
+  local bg = {}
+  for k in pairs(badGlance) do bg[#bg + 1] = k end
+  table.sort(bg)
+  check(#bg == 0, "every glance written opens with a capital and ends on a stop: " .. table.concat(bg, " | "))
   local art = {}
   for k in pairs(composeArticles) do art[#art + 1] = k end
   table.sort(art)
