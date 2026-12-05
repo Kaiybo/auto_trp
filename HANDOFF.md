@@ -96,6 +96,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - On other game languages, meeting an enemy reads *"face to face with an enemy night elf"*, and the journal no longer names a skill in that language.
   - A guild rank such as *GM* or *PvP Lead* keeps its capitals (*"holds the rank of GM"*, not *"gm"*).
   - The journal no longer writes *"..., and and that was the end of..."* when a story chain ends.
+  - `/atrp names` no longer puts a full stop after a quest that ends in *!* (*"finish Princess Must Die!."*).
   - On other game languages, raid and dungeon quests are known as such again (the quest tag's id decides, not its translated name).
   - *"a"* or *"an"* goes by the sound: *a Unicorn Horn*, *a one-handed sword*, *an hour*, *an Honorable...*, and an item name in colour counts by its first letter, not its colour code.
   - Text ending in a space (an intent kept from an older version, say) no longer leaves a gap before its full stop.
@@ -353,6 +354,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - ...and in every mood (Mood.SetManual over W.MOODS, cleared after). Clean.
 - ...and at every third hour of the day across a spread of 12 lands (24 builds). Clean.
 - ...and every journal page on record (three by then) and the week's, under 10 seeds each. Clean. (These variety passes have found nothing since #293; the wording looks settled.)
+- The output scan now reads Auto TRP's chat lines too (ns.Print; its two-space separators and the "(only you see this)" aside let through). It found /atrp names writing "finish Princess Must Die!. \"Even a pig...\"": no full stop now after a quest that ends in ! or ?. Fails on the old code.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
