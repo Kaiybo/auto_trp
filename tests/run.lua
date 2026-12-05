@@ -10315,6 +10315,19 @@ do
     "things received are known in any language, and no handler reads them in English only: " .. table.concat(got, ",") .. " | " .. table.concat(english, " | "))
 end
 
+-- Your own emotes are counted in any language (sent by you), others' emotes at you are not.
+do
+  local s = ns.char.self
+  local before = s and s.n and s.n.emotes or 0
+  local me = UnitName("player")
+  event("CHAT_MSG_TEXT_EMOTE", "Ihr winkt.", me)
+  event("CHAT_MSG_TEXT_EMOTE", "Brann winkt Euch zu.", "Brann")
+  event("CHAT_MSG_TEXT_EMOTE", "You wave.", me)
+  local after = ns.char.self.n.emotes
+  ns.char.self.n.emotes = before
+  check(after == before + 2, "your own emotes are counted in any language, others' aren't: +" .. tostring(after - before))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
