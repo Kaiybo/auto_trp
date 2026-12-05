@@ -423,6 +423,28 @@ function U.SpellKnownFn()
   return (type(b) == "table" and type(b.IsSpellKnown) == "function" and b.IsSpellKnown) or _G.IsPlayerSpell or _G.IsSpellKnown
 end
 
+-- A quest's title by its ID: C_QuestLog.GetTitleForQuestID, or Classic Era's C_QuestLog.GetQuestInfo.
+function U.QuestTitle(id)
+  local QL = _G.C_QuestLog
+  if type(QL) ~= "table" or id == nil then return nil end
+  local fn = QL.GetTitleForQuestID or QL.GetQuestInfo
+  local t = type(fn) == "function" and U.Call(fn, id) or nil
+  return type(t) == "string" and U.Plain(t) or nil
+end
+-- Every quest ID the character has completed, as a list: C_QuestLog.GetAllCompletedQuestIDs,
+-- or Classic Era's GetQuestsCompleted() (a set keyed by ID).
+function U.CompletedQuestIDs()
+  local QL = _G.C_QuestLog
+  local ids = type(QL) == "table" and type(QL.GetAllCompletedQuestIDs) == "function" and U.Call(QL.GetAllCompletedQuestIDs) or nil
+  if type(ids) == "table" then return ids end
+  local set = type(_G.GetQuestsCompleted) == "function" and U.Call(_G.GetQuestsCompleted) or nil
+  if type(set) ~= "table" then return nil end
+  local out = {}
+  for id, done in pairs(set) do if done and type(id) == "number" then out[#out + 1] = id end end
+  table.sort(out)
+  return out
+end
+
 -- Strips colour codes, textures and links.
 function U.Plain(s)
   if type(s) ~= "string" then return nil end

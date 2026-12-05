@@ -10490,6 +10490,24 @@ do
     .. tostring(a) .. "/" .. tostring(b))
 end
 
+-- Classic Era's quest calls: titles by ID from C_QuestLog.GetQuestInfo, completed quests from GetQuestsCompleted();
+-- the backfill of name-earning jobs works with only those.
+do
+  local D = ns.Sources.Deeds
+  local kQL, kDone, kDeeds = C_QuestLog, GetQuestsCompleted, ns.char.deeds
+  local titles = { [88] = "Princess Must Die!", [5] = "Kill Some Boars" }
+  C_QuestLog = { GetQuestInfo = function(id) return titles[id] end }
+  GetQuestsCompleted = function() return { [88] = true, [5] = true } end
+  ns.char.deeds = nil
+  local added = D.Backfill()
+  local d = ns.char.deeds
+  local got = d and d.quests and d.quests["Princess Must Die!"]
+  local title = ns.U.QuestTitle(5)
+  C_QuestLog, GetQuestsCompleted, ns.char.deeds = kQL, kDone, kDeeds
+  check(added == 1 and got and got.before and title == "Kill Some Boars",
+    "Classic Era's quest calls give titles by ID and the jobs done before: " .. tostring(added) .. " " .. tostring(title))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

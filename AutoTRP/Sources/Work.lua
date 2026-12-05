@@ -368,10 +368,9 @@ end)
 
 local function accepted(a, b)
   if inCombat() then return false end
-  local QL = _G.C_QuestLog
   local id = tonumber(b or a)
   local title
-  if QL and QL.GetTitleForQuestID and id then title = U.Plain(U.Call(QL.GetTitleForQuestID, id)) end
+  if id then title = U.QuestTitle(id) end
   if not title and type(a) == "number" and b then title = U.Plain((U.Call(GetQuestLogTitle, a))) end
   local d = detail
   if d and U.Now() - (d.t or 0) > 600 then d = nil end
@@ -415,9 +414,8 @@ end)
 ns.On("QUEST_TURNED_IN", function(_, questID)
   local c = complete
   complete = nil
-  local QL = _G.C_QuestLog
   local title
-  if QL and QL.GetTitleForQuestID and questID then title = U.Plain(U.Call(QL.GetTitleForQuestID, questID)) end
+  if questID then title = U.QuestTitle(questID) end
   if c and (not c.id or not questID or c.id == questID) then title = title or c.title else c = nil end
   if not title then return end
   local info = c or {}

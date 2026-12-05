@@ -178,9 +178,8 @@ end
 ns.On("QUEST_ACCEPTED", function(_, a, b)
   local title
   -- Classic sends (log index, quest id); later clients the quest id alone.
-  local QL = _G.C_QuestLog
   local id = b or a
-  if QL and QL.GetTitleForQuestID and id then title = U.Plain(U.Call(QL.GetTitleForQuestID, id)) end
+  if id then title = U.QuestTitle(id) end
   if not title and type(a) == "number" and b then title = U.Plain((U.Call(GetQuestLogTitle, a))) end
   logDirty = true
   if title then G.Taken(title) end

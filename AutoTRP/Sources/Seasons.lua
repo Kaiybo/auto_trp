@@ -564,8 +564,7 @@ ns.On("PLAYER_LOGOUT", function() S.End() end)
 local pendingTitle
 ns.On("QUEST_COMPLETE", function() pendingTitle = U.Plain(U.Call(GetTitleText)) end)
 ns.On("QUEST_TURNED_IN", function(_, questID)
-  local QL = _G.C_QuestLog
-  local title = QL and QL.GetTitleForQuestID and questID and U.Plain(U.Call(QL.GetTitleForQuestID, questID)) or pendingTitle
+  local title = questID and U.QuestTitle(questID) or pendingTitle
   pendingTitle = nil
   if title then S.Sign(title) end
 end)
