@@ -10745,6 +10745,12 @@ do -- A stance agrees with its topic: "thinks humans are wrong", "feels the Fors
     { "until {t} is settled", "Arugal's children", "until Arugal's children are settled" },
     { "until {t} is settled", "the eye on the docks", "until the eye on the docks is settled" },
     { W.STANCES.lost, "the war in Ashenvale", "thinks the war in Ashenvale is lost" },
+    { "until {t} is settled", "the hills above Jintha'Alor", "until the hills above Jintha'Alor are settled" },
+    { "until {t} is settled", "the few at the top", "until the few at the top are settled" },
+    { "until {t} is settled", "two at the same fire", "until two at the same fire are settled" },
+    { "until {t} is settled", "the Kolkar and the water", "until the Kolkar and the water are settled" },
+    { "until {t} is settled", "the one who stayed a bear", "until the one who stayed a bear is settled" },
+    { "until {t} is settled", "the orc who chose frost", "until the orc who chose frost is settled" },
   }
   local bad = {}
   for _, c in ipairs(cases) do local got = C.Stance(c[1], c[2]); if got ~= c[3] then bad[#bad + 1] = got end end

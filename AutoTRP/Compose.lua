@@ -1375,8 +1375,10 @@ end
 -- Forsaken were abandoned", "feels the night elves abandoned their own".
 local SINGULAR_S = { ["the Defias"] = false }
 local PLURAL_WORD = { tauren = true, undead = true, forsaken = true, people = true, folk = true, kin = true,
-  children = true, men = true, women = true, hexed = true, dead = true }
-local AFTER_HEAD = { "of", "in", "on", "at", "from", "behind", "under", "beyond", "near", "with", "for" }
+  children = true, men = true, women = true, hexed = true, dead = true, few = true, many = true, unbeaten = true,
+  two = true, three = true, four = true, five = true }
+local AFTER_HEAD = { "of", "in", "on", "at", "from", "behind", "under", "beyond", "near", "with", "for", "above", "below",
+  "atop", "beside", "across", "around", "over", "after", "inside", "outside", "who", "that" }
 local function topicPlural(topic)
   if SINGULAR_S[topic] ~= nil then return SINGULAR_S[topic] end
   -- The head noun comes before "of", "in", "on"...: "the axes of Ashenvale", "the gold of Elwynn's mines".
@@ -1385,6 +1387,10 @@ local function topicPlural(topic)
     local a = head:find(" " .. w .. " ", 1, true)
     if a then head = head:sub(1, a - 1) end
   end
+  -- Two things together are plural ("the Kolkar and the water"); so is a number ("two at the same fire").
+  if head:find(" and ", 1, true) then return true end
+  local first = (head:gsub("^[Tt]he ", ""):match("^(%a+)") or ""):lower()
+  if PLURAL_WORD[first] and (first == "two" or first == "three" or first == "four" or first == "five") then return true end
   local last = (head:match("(%a+)$") or ""):lower()
   if PLURAL_WORD[last] then return true end
   return last:find("[^su]s$") ~= nil
