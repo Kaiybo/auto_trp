@@ -339,15 +339,21 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Compose.RankWord: a guild rank is lowercased for prose ("the rank of officer") unless it has an acronym or odd capitals ("GM", "PvP Lead"), which were written "gm", "pvp lead". Tested in History; fails on the old code.
 - Goals' quest tag: the game's tag name (in its language: "Schlachtzug") overrode the tag id, so a raid or dungeon quest had no kind on other clients; the id now decides when the name isn't English. Tested; fails on the old code.
 - Test: a German client's own words stay out of the profile. The name-giving calls (UnitCreatureFamily/Type, UnitClass/Race first return, GetTradeSkillLine, GetCraftDisplaySkillLine, GetSkillLineInfo) return German words, with a hunter's cat out; every event and a rebuild run, and no German word may appear in what's written (Crafts statistic excepted, a label). Clean; catches U.PetFamily planted to pass anything ("physical: Katze").
+- HANDOFF's Next ideas brought up to date (language fixes to check in game, the scans as the place to add new checks, the small known gaps).
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
 
 - Needs a look in game first (couldn't be checked here): one look on a German client at the language pass
-  (#228-#233, #240).
-- For a decision (see Open): spells by ID on non-English clients; festival dates from C_Calendar (it is in Classic
-  Era's list: GetNumDayEvents, GetDayEvent, GetHolidayInfo, OpenCalendar); emotes by DoEmote's token; inns by
-  IsResting with an innkeeper nearby.
+  (#228-#233, #240) and the language fixes (#283-#288: pet kinds, crafts, skills, enemy race/class, quest tags).
+- For a decision (see Open): spells by ID on non-English clients; creature kinds by a per-locale map (the bestiary's
+  kinds are left out on other clients); festival dates from C_Calendar; emotes by DoEmote's token; inns by IsResting
+  with an innkeeper nearby.
+- Small and known, left as is: on other clients a critter killed counts as an ordinary kill rather than toward
+  cruelty (Self.lua reads UnitCreatureType == "Critter"); the Crafts statistic names each craft as the game does.
+- The scans are the cheapest way to find wording slips: every Compose output (tests/run.lua, "composeArticles") and
+  every word-list line ("no slips in any of the ... word-list lines") already check a/an, agreement, plurals, tags,
+  spacing and stops. A new class of slip is best added there, then fixed where it fires.
 - Handlers untested by name are mostly reached through events (Calling, Company, Delves, Goals); search a function's
   events in tests/run.lua before assuming it's untested.
 - Useful resources: Ketho/BlizzardInterfaceResources (branch classic_era) has GlobalStrings per client, GlobalAPI and
