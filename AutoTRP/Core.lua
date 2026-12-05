@@ -498,7 +498,11 @@ local A_BEFORE = { "^unicorn", "^uniform", "^union", "^unique", "^unit", "^unive
 local AN_BEFORE = { "^hour", "^honou?r", "^honest", "^heir" }
 function U.An(word)
   if type(word) ~= "string" then return "a" end
-  local w = word:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("^[\"'%[%(]+", ""):lower()
+  local raw = word:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("^[\"'%[%(]+", "")
+  -- An acronym said letter by letter goes by its first letter's name: "an RPG", "an NPC", "a GM", "a UI".
+  local acro = raw:match("^(%u%u%u?%u?)%f[^%a]")
+  if acro then return acro:sub(1, 1):find("[AEFHILMNORSX]") and "an" or "a" end
+  local w = raw:lower()
   for _, p in ipairs(A_BEFORE) do if w:find(p) then return "a" end end
   for _, p in ipairs(AN_BEFORE) do if w:find(p) then return "an" end end
   if w:find("^[aeiou8]") then return "an" end
