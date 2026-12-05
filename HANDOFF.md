@@ -13,6 +13,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - The /atrp intent help line read "add what you're up to to Currently" (#76).
 - /atrp log -5 or 0 said "The last -5 writes" and listed nothing; log 1.5 said "1 writes" (#182).
 - "Given to others" said "1 raised, all of them strangers" for a single stranger (#210).
+- Creature names in the plural: "Bloodscalp Shamen", "Gnoll Chieves", "Raptor Matriarches" (#213).
 - Shortened text (an intent, a quoted goal or diary line) could split an accented letter, or run 3 characters over its
   limit (#183, #184).
 - A lone "|" in your own text (intent, diary, goal) could garble what followed it on the profile (#186).
@@ -64,8 +65,10 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - A quoted diary line or goal that already had quote marks no longer shows them doubled, and a lone "|" in your own
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
 - The *Given to others* statistic no longer says *"1 raised, all of them strangers"*; one stranger is *"a stranger"*.
+- Creature and item names in the plural: *Shamans*, *Humans*, *Chiefs*, *Matriarchs*, *Tauren* and *Raptor Flesh*, no longer *"Shamen"*, *"Humen"*, *"Chieves"*, *"Matriarches"*, *"Taurens"* or *"Fleshes"*.
 
 ## Done
+- Fix: Compose.Plural (used for the Slain statistic's most-killed creature, History's "killed more X than any other creature", loot counts and crafts) made "Bloodscalp Shamen", "Humen", "Gnoll Chieves", "Raptor Matriarches", "Grimtotem Taurens" and "Raptor Fleshes". Those now read Shamans, Humans, Chiefs, Matriarchs, Tauren, Flesh; Footmen, Wolves, Elves, Harpies, Witches and Dwarves still change. Test fails on the old code. Worth a glance in game at a statistic naming a Shaman mob.
 - Test: spans in words at their singular edges (Seasons.Span, Seasons.Hours, Keepsakes.Days): "an hour", "a day", "two weeks", "two months", "a year", never "one hours"/"one days". Audited every other number-before-plural in the addon (Compose daysWords, Kin.Days/Span, Company spans, Runs ago, Mood reasons): each has a guard before a count of one. Checked to fail on planted removals of "an hour" and "a day".
 - Audit: singular counts beside plural words across the addon's text; none left after #210 (see Audits).
 - Fix: the "Given to others" statistic said "1 raised, all of them strangers", "1 Fortitude, all of them on strangers" and "2 raised, 1 of them strangers". One stranger now reads "a stranger" ("1 raised, a stranger", "3 Fortitudes, 1 of them on a stranger"). Test fails on the old code.

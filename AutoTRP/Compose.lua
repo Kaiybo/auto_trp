@@ -1743,8 +1743,16 @@ function Compose.Plural(name)
   local p
   local same = { vermin = true, sheep = true, deer = true, fish = true, folk = true, kin = true, swine = true,
     meat = true, bread = true, water = true, stew = true, cloth = true, leather = true, silk = true, wool = true, linen = true,
-    jerky = true, venison = true, cheese = true, armor = true, armour = true, ore = true, dust = true, mail = true }
-  if same[last:lower()] then p = last
+    jerky = true, venison = true, cheese = true, armor = true, armour = true, ore = true, dust = true, mail = true,
+    flesh = true, undead = true, tauren = true }
+  -- Words that only look like they take -ves or -men ("Gnoll Chief", "Bloodscalp Shaman", "Human"),
+  -- and an -arch said with a k ("Raptor Matriarch").
+  local plainS = { chief = true, roof = true, reef = true, proof = true, belief = true, chef = true, serf = true, brief = true,
+    grief = true, gulf = true, oaf = true, waif = true, shaman = true, human = true, talisman = true, caiman = true,
+    matriarch = true, patriarch = true, monarch = true, hierarch = true, exarch = true, stomach = true }
+  local lw = last:lower()
+  if same[lw] then p = last
+  elseif plainS[lw] then p = last .. "s"
   elseif last:find("[^aeiou]y$") then p = last:sub(1, -2) .. "ies"
   elseif last:find("f$") and not last:find("ff$") then p = last:sub(1, -2) .. "ves"
   elseif last:find("[sxz]$") or last:find("[cs]h$") then p = last .. "es"
