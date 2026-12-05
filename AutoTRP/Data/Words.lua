@@ -6497,6 +6497,7 @@ W.GLANCE_WORDS = {
     back at in on out side one of alongside off up down far near close well ready free home safe sure sore busy
     bone-tired weary wary proud happy sad angry merry wide-eyed fierce grim deep warm low high full empty among grey
     sickly unsteady weak together with more part
+    leading showing
     asking battle-stained bloodied booming bouncing breathing bright-eyed bright-faced bruised cackling calculating
     calling calm-eyed carrying charming chattering clapping clear-eyed cold-eyed contented cracking crouched distracted
     dragging favouring fidgeting fighting frowning gawping giggling glowering glowing grieving grinning grouped

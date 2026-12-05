@@ -10035,6 +10035,17 @@ do
   check(#bad == 0, "after \"they\", a glance's opening verb reads right: " .. table.concat(bad, " | "))
 end
 
+-- Leading a group: every way of saying it takes the name ("Mira is leading three others"), like "setting the pace".
+do
+  local C = ns.Compose
+  local bad = {}
+  for _, l in ipairs(ns.Words.COMPANY and ns.Words.COMPANY.party_lead or {}) do
+    local got = C.Subject((l:gsub("{party}", "three others")) .. ".", "Mira", {})
+    if not got:find("^Mira ") then bad[#bad + 1] = got end
+  end
+  check(ns.Words.COMPANY and #ns.Words.COMPANY.party_lead >= 4 and #bad == 0, "leading a group, every line takes the name: " .. table.concat(bad, " | "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
