@@ -310,26 +310,50 @@ end
 -- ("%2$s wurde von %1$s besiegt").
 local formatPatterns = {}
 local standingWords
+-- Grammar codes with fixed alternatives become one variant per alternative: Korean particles
+-- (|1이;가;) and French "de"/"d'" (|2 ). Russian case forms (|3-6(%s)) keep just the word.
+local function variants(v)
+  local s, e, a, b = v:find("|1([^;]*);([^;]*);")
+  local alts
+  if s then alts = { a, b } else
+    s, e = v:find("|2 ", 1, true)
+    if s then alts = { "de ", "d'" } end
+  end
+  if not s then return { v } end
+  local out = {}
+  for _, alt in ipairs(alts) do
+    for _, x in ipairs(variants(v:sub(1, s - 1) .. alt .. v:sub(e + 1))) do out[#out + 1] = x end
+  end
+  return out
+end
+local function toPattern(fmt)
+  local slots, args, nextArg = {}, {}, 0
+  local function slot(pat) slots[#slots + 1] = pat; return "\0" .. #slots .. "\0" end
+  local f = fmt:gsub("|4[^;]*;", function() return slot(".-") end)
+    :gsub("%%(%d?)%$?([sd])", function(i, k)
+      nextArg = nextArg + 1
+      args[#args + 1] = tonumber(i) or nextArg
+      return slot(k == "d" and "(%d+)" or "(.-)")
+    end)
+  f = f:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+  local p = "^" .. f:gsub("%z(%d+)%z", function(i) return slots[tonumber(i)] end)
+  -- A capture at the very end would match nothing at all: there it takes the rest.
+  p = p:gsub("%(%.%-%)$", "(.+)")
+  return p, args
+end
 local function formatPattern(name)
   local cached = formatPatterns[name]
   if cached ~= nil then return cached or nil end
   local fmt = _G[name]
   local out = false
   if type(fmt) == "string" and fmt ~= "" then
-    local slots, args, nextArg = {}, {}, 0
-    local function slot(pat) slots[#slots + 1] = pat; return "\0" .. #slots .. "\0" end
-    local f = fmt:gsub("|%d[^;]*;[^;]*;", function() return slot(".-") end)
-      :gsub("|4[^;]*;", function() return slot(".-") end)
-      :gsub("%%(%d?)%$?([sd])", function(i, k)
-        nextArg = nextArg + 1
-        args[#args + 1] = tonumber(i) or nextArg
-        return slot(k == "d" and "(%d+)" or "(.-)")
-      end)
-    f = f:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
-    local p = "^" .. f:gsub("%z(%d+)%z", function(i) return slots[tonumber(i)] end)
-    -- A capture at the very end would match nothing at all: there it takes the rest.
-    p = p:gsub("%(%.%-%)$", "(.+)")
-    out = { p = p, args = args }
+    fmt = fmt:gsub("|3%-%d+%((.-)%)", "%1")
+    out = { pats = {} }
+    for _, v in ipairs(variants(fmt)) do
+      local p, args = toPattern(v)
+      out.pats[#out.pats + 1] = p
+      out.args = args
+    end
   end
   formatPatterns[name] = out
   return out or nil
@@ -340,11 +364,13 @@ function U.MatchMsg(msg, names)
   if type(msg) ~= "string" then return nil end
   for _, name in ipairs(names) do
     local fp = formatPattern(name)
-    local caps = fp and { msg:match(fp.p) }
-    if caps and caps[1] ~= nil then
-      local out = {}
-      for i, a in ipairs(fp.args) do out[a] = caps[i] end
-      return out, name
+    for _, p in ipairs(fp and fp.pats or {}) do
+      local caps = { msg:match(p) }
+      if caps[1] ~= nil then
+        local out = {}
+        for i, a in ipairs(fp.args) do out[a] = caps[i] end
+        return out, name
+      end
     end
   end
   return nil
@@ -355,7 +381,7 @@ function U.IsMsg(msg, names, english)
   if type(msg) ~= "string" then return false end
   for _, name in ipairs(names) do
     local fp = formatPattern(name)
-    if fp and msg:find(fp.p) then return true end
+    for _, p in ipairs(fp and fp.pats or {}) do if msg:find(p) then return true end end
   end
   return english ~= nil and msg:find(english) ~= nil
 end
