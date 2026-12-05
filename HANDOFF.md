@@ -299,6 +299,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Compose.Plural: food named in the plural too (Ribs, Chops, Clams) and Mithril Spurs.
 - U.An / U.Article: one a-or-an rule (sound exceptions, colour codes and quotes looked past) replaces six copies in Compose, Journal, Runs, Keepsakes, Trade and Calling; a test keeps it in one place.
 - Test: every value written is scanned for a sentence opening in lowercase after . ! or ? (past a quote or colour tag); clean over the whole run, and caught when U.Cap is planted as a no-op.
+- Test: the text scan (written values and all 10,738 word-list lines) checks each a/an against U.An; clean, and catches a planted "with a easy" in both.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
