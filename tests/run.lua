@@ -207,7 +207,9 @@ end
 local leftovers, spacing, applied, longest = {}, {}, 0, {}
 -- The scan itself, kept separate so it can be checked against made-up slips.
 local function scanText(k, v, lo, sp)
-  if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") then lo[k .. ": " .. v:sub(1, 60)] = true end
+  if v:find("%f[%a]nil%f[%A]") or v:find("%%[sd]") or v:find("{%a+}") or v:find("%f[%a]nan%f[%A]") or v:find("%f[%a]inf%f[%A]") then
+    lo[k .. ": " .. v:sub(1, 60)] = true
+  end
   -- Colour tags can sit between a slip's two halves ('"Die!"{/col}.'), so coloured text is also read bare.
   local bare = v:find("{col:", 1, true) and v:gsub("{col:%x+}", ""):gsub("{/col}", "") or nil
   for _, pat in ipairs({ "[^%s]  +[^%s]", " [,%.;:!?]", "[,;]%s*[,;%.]", "[^%.]%.%.[^%.]", "^%s", "[ \t]$", "[!%?]%.", '[%.!%?]"%.' }) do
@@ -9329,7 +9331,7 @@ end
 do
   local missed = {}
   for _, v in ipairs({ "a nil here", "left %s in", "an {unfilled} slot", "two  spaces", "space ,before", "odd,.", "stray..dots",
-      " leading", "trailing ", "the the end", "Stop!.", 'He said "Go.".', 'Took on {col:f2e8d0}"Die!"{/col}.', '{col:f2e8d0}word{/col} ,next' }) do
+      " leading", "trailing ", "the the end", "Stop!.", 'He said "Go.".', 'Took on {col:f2e8d0}"Die!"{/col}.', '{col:f2e8d0}word{/col} ,next', "-nan days", "inf times" }) do
     local lo, sp = {}, {}
     scanText("x", v, lo, sp)
     if not next(lo) and not next(sp) then missed[#missed + 1] = v end
