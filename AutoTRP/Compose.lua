@@ -1395,7 +1395,14 @@ end
 function Compose.UsedTo(phrase)
   local verb, rest = phrase:match("^(%S+)(.*)$")
   if not verb or verb == "would" then return nil end
-  local base = verb == "is" and "be" or verb == "has" and "have" or verb:gsub("ies$", "y"):gsub("s$", "")
+  local base
+  if verb == "is" then base = "be" elseif verb == "has" then base = "have" elseif verb == "does" then base = "do"
+  elseif verb:find("[^aeiou]ies$") then base = verb:sub(1, -4) .. "y"
+  -- "watches", "wishes", "fixes", "goes" drop -es; "raises", "closes" only the -s.
+  elseif verb:find("[cs]hes$") or verb:find("sses$") or verb:find("xes$") or verb:find("zzes$") or verb:find("oes$") then
+    base = verb:sub(1, -3)
+  elseif verb:find("s$") and not verb:find("ss$") then base = verb:sub(1, -2)
+  else base = verb end
   return "Used to " .. base .. rest
 end
 

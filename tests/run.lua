@@ -10561,6 +10561,24 @@ do
       .. tostring(spec and spec.name) .. " " .. tostring(spec and spec.split))
 end
 
+do -- "Used to" takes the bare verb, whatever its ending.
+  local C = ns.Compose
+  local cases = {
+    ["distrusts the elves"] = "Used to distrust the elves", ["pities them"] = "Used to pity them",
+    ["is loyal to them"] = "Used to be loyal to them", ["has no love for them"] = "Used to have no love for them",
+    ["watches the elves"] = "Used to watch the elves", ["wishes them well"] = "Used to wish them well",
+    ["goes along with them"] = "Used to go along with them", ["fixes on them"] = "Used to fix on them",
+    ["does well by them"] = "Used to do well by them", ["raises a toast to them"] = "Used to raise a toast to them",
+    ["obeys them"] = "Used to obey them", ["keeps faith in them"] = "Used to keep faith in them",
+  }
+  for phrase, want in pairs(cases) do check(C.UsedTo(phrase) == want, "UsedTo: " .. phrase .. " -> " .. tostring(C.UsedTo(phrase))) end
+  check(C.UsedTo("would defy them") == nil, "UsedTo: would stays out")
+  for k, v in pairs(ns.Words.STANCES) do
+    local u = C.UsedTo((v:gsub("{t}", "them")))
+    check(u == nil or not u:find("^Used to %a+s ") or u:find("^Used to %a+ss ") ~= nil, "UsedTo stance " .. k .. ": " .. tostring(u))
+  end
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
