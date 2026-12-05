@@ -1808,6 +1808,8 @@ function Compose.Plural(name)
   if same[lw] or lw:find("fish$") or lw == "salmon" or lw == "trout" or lw == "cod" then p = last
   elseif irregular[lw] then p = irregular[lw]; if last:find("^%u") then p = p:gsub("^%l", string.upper) end
   elseif plainS[lw] then p = last .. "s"
+  -- Already plural ("Bloodsail Buccaneers", "Arcane Missiles", "Daggers"): an -s that isn't -ss, -us, -is, -os or -as.
+  elseif lw:find("s$") and not lw:find("ss$") and not lw:find("[uioa]s$") then p = last
   elseif lw:find("ife$") then p = last:sub(1, -3) .. "ves"
   elseif last:find("[^aeiou]y$") then p = last:sub(1, -2) .. "ies"
   elseif last:find("f$") and not last:find("ff$") then p = last:sub(1, -2) .. "ves"
