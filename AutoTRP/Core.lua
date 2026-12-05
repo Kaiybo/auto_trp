@@ -509,6 +509,17 @@ function U.Article(word)
   return U.An(word) .. " " .. word
 end
 
+-- A pet's family as the game names it, kept only when it's one Auto TRP knows in English (W.BESTIARY.FAMILY):
+-- on another game language the game gives its own word ("Katze"), which would sit oddly in English prose, so the
+-- caller falls back to "beast" or "demon".
+function U.PetFamily(raw)
+  if type(raw) ~= "string" then return nil end
+  local fams = ns.Words and ns.Words.BESTIARY and ns.Words.BESTIARY.FAMILY
+  if not fams then return raw end
+  for name in pairs(fams) do if name:lower() == raw:lower() then return name end end
+  return nil
+end
+
 function U.Cap(s)
   if type(s) ~= "string" then return s end
   return (s:gsub("^%l", string.upper))

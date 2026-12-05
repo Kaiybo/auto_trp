@@ -1014,6 +1014,19 @@ do
   hist = C.History()
   check(hist:find("Fang", 1, true) and hist:find("three weeks", 1, true) and hist:find("Claw the cat", 1, true),
     "History: the pet, and the one before it")
+  -- On another game language the family comes in that language ("Katze"): it isn't written into English prose.
+  do
+    UnitCreatureFamily = function() return "Katze" end
+    ns.char.company.pets.Claw.kind = "Katze"
+    C.Refresh()
+    local text = (C.CompanyGlance().TX or "") .. " " .. C.History() .. " " .. C.Physical()
+    check(not text:lower():find("katze", 1, true) and ns.U.PetFamily("Katze") == nil and ns.U.PetFamily("wolf") == "Wolf",
+      "a pet's family in another language is left out of the prose")
+    UnitCreatureFamily = function() return "Wolf" end
+    ns.char.company.pets.Claw.kind = "Cat"
+    ns.char.company.pets.Fang.kind = "Wolf"
+    C.Refresh()
+  end
   -- A warlock's demons: the one called most.
   UnitClass = function() return "Warlock", "WARLOCK" end
   UnitName = function(u) if u == "pet" then return "Zigzag" end return "Aldric" end
