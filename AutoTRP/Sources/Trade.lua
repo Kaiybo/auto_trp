@@ -294,7 +294,7 @@ end)
 -- changes, never in a fight.
 local specDirty, spec = true, nil
 ns.On("SPELLS_CHANGED", function() specDirty = true end)
-ns.On("LEARNED_SPELL_IN_TAB", function() specDirty = true end)
+for _, e in ipairs({ "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE" }) do ns.On(e, function() specDirty = true end) end
 local function known(id)
   local fn = _G.IsPlayerSpell or _G.IsSpellKnown
   return U.Call(fn, id) and true or false

@@ -10437,6 +10437,15 @@ do
   check(snap and snap.pvpZone == "contested", "the zone's PvP state comes from C_PvP where the old global is gone: " .. tostring(snap and snap.pvpZone))
 end
 
+-- A spell learned is noticed on Classic Era, whose event is LEARNED_SPELL_IN_SKILL_LINE (LEARNED_SPELL_IN_TAB is gone).
+do
+  local got, kL = {}, ns.Mood.Learned
+  ns.Mood.Learned = function(id) got[#got + 1] = id end
+  event("LEARNED_SPELL_IN_SKILL_LINE", 133, 3, false)
+  ns.Mood.Learned = kL
+  check(got[1] == 133, "a spell learned is noticed on Classic Era's event: " .. tostring(got[1]))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}

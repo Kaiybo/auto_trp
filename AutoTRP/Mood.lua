@@ -1036,7 +1036,8 @@ function Mood.Learned(spellID)
   else Mood.Push("satisfied", 4, "learned " .. U.Number(learnt.n) .. " new things") end
   if learnt.n == 1 then Mood.Push("eager", 10) end
 end
-ns.On("LEARNED_SPELL_IN_TAB", function(_, id) Mood.Learned(id) end)
+-- LEARNED_SPELL_IN_TAB on older clients; Classic Era has LEARNED_SPELL_IN_SKILL_LINE (the spell first in both).
+for _, e in ipairs({ "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE" }) do ns.On(e, function(_, id) Mood.Learned(id) end) end
 
 -- A craft getting better, and a new rank in it (75, 150, 225, 300).
 local P_SKILL = pattern("SKILL_RANK_UP", "Your skill in %s has increased to %d.")
