@@ -87,6 +87,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Your emotes are counted on every game language (which emote it was still moves your mood only in English; the README says so).
   - Gear already named in the plural keeps its name in the journal and the profile: *"mostly Linen Boots"*, not *"Linen Bootses"*; likewise *Boar Ribs*, *Lion Chops* and *Boiled Clams*.
   - *"a"* or *"an"* goes by the sound: *a Unicorn Horn*, *a one-handed sword*, *an hour*, *an Honorable...*, and an item name in colour counts by its first letter, not its colour code.
+  - Text ending in a space (an intent kept from an older version, say) no longer leaves a gap before its full stop.
 - **Settings and help.** Every statistic's switch now explains itself on hover (32 had no tip). `/atrp help` lists
   age, eyes, height and build among the fields; the README no longer offers `statistics` as a field for
   `/atrp claim` and `/atrp release`, and its field table has a row for *Open to walk-ups*.
@@ -301,6 +302,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Test: every value written is scanned for a sentence opening in lowercase after . ! or ? (past a quote or colour tag); clean over the whole run, and caught when U.Cap is planted as a no-op.
 - Test: the text scan (written values and all 10,738 word-list lines) checks each a/an against U.An; clean, and catches a planted "with a easy" in both.
 - Test: every ns.Compose function is wrapped so its output (strings, and tables two deep) gets the a/an check too: 1.15M outputs, clean; planting U.Article as always "a" now fails ("a imp", "a orc"), which the written-values scan missed. Adds ~3s to the run.
+- The Compose-output scan also flags leftover tags (not pronoun or gear tags, which are filled later), nil, %s, nan, doubled spaces and a space before punctuation. It found sentence() leaving "someone ." when text ended in a space (an intent saved with a trailing space); sentence() now trims.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
