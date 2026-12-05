@@ -91,12 +91,13 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Confirmed from Classic Era's generated API documentation (Gethe/wow-ui-source classic_era, Blizzard_APIDocumentationGenerated, read as text): C_QuestLog.GetQuestInfo(questID) returns the title (#249), and C_SpecializationInfo.GetSpecializationInfo takes the talent group as its 6th argument and returns pointsSpent 7th (#254). Both caveats lifted.
 - Fix: GetTalentTabInfo isn't in Classic Era's API list, and Blizzard's own Classic Era talent window (Gethe/wow-ui-source, classic_era, Blizzard_TalentUI/Classic, read as text) reads each tab with C_SpecializationInfo.GetSpecializationInfo(i, inspect, pet, nil, nil, group) as (_, name, _, icon, _, _, pointsSpent, ...). Style.Talents now falls back to that for the active group, so the talent statistic ("Holy, 31 points") and the fighting style built on it work there. Test: with only C_SpecializationInfo, a priest's trees read Holy 5/31/0; fails on the old code.
 - Test guard: tests/classic_era_events.txt holds Classic Era's 1483 event names (from Ketho/BlizzardInterfaceResources, copied as data) and a test checks every event the addon registers (349: ns.On, ns.OnUnit, RegisterEvent, and the lists registered in loops) is among them; LEARNED_SPELL_IN_TAB is allowed as the old name kept beside LEARNED_SPELL_IN_SKILL_LINE. Would have caught #245. Checked to fail on a planted unknown event. Refresh the file from that repository if Classic Era adds events the addon wants.
 - Audit: the settings window's templates and backdrops against Classic Era; all fine (see Audits).
 - HANDOFF: "Next ideas" rewritten with what's left after this session (in-game checks, decisions, the resource used for the Classic Era checks).
 - Audit: finished the Classic Era API sweep; every remaining namespaced call has a native fallback (see Audits).
-- Fix: Classic Era's API list has neither C_QuestLog.GetTitleForQuestID nor GetAllCompletedQuestIDs, which the addon used for a quest's title by ID (Journal, Deeds, Goals, Renown, Seasons, Work: e.g. the job named when QUEST_TURNED_IN gives only an ID) and for the backfill of name-earning jobs done before Auto TRP was installed (Deeds.Backfill, which did nothing at all there). New U.QuestTitle (GetTitleForQuestID, else Classic Era's C_QuestLog.GetQuestInfo) and U.CompletedQuestIDs (GetAllCompletedQuestIDs, else the keys of GetQuestsCompleted()) in Core; every caller uses them. Test: with only Classic Era's calls a title comes back by ID and the backfill finds Princess Must Die!; fails on the old code. Check in game: that C_QuestLog.GetQuestInfo(id) returns the title is from memory (the list only says it exists).
+- Fix: Classic Era's API list has neither C_QuestLog.GetTitleForQuestID nor GetAllCompletedQuestIDs, which the addon used for a quest's title by ID (Journal, Deeds, Goals, Renown, Seasons, Work: e.g. the job named when QUEST_TURNED_IN gives only an ID) and for the backfill of name-earning jobs done before Auto TRP was installed (Deeds.Backfill, which did nothing at all there). New U.QuestTitle (GetTitleForQuestID, else Classic Era's C_QuestLog.GetQuestInfo) and U.CompletedQuestIDs (GetAllCompletedQuestIDs, else the keys of GetQuestsCompleted()) in Core; every caller uses them. Test: with only Classic Era's calls a title comes back by ID and the backfill finds Princess Must Die!; fails on the old code. Confirmed since (#255): Classic Era's generated API documentation gives C_QuestLog.GetQuestInfo(questID) -> title.
 - Fix: Classic Era's API list has C_SpellBook.IsSpellKnown but neither IsPlayerSpell nor IsSpellKnown. New U.SpellKnownFn() prefers it, then the old names; used by Goals (the next class quest), Trade (trade specialisations) and World (only your own casts counted). Test: with only C_SpellBook a warlock's next class quest still follows the spells known (fails on the old code). GetTalentTabInfo (Style's talent points) is still unplaced: the list has GetNumTalentTabs but no tab-info call, so worth a look in game.
 - HANDOFF: summary at the top brought up to #247.
 - Fix: Classic Era's API list has C_CombatLog.GetCurrentEventInfo but not the old global CombatLogGetCurrentEventInfo, which eleven places in ten files read (kills, deaths, racials, war, fighting style, runs, trade, calling). It likely survives as a shim, but if a client drops it all of those go quiet at once. New U.CombatLogFn() in Core returns the namespaced call or the old global, looked up at each call; every reader uses it. Test: with only C_CombatLog present a kill still reaches Kin's old enemies (fails on the old code), and no file but Core names the old global.
@@ -292,15 +293,17 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 
 ## Next ideas
 
-- Needs a look in game first (couldn't be checked here): C_QuestLog.GetQuestInfo returning the title (#249); one look on a
-  German client at the language pass (#228-#233, #240).
+- Needs a look in game first (couldn't be checked here): one look on a German client at the language pass
+  (#228-#233, #240).
 - For a decision (see Open): spells by ID on non-English clients; festival dates from C_Calendar (it is in Classic
   Era's list: GetNumDayEvents, GetDayEvent, GetHolidayInfo, OpenCalendar); emotes by DoEmote's token; inns by
   IsResting with an innkeeper nearby.
 - Handlers untested by name are mostly reached through events (Calling, Company, Delves, Goals); search a function's
   events in tests/run.lua before assuming it's untested.
-- Useful resource: Ketho/BlizzardInterfaceResources (branch classic_era) has GlobalStrings per client, GlobalAPI and
-  Events. Read it as text only (copy strings into tests as literals); never run its files.
+- Useful resources: Ketho/BlizzardInterfaceResources (branch classic_era) has GlobalStrings per client, GlobalAPI and
+  Events; Gethe/wow-ui-source (branch classic_era) has Blizzard's own UI and, under
+  Interface/AddOns/Blizzard_APIDocumentationGenerated/, each API's arguments and returns. Read them as text only
+  (copy strings into tests as literals); never run their files.
 
 ## Not touched
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.
