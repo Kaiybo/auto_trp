@@ -66,6 +66,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The *Given to others* statistic no longer says *"1 raised, all of them strangers"*; one stranger is *"a stranger"*.
 
 ## Done
+- Audit: singular counts beside plural words across the addon's text; none left after #210 (see Audits).
 - Fix: the "Given to others" statistic said "1 raised, all of them strangers", "1 Fortitude, all of them on strangers" and "2 raised, 1 of them strangers". One stranger now reads "a stranger" ("1 raised, a stranger", "3 Fortitudes, 1 of them on a stranger"). Test fails on the old code.
 - Test: Kin's clock. Time away from the keyboard isn't counted; in a fight the place isn't read again and the time goes to where they were; logging out in the capital and back in days later is no homecoming, leaving and coming back is. Each fault (AFK time counted, homecoming without leaving) was caught only by this test.
 - Test: Kin's combat log. A fear, snare, poison or bleed on the player makes Will of the Forsaken, Escape Artist or Stoneform count as mattering for a few seconds; the same on someone else, a buff, a sheep, fire damage or another sub-event doesn't. Kills by the player or their pet count against old enemies; another player's kills and player targets don't. Checked to fail on a planted missing "on the player" check and on counting others' kills.
@@ -229,6 +230,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.
 
 ## Audits (no change needed)
+- After the "1 raised, all of them strangers" fix (#210): every other "of them" / "all of them" phrase (slain grudge, wipes, duels, racials in Kin's statistic) only shows from a count of 2 or 10 up, or reads fine at one. A probe over every value written in the test run for "1 <plural>" or "one <plural>" found none (the only hits were ordinary prose in the word lists and README). No change needed.
 - Every global the addon reads is a real game, TRP3 or Lua API. The ones the offline mock does not define
   (C_Container, C_GuildInfo, C_Item, C_Reputation, C_UnitAuras,
   InterfaceOptions*, TRP3_IconUtil, chat fonts) are all reached through U.Call, pcall or a
