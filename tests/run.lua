@@ -9770,6 +9770,93 @@ do
   check(n >= 3 and #changed == 0, "a full round (" .. #names .. " events and an update) writes nothing to the other addons' saved data: " .. table.concat(changed, ", "))
 end
 
+-- Kin: places that matter to their people (first visit, again only after an hour away, known before the record settled).
+do
+  local K = ns.Sources.Kin
+  local d = K.Store()
+  local kRace, kPlaces, kSince, kNow = UnitRace, d.places, d.since, NOW
+  UnitRace = function() return "Human", "Human" end
+  d.places = {}
+  d.since = NOW - 60
+  local r = {}
+  r[#r + 1] = tostring(K.Place("Northshire Abbey"))
+  local early = d.places["Northshire Abbey"] and d.places["Northshire Abbey"].before
+  d.since = NOW - 2 * K.SETTLE
+  r[#r + 1] = tostring(K.Place("Westfall"))
+  local late = d.places["Westfall"] and d.places["Westfall"].before
+  NOW = NOW + 1800; r[#r + 1] = tostring(K.Place("Westfall"))
+  local n1 = d.places["Westfall"].n
+  NOW = NOW + 3601; r[#r + 1] = tostring(K.Place("Westfall"))
+  local n2 = d.places["Westfall"].n
+  r[#r + 1] = tostring(K.Place("Durotar")); r[#r + 1] = tostring(K.Place(nil))
+  check(table.concat(r, ",") == "true,true,false,false,false,false" and early == true and late == nil and n1 == 1 and n2 == 2
+    and d.places["Durotar"] == nil,
+    "a place that matters is new once, counted again only after an hour away, and marked known-before in the first hour: "
+      .. table.concat(r, ",") .. " " .. tostring(early) .. "/" .. tostring(late) .. " " .. tostring(n1) .. "/" .. tostring(n2))
+  UnitRace, d.places, d.since, NOW = kRace, kPlaces, kSince, kNow
+end
+
+-- Kin: old enemies of their people, counted by kind; anyone else isn't.
+do
+  local K = ns.Sources.Kin
+  local d = K.Store()
+  local kRace, kFoes, kNow = UnitRace, d.foes, NOW
+  UnitRace = function() return "Human", "Human" end
+  K.ResetFoes()
+  d.foes = {}
+  local a = K.Kill("Defias Pillager")
+  NOW = NOW + 10
+  local b = K.Kill("Defias Cutpurse")
+  local c = K.Kill("Riverpaw Gnoll")
+  local e = K.Kill("Kobold Vermin")
+  local f = K.Kill(nil)
+  local df = d.foes.defias or {}
+  check(a and b and c and not e and not f and df.n == 2 and df.first == kNow and df.t == NOW and (d.foes.gnolls or {}).n == 1
+    and ns.U.Count(d.foes) == 2,
+    "old enemies of their people are counted by kind, first and last kept; others aren't: "
+      .. tostring(df.n) .. "/" .. tostring((d.foes.gnolls or {}).n) .. "/" .. ns.U.Count(d.foes))
+  K.ResetFoes()
+  UnitRace, d.foes, NOW = kRace, kFoes, kNow
+end
+
+-- Kin: their home city's regard; a change keeps what it was, the same standing changes nothing.
+do
+  local K = ns.Sources.Kin
+  local d = K.Store()
+  local kRace, kRep, kN, kInfo, kNow = UnitRace, d.rep, GetNumFactions, GetFactionInfo, NOW
+  UnitRace = function() return "Human", "Human" end
+  local rep = 5
+  local list = { { "Ironforge", 6 }, { "Stormwind", 5 } }
+  GetNumFactions = function() return #list end
+  GetFactionInfo = function(i) list[2][2] = rep; local f = list[i]; return f[1], "", f[2] end
+  d.rep = nil
+  local s1 = K.Standing(); local t1 = d.rep and d.rep.t
+  NOW = NOW + 100
+  local s2 = K.Standing(); local t2 = d.rep and d.rep.t
+  rep = 6
+  local s3 = K.Standing()
+  local ok3 = d.rep.id == 6 and d.rep.was == 5 and d.rep.t == NOW
+  list[2][1] = "Darnassus"
+  local s4 = K.Standing()
+  check(s1 == 5 and s2 == 5 and t1 == kNow and t2 == kNow and s3 == 6 and ok3 and s4 == nil and d.rep.id == 6,
+    "their home city's standing is noted with when it changed and what it was: "
+      .. table.concat({ tostring(s1), tostring(s2), tostring(s3), tostring(s4) }, ","))
+  UnitRace, d.rep, GetNumFactions, GetFactionInfo, NOW = kRace, kRep, kN, kInfo, kNow
+end
+
+-- Kin wording: time played said briefly, and place names with "the" where English wants one.
+do
+  local K = ns.Sources.Kin
+  local spans = { K.Span(nil), K.Span(3599), K.Span(3600), K.Span(31 * 3600), K.Span(47 * 3600), K.Span(48 * 3600), K.Span(6 * 86400) }
+  check(table.concat(spans, "|") == "under an hour|under an hour|1 hour|31 hours|47 hours|2 days|6 days",
+    "time played is said briefly: " .. table.concat(spans, "|"))
+  local names = { K.PlaceName("The Hinterlands"), K.PlaceName("Ruins of Lordaeron"), K.PlaceName("Thandol Span"),
+    K.PlaceName("Moonglade"), K.PlaceName("Hallow's End Fair") }
+  check(table.concat(names, "|") == "the Hinterlands|the Ruins of Lordaeron|the Thandol Span|Moonglade|Hallow's End Fair"
+    and K.PlaceName(nil) == nil,
+    "place names take \"the\" where they should: " .. table.concat(names, "|"))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
