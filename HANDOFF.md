@@ -90,6 +90,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - The intent help line reads *"add your plans to Currently for two hours"*.
 
 ## Done
+- Audit: the settings window's templates and backdrops against Classic Era; all fine (see Audits).
 - HANDOFF: "Next ideas" rewritten with what's left after this session (in-game checks, decisions, the resource used for the Classic Era checks).
 - Audit: finished the Classic Era API sweep; every remaining namespaced call has a native fallback (see Audits).
 - Fix: Classic Era's API list has neither C_QuestLog.GetTitleForQuestID nor GetAllCompletedQuestIDs, which the addon used for a quest's title by ID (Journal, Deeds, Goals, Renown, Seasons, Work: e.g. the job named when QUEST_TURNED_IN gives only an ID) and for the backfill of name-earning jobs done before Auto TRP was installed (Deeds.Backfill, which did nothing at all there). New U.QuestTitle (GetTitleForQuestID, else Classic Era's C_QuestLog.GetQuestInfo) and U.CompletedQuestIDs (GetAllCompletedQuestIDs, else the keys of GetQuestsCompleted()) in Core; every caller uses them. Test: with only Classic Era's calls a title comes back by ID and the backfill finds Princess Must Die!; fails on the old code. Check in game: that C_QuestLog.GetQuestInfo(id) returns the title is from memory (the list only says it exists).
@@ -303,6 +304,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Open PRs Kaiybo/auto_trp#25 and #26 belong to other sessions; left alone.
 
 ## Audits (no change needed)
+- UI against Classic Era: no SetBackdrop anywhere (so no BackdropTemplate needed); every frame template the addon names (BasicFrameTemplateWithInset, InputBoxTemplate, UICheckButtonTemplate, UIPanelButtonTemplate, UIPanelScrollFrameTemplate) is in Classic Era's template list; the settings panel uses Settings.RegisterCanvasLayoutCategory with InterfaceOptions_AddCategory as fallback.
 - Classic Era API sweep, finished: of the namespaced calls not in Classic Era's list, C_Reputation.GetNumFactions/GetFactionDataByIndex (Goals, Renown, World) all fall back to GetNumFactions/GetFactionInfo, and C_QuestLog.GetInfo/GetNumQuestLogEntries (Deeds) come after GetQuestLogTitle, which is native; C_LFGList's calls are in the list. Fixed along the way: C_PvP, C_Item (#244), C_CombatLog (#246), C_SpellBook (#248), quest titles and completed quests (#249), the renamed spell-learned event (#245). Left: GetTalentTabInfo.
 - Every value written in the run (glances included, colour stripped): no list naming the same thing twice ("Westfall and Westfall", "X, X"), and no number of four or more digits without its thousands comma (the only hits were years in dates).
 - Glances, now scanned (#221): every glance title and text written in the run (about 245 of each per glance) re-checked for a/an before a vowel or consonant, a sentence starting in lowercase, "1"/"one" before a plural, and title case in titles; none found. The 83 titles in the data paired with an icon are in title case too ("Saving Up" keeps its particle capitalised; the lowercase hits were TRP3 trait keys, not titles).
