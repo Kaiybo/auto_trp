@@ -1750,9 +1750,13 @@ function Compose.Plural(name)
   local plainS = { chief = true, roof = true, reef = true, proof = true, belief = true, chef = true, serf = true, brief = true,
     grief = true, gulf = true, oaf = true, waif = true, shaman = true, human = true, talisman = true, caiman = true,
     matriarch = true, patriarch = true, monarch = true, hierarch = true, exarch = true, stomach = true }
+  local irregular = { foot = "feet", tooth = "teeth", mouse = "mice", goose = "geese", louse = "lice", ox = "oxen",
+    child = "children", succubus = "succubi", hero = "heroes", potato = "potatoes", tomato = "tomatoes", echo = "echoes" }
   local lw = last:lower()
-  if same[lw] then p = last
+  if same[lw] or lw:find("fish$") or lw == "salmon" or lw == "trout" or lw == "cod" then p = last
+  elseif irregular[lw] then p = irregular[lw]; if last:find("^%u") then p = p:gsub("^%l", string.upper) end
   elseif plainS[lw] then p = last .. "s"
+  elseif lw:find("ife$") then p = last:sub(1, -3) .. "ves"
   elseif last:find("[^aeiou]y$") then p = last:sub(1, -2) .. "ies"
   elseif last:find("f$") and not last:find("ff$") then p = last:sub(1, -2) .. "ves"
   elseif last:find("[sxz]$") or last:find("[cs]h$") then p = last .. "es"

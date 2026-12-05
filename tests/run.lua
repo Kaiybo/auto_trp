@@ -10002,6 +10002,9 @@ do
     { "Defias Footman", "Defias Footmen" }, { "Fisherman", "Fishermen" }, { "Timber Wolf", "Timber Wolves" },
     { "Night Elf", "Night Elves" }, { "Mangy Wolf", "Mangy Wolves" }, { "Harpy", "Harpies" }, { "Witch", "Witches" },
     { "Mageweave Patch", "Mageweave Patches" }, { "Kobold Miner", "Kobold Miners" }, { "Dwarf", "Dwarves" },
+    { "Hero", "Heroes" }, { "Skinning Knife", "Skinning Knives" }, { "Rabbit's Foot", "Rabbit's Feet" }, { "Succubus", "Succubi" },
+    { "Raw Mithril Head Trout", "Raw Mithril Head Trout" }, { "Raw Brilliant Smallfish", "Raw Brilliant Smallfish" },
+    { "Wickerman", "Wickermen" }, { "Mongoose", "Mongooses" }, { "succubus", "succubi" }, { "Giraffe", "Giraffes" },
   }
   local bad = {}
   for _, p in ipairs(pairsIn) do local got = C.Plural(p[1]); if got ~= p[2] then bad[#bad + 1] = p[1] .. " -> " .. got end end
