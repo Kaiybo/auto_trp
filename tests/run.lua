@@ -9440,6 +9440,19 @@ do
             "{their} [Tt]he%f[%A]", "{their} an?%f[%A]", "[%s\"%(][Tt]he [Tt]heir%f[%A]" }) do
           if (" " .. v):find(pat) then sp[path .. "." .. tostring(k) .. " (" .. pat .. "): " .. v:sub(1, 60)] = true end
         end
+        -- A verb after {they} that agrees only with she or he: "{they} walks" (it wants "walk{s}"), "{they} is".
+        local ADV = { often = true, sometimes = true, never = true, always = true, still = true, rarely = true, usually = true,
+          only = true, also = true, just = true, seldom = true }
+        local function agreesOnlyWithOne(verb)
+          return verb == "is" or verb == "has" or verb == "was" or verb == "does" or (verb:find("[^s]s$") and not ADV[verb])
+        end
+        for w1, rest in v:gmatch("{they} (%l+)(%f[^%l'].?)") do
+          local verb = w1
+          if ADV[w1] then verb = v:match("{they} " .. w1 .. " (%l+)%f[^%l'{]") or "" end
+          if rest ~= "{" and agreesOnlyWithOne(verb) then
+            sp[path .. "." .. tostring(k) .. " ({they} " .. w1 .. "): " .. v:sub(1, 60)] = true
+          end
+        end
       elseif type(v) == "table" then walk(v, path .. "." .. tostring(k)) end
     end
   end
