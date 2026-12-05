@@ -85,7 +85,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - New standings, reputation changes and skill-ups are noticed on every game language. Reputation gains and losses now move your mood in English too (the game's line wasn't recognised before).
   - Rare finds, loot in a dungeon run, festival items and picked pockets are noticed on every game language, not only English.
   - Your emotes are counted on every game language (which emote it was still moves your mood only in English; the README says so).
-  - Gear already named in the plural keeps its name in the journal and the profile: *"mostly Linen Boots"*, not *"Linen Bootses"*.
+  - Gear already named in the plural keeps its name in the journal and the profile: *"mostly Linen Boots"*, not *"Linen Bootses"*; likewise *Boar Ribs*, *Lion Chops* and *Boiled Clams*.
 - **Settings and help.** Every statistic's switch now explains itself on hover (32 had no tip). `/atrp help` lists
   age, eyes, height and build among the fields; the README no longer offers `statistics` as a field for
   `/atrp claim` and `/atrp release`, and its field table has a row for *Open to walk-ups*.
@@ -295,6 +295,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - README documents tools/check.sh.
 - tools/check.sh: syntax check and accidental-global guard for every Lua file.
 - Compose.Plural leaves gear already in the plural alone (Boots, Gloves, Leggings, Bracers, Goggles...); the journal's craft line and keepsakes used it.
+- Compose.Plural: food named in the plural too (Ribs, Chops, Clams) and Mithril Spurs.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
