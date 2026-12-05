@@ -524,7 +524,7 @@ function World.Snapshot()
   s.festival = World.Festival()
   if call("UnitExists", "pet") then
     s.pet = U.Plain(call("UnitName", "pet"))
-    s.petKind = U.Plain(call("UnitCreatureFamily", "pet"))
+    s.petKind = U.PetFamily(U.Plain(call("UnitCreatureFamily", "pet")))
     if s.class == "HUNTER" then s.petHappy = World.Safe(call("GetPetHappiness")) end
   end
   s.stats = {}

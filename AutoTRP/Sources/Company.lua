@@ -145,7 +145,7 @@ function Co.NotePet()
     p = { first = now, n = 0 }
     st.pets[name] = p
   end
-  p.kind = U.Plain(ns.World.Safe(U.Call(UnitCreatureFamily, "pet"))) or p.kind
+  p.kind = U.PetFamily(U.Plain(ns.World.Safe(U.Call(UnitCreatureFamily, "pet")))) or p.kind
   if now - (p.last or 0) > 600 then p.n = (p.n or 0) + 1 end
   p.last = now
   local count = U.Count(st.pets)

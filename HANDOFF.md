@@ -91,6 +91,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
   - Your emotes are counted on every game language (which emote it was still moves your mood only in English; the README says so).
   - Gear already named in the plural keeps its name in the journal and the profile: *"mostly Linen Boots"*, not *"Linen Bootses"*; likewise *Boar Ribs*, *Lion Chops* and *Boiled Clams*.
   - Creature names already in the plural keep their name too: *"Bloodsail Buccaneers"*, not *"Bloodsail Buccaneerses"*.
+  - On a game language other than English, a pet is called a beast or a demon rather than by a word in that language (*"Claw the katze"*).
   - *"a"* or *"an"* goes by the sound: *a Unicorn Horn*, *a one-handed sword*, *an hour*, *an Honorable...*, and an item name in colour counts by its first letter, not its colour code.
   - Text ending in a space (an intent kept from an older version, say) no longer leaves a gap before its full stop.
   - A rogue's habit line no longer reads *"wondering what she carry"*; it's the stranger's pockets now.
@@ -327,6 +328,7 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Every W.TOPICS entry and RPG Dialogue thread title run through Compose.Stance and read over: the head noun now also stops at above/atop/beside/who/that..., "and" makes it plural, and few/unbeaten/two... are plural. "The hills above Jintha'Alor", "The few at the top", "Two at the same fire", "The Kolkar and the water" now take are; "The one who stayed a bear" stays is.
 - HANDOFF summary brought up to #276.
 - README's Language section: creature kinds and families come in the game's language, so the bestiary's kinds are left out and a pet's kind is in that language on other clients. Open note added with a possible fix.
+- U.PetFamily: a pet's family is kept only when it's one of W.BESTIARY.FAMILY's English names, read and written (World, Company, Calling; Compose's pet lines), so a German client's "Katze" becomes "beast" rather than "Claw the katze". Tested with a Katze pet; fails on the old code.
 - Compose.UsedTo gives the bare verb for -ches/-shes/-xes/-oes and "does" ("watches" -> "Used to watch", not "watche"); no current stance hit it, so no CHANGELOG line. Tested over every stance.
 
 ## Next ideas
@@ -404,8 +406,8 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 UnitCreatureType and UnitCreatureFamily return the client's own words (deDE *Wildtier*, *Wolf*; frFR *Bête*, *Loup*).
 The bestiary keeps only kinds named in W.BESTIARY.TYPE (English), so on other clients Foes by kind and the bestiary's
 Personality lines are empty (no wrong text, just nothing); Style's "kinds you fight most" likewise. A pet's kind
-(World.petKind, Company, Calling's tamed beasts) is written as the game gives it, so a German hunter's cat reads
-*"Claw the katze"* inside English prose. A fix would map each client's names to English (a table per locale, or the
+(World.petKind, Company, Calling's tamed beasts) used to be written as the game gave it (*"Claw the katze"*); U.PetFamily
+now keeps only families named in W.BESTIARY.FAMILY, so other clients get "beast"/"demon" instead (#283). A fix would map each client's names to English (a table per locale, or the
 creature-family IDs if Classic Era has them; neither checked here). README's Language section now says so.
 
 ## Open: pronouns beyond she, he and they (for a decision)

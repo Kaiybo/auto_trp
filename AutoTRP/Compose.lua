@@ -738,7 +738,8 @@ function Compose.CompanyHabit(sol)
 end
 
 local function petKind(p)
-  local kind = p.kind and p.kind:lower() or nil
+  local fam = U.PetFamily(p.kind)
+  local kind = fam and fam:lower() or nil
   return kind, kind and article(kind) or nil
 end
 
@@ -3134,7 +3135,7 @@ function Compose.History()
         for _, pt in ipairs(pets) do if not cur or pt.last > cur.last then cur = pt end end
       end
     end
-    local kind = cur.kind and cur.kind:lower() or (world.class == "WARLOCK" and "demon" or "beast")
+    local kind = U.PetFamily(cur.kind) and U.PetFamily(cur.kind):lower() or (world.class == "WARLOCK" and "demon" or "beast")
     local vars = { name = name, pet = cur.name, kind = kind, akind = article(kind) }
     if world.class == "WARLOCK" then
       if #pets >= 2 then people[#people + 1] = cw("h_demon", vars, cur.name) end
@@ -3154,7 +3155,7 @@ function Compose.History()
       people[#people + 1] = line
       local before = {}
       for _, pt in ipairs(pets) do
-        if pt.name ~= cur.name and #before < 2 then before[#before + 1] = pt.name .. (pt.kind and (" the " .. pt.kind:lower()) or "") end
+        if pt.name ~= cur.name and #before < 2 then before[#before + 1] = pt.name .. (U.PetFamily(pt.kind) and (" the " .. U.PetFamily(pt.kind):lower()) or "") end
       end
       if #before > 0 then people[#people + 1] = cw("h_pets_before", { pet = cur.name, list = U.Join(before) }, cur.name) end
     end

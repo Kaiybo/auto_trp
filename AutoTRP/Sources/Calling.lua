@@ -256,7 +256,7 @@ function C.OnPet()
   if not U.Call(UnitExists, "pet") then return end
   local safe = ns.World and ns.World.Safe or function(v) return v end
   b.name = U.Plain(safe(U.Call(UnitName, "pet")))
-  b.family = U.Plain(safe(U.Call(UnitCreatureFamily, "pet")))
+  b.family = U.PetFamily(U.Plain(safe(U.Call(UnitCreatureFamily, "pet"))))
   pendingBeast = nil
   local d = store()
   local last = d and d.log[#d.log]
@@ -465,7 +465,7 @@ end
 local function beastKinds(o, k)
   local seen, kinds = {}, {}
   for i = #o.beasts, 1, -1 do
-    local f = o.beasts[i].family
+    local f = U.PetFamily(o.beasts[i].family)
     if f and not seen[f] and #kinds < (k or 2) then seen[f] = true; kinds[#kinds + 1] = plural(f:lower()) end
   end
   return #kinds > 0 and U.Join(kinds) or nil
@@ -608,7 +608,7 @@ function C.Events(c, recent)
   end
   local e = last.tame
   if e then
-    local beast = e.family and article(e.family:lower()) or "a wild beast"
+    local beast = U.PetFamily(e.family) and article(U.PetFamily(e.family):lower()) or "a wild beast"
     add(e.t, 4, e.zone and E.tame or E.tame_nozone, { beast = beast, zone = e.zone and U.Mid(e.zone) }, "tame")
   end
   if last.portal then
@@ -664,7 +664,7 @@ function C.Older(c, toldRecent)
     add(n.pockets / 25, "pockets", v(n.pockets)); add(n.locks / 10, "locks", v(n.locks)); add(n.vanishSave / 5, "vanish", v(n.vanishSave), "save")
   elseif class == "HUNTER" then
     local fams, latest = {}, nil
-    for _, b in ipairs(o.beasts) do if b.family then fams[b.family] = true; latest = b.family end end
+    for _, b in ipairs(o.beasts) do local f = U.PetFamily(b.family); if f then fams[f] = true; latest = f end end
     local kn = U.Count(fams)
     if latest then
       add(n.tames / 2, "tames", { n = count(n.tames), kindsN = kn >= 2 and count(kn) or nil, latest = article(latest:lower()) })
