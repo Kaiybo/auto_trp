@@ -12,6 +12,7 @@ The overnight loop shipped about 130 small PRs (#27 to #157). Most add tests; th
 - Exactly 100 or 1000 read as "more than a hundred" / "well over a thousand" (#72).
 - The /atrp intent help line read "add what you're up to to Currently" (#76).
 - /atrp log -5 or 0 said "The last -5 writes" and listed nothing; log 1.5 said "1 writes" (#182).
+- "Given to others" said "1 raised, all of them strangers" for a single stranger (#210).
 - Shortened text (an intent, a quoted goal or diary line) could split an accented letter, or run 3 characters over its
   limit (#183, #184).
 - A lone "|" in your own text (intent, diary, goal) could garble what followed it on the profile (#186).
@@ -62,8 +63,10 @@ Autonomous build loop notes. Each item: build, `tools/check.sh`, `lua5.1 tests/r
 - Text Auto TRP shortens (your intent, a quoted goal or diary line) keeps to its length and no longer breaks an accented letter in two.
 - A quoted diary line or goal that already had quote marks no longer shows them doubled, and a lone "|" in your own
   text no longer garbles what follows it. Shortened text no longer leaves a comma hanging before the dots.
+- The *Given to others* statistic no longer says *"1 raised, all of them strangers"*; one stranger is *"a stranger"*.
 
 ## Done
+- Fix: the "Given to others" statistic said "1 raised, all of them strangers", "1 Fortitude, all of them on strangers" and "2 raised, 1 of them strangers". One stranger now reads "a stranger" ("1 raised, a stranger", "3 Fortitudes, 1 of them on a stranger"). Test fails on the old code.
 - Test: Kin's clock. Time away from the keyboard isn't counted; in a fight the place isn't read again and the time goes to where they were; logging out in the capital and back in days later is no homecoming, leaving and coming back is. Each fault (AFK time counted, homecoming without leaving) was caught only by this test.
 - Test: Kin's combat log. A fear, snare, poison or bleed on the player makes Will of the Forsaken, Escape Artist or Stoneform count as mattering for a few seconds; the same on someone else, a buff, a sheep, fire damage or another sub-event doesn't. Kills by the player or their pet count against old enemies; another player's kills and player targets don't. Checked to fail on a planted missing "on the player" check and on counting others' kills.
 - Test: Kin.Older, History's long view ("come back to Stormwind City three times...", "made the journey to Redridge Mountains, the Ruins of Lordaeron and Stromgarde Keep", "cut down twenty Blackrock orcs"): the oldest three journeys, home soil left out, a recent place already told as news left out unless known before, enemies from twenty, homecomings from two. Checked to fail on a planted threshold of 19 and on dropping the home-soil filter.
