@@ -10508,6 +10508,37 @@ do
     "Classic Era's quest calls give titles by ID and the jobs done before: " .. tostring(added) .. " " .. tostring(title))
 end
 
+-- Every event the addon registers exists in Classic Era (tests/classic_era_events.txt: Classic Era's event names,
+-- from Ketho/BlizzardInterfaceResources). A registration under pcall never errors, so a renamed event just goes
+-- quiet (LEARNED_SPELL_IN_TAB, #245); this catches the next one. Old names kept beside their new ones are allowed.
+do
+  local LEGACY = { LEARNED_SPELL_IN_TAB = "LEARNED_SPELL_IN_SKILL_LINE" }
+  local known, n = {}, 0
+  local h = io.open("tests/classic_era_events.txt")
+  for line in (h and h:read("*a") or ""):gmatch("[^\n]+") do known[line] = true; n = n + 1 end
+  if h then h:close() end
+  local list = io.popen("ls AutoTRP/*.lua AutoTRP/Sources/*.lua 2>/dev/null")
+  local missing, seen = {}, 0
+  for f in (list and list:read("*a") or ""):gmatch("[^\n]+") do
+    local fh = io.open(f)
+    local src = fh and fh:read("*a") or ""
+    if fh then fh:close() end
+    local function look(e)
+      seen = seen + 1
+      if not known[e] and not (LEGACY[e] and known[LEGACY[e]]) then missing[#missing + 1] = f .. ": " .. e end
+    end
+    for e in src:gmatch('ns%.On%("([A-Z][A-Z0-9_]+)"') do look(e) end
+    for e in src:gmatch('ns%.OnUnit%("([A-Z][A-Z0-9_]+)"') do look(e) end
+    for e in src:gmatch('RegisterU?n?i?t?Event%("([A-Z][A-Z0-9_]+)"') do look(e) end
+    -- Lists registered in a loop: for _, e in ipairs({ ... }) and the UI's FAST_EVENTS/STORY_EVENTS.
+    for body in src:gmatch("for _, e in ipairs%(%{(.-)%}%)") do for e in body:gmatch('"([A-Z][A-Z0-9_]+)"') do look(e) end end
+    for body in src:gmatch("_EVENTS = %{(.-)\n%}") do for e in body:gmatch('"([A-Z][A-Z0-9_]+)"') do look(e) end end
+  end
+  if list then list:close() end
+  check(n > 1000 and seen > 100 and #missing == 0, "every event the addon registers exists in Classic Era (" .. seen .. " checked): "
+    .. table.concat(missing, ", "))
+end
+
 -- (See above, before the kill tally test.) Settings are as they were before the later tests ran.
 do
   local changed = {}
