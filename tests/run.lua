@@ -272,9 +272,14 @@ do
         local later = { mainhand = true, offhand = true, ranged = true, shield = true, pet = true, pouch = true, item = true }
         if not later[tag] and ns.U.Pron("{" .. tag .. "}"):find("{", 1, true) then composeArticles[name .. " (leftover {" .. tag .. "}): " .. t:sub(1, 60)] = true end
       end
-      for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]" }) do
+      for _, pat in ipairs({ "%f[%a]nil%f[%A]", "%%[sd]", "%S  +%S", " [,%.;:!?]", "[,;]%s*[,;%.]", "%f[%a]nan%f[%A]", "[^%.]%.%.[^%.]", "[!%?]%.", '[%.!%?]"%.', "%f[%a]inf%f[%A]" }) do
         local a = t:find(pat)
         if a then composeArticles[name .. " (" .. pat .. "): " .. t:sub(math.max(1, a - 30), a + 30)] = true end
+      end
+      local prev, gap
+      for w, after in t:lower():gmatch("(%a+)(%A*)") do
+        if w == prev and gap:find("^ +$") and #w > 1 and w ~= "ha" and w ~= "no" and w ~= "thing" then composeArticles[name .. " (repeated '" .. w .. "'): " .. t:sub(1, 80)] = true end
+        prev, gap = w, after
       end
     elseif type(v) == "table" and depth < 2 then
       for _, x in pairs(v) do scanOut(name, x, depth + 1) end
